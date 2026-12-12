@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuoCam Narrator · 提词稿</title>
+<meta name="description" content="在电脑上写提词稿，用 DuoCam Narrator 扫码导入手机。稿子只存在你的浏览器里，不会上传。">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #0d0f14; --panel: #171a22; --panel-2: #20242e; --line: #2b303c;
+    --text: #f4f5f8; --muted: #9aa1b2; --accent: #19c37d; --accent-2: #ffd93b; --danger: #ff5a5a;
+    --radius: 14px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+  .app { display: grid; grid-template-columns: 240px minmax(320px, 1fr) minmax(360px, 520px); grid-template-rows: auto 1fr; height: 100vh; }
+  header.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+  header.top img { width: 32px; height: 32px; border-radius: 8px; }
+  header.top h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  header.top .sub { color: var(--muted); font-size: 13px; }
+  header.top .spacer { flex: 1; }
+  .lang { color: var(--muted); font-size: 13px; padding: 6px 10px; border-radius: 8px; }
+  .lang:hover { background: var(--panel); color: var(--text); }
+  /* 稿子列表 */
+  aside { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  .new { margin: 14px; padding: 10px; border-radius: 10px; background: var(--panel-2); font-weight: 600; }
+  .new:hover { background: var(--line); }
+  .list { flex: 1; overflow: auto; padding: 0 8px 8px; }
+  .item { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; margin-bottom: 2px; }
+  .item:hover { background: var(--panel); }
+  .item.on { background: var(--panel-2); }
+  .item b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item small { color: var(--muted); font-size: 12px; }
+  .side-foot { padding: 12px 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .link { color: var(--muted); font-size: 13px; text-align: left; padding: 4px 0; }
+  .link:hover { color: var(--text); }
+  .note { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+  /* 编辑区 */
+  main { display: flex; flex-direction: column; min-height: 0; padding: 18px 22px; gap: 10px; }
+  .title { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-size: 17px; font-weight: 600; }
+  .text { flex: 1; width: 100%; resize: none; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-size: 16px; line-height: 1.7; }
+  .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+  .del { color: var(--danger); font-size: 13px; }
+  /* 二维码区 */
+  section.qr { border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 18px 22px; gap: 12px; min-height: 0; overflow: auto; }
+  .steps { align-self: stretch; margin: 0; padding: 12px 14px 12px 32px; background: var(--panel); border-radius: var(--radius); color: var(--muted); font-size: 13.5px; }
+  .steps li { margin: 2px 0; }
+  .steps b { color: var(--text); font-weight: 600; }
+  .code { background: #fff; border-radius: 12px; padding: 10px; width: 100%; max-width: 460px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+  .code canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+  .code.empty { background: var(--panel); color: var(--muted); text-align: center; padding: 24px; }
+  .status { font-size: 14px; text-align: center; min-height: 21px; }
+  .status .muted { color: var(--muted); }
+  .ctl { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .btn { padding: 8px 14px; border-radius: 10px; background: var(--panel-2); font-size: 14px; }
+  .btn:hover { background: var(--line); }
+  .btn.primary { background: var(--accent); color: #05140d; font-weight: 650; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .store { display: flex; gap: 8px; }
+  .store a { color: var(--text); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
+  .store a:hover { background: var(--panel); }
+  /* 全屏扫码 */
+  .full { position: fixed; inset: 0; background: #fff; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; z-index: 10; }
+  .full.on { display: flex; }
+  .full canvas { height: min(86vh, 96vw); width: min(86vh, 96vw); image-rendering: pixelated; }
+  .full .fstatus { color: #333; font-size: 16px; }
+  .full .fclose { position: absolute; top: 14px; right: 18px; color: #333; font-size: 15px; padding: 8px 12px; border-radius: 8px; background: #eee; }
+  @media (max-width: 980px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; height: auto; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); }
+    .list { max-height: 160px; }
+    main .text { min-height: 300px; }
+    section.qr { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img src="icon.png" alt="">
+    <div>
+      <h1 data-t="appTitle"></h1>
+      <div class="sub" data-t="appSub"></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="lang" id="lang" type="button"></button>
+  </header>
+
+  <aside>
+    <button class="new" id="new" type="button" data-t="newScript"></button>
+    <div class="list" id="list"></div>
+    <div class="side-foot">
+      <button class="link" id="export" type="button" data-t="exportAll"></button>
+      <button class="link" id="import" type="button" data-t="importTxt"></button>
+      <input id="file" type="file" accept=".txt,text/plain" multiple hidden>
+      <p class="note" data-t="localNote"></p>
+    </div>
+  </aside>
+
+  <main>
+    <input class="title" id="title" type="text" maxlength="40" autocomplete="off">
+    <textarea class="text" id="text" maxlength="20000"></textarea>
+    <div class="meta"><span id="stats"></span><button class="del" id="del" type="button" data-t="delete"></button></div>
+  </main>
+
+  <section class="qr">
+    <ol class="steps">
+      <li data-t="step1"></li>
+      <li data-t="step2"></li>
+      <li data-t="step3"></li>
+    </ol>
+    <div class="code" id="code"><canvas id="canvas"></canvas></div>
+    <div class="status" id="status"></div>
+    <div class="ctl">
+      <button class="btn primary" id="fullBtn" type="button" data-t="fullscreen"></button>
+      <button class="btn" id="slowBtn" type="button"></button>
+    </div>
+    <div class="store">
+      <a id="appStore" href="https://apps.apple.com/app/id6836057212" target="_blank" rel="noopener">App Store</a>
+      <a id="playStore" href="https://play.google.com/store/apps/details?id=com.duocamnarrator.duocamnarrator" target="_blank" rel="noopener">Google Play</a>
+    </div>
+  </section>
+</div>
+
+<div class="full" id="full">
+  <button class="fclose" id="fclose" type="button" data-t="close"></button>
+  <canvas id="fcanvas"></canvas>
+  <div class="fstatus" id="fstatus"></div>
+</div>
+
+<script src="qrcode.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================ 文案
+  var T = {
+    'zh': {
+      appTitle: 'DuoCam Narrator 提词稿', appSub: '在电脑上写稿，用手机扫码导入',
+      newScript: '+ 新建提词稿', exportAll: '导出全部为 .txt', importTxt: '导入 .txt 文件',
+      localNote: '稿子只保存在这台电脑的这个浏览器里，不会上传。清除浏览器数据会丢失，请定期导出备份。',
+      titlePh: '标题（手机上同名的稿子会被覆盖）', textPh: '把要说的话写在这里…', untitled: '未命名',
+      delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。',
+      step1: '在左边写好或粘贴提词稿。',
+      step2: '手机打开 DuoCam Narrator → <b>提词稿</b> → <b>扫码</b>。',
+      step3: '手机对准下面的二维码，收全后自动导入。',
+      fullscreen: '全屏显示二维码', close: '关闭', slow: '扫不上？放慢', fast: '恢复速度',
+      empty: '写下内容后，这里会出现二维码。',
+      one: '一张码，扫一下就好', many: '共 {n} 张码自动轮播，正在显示第 {i} 张，乱序扫也没关系',
+      stats: '{n} 字 · 约 {t} 读完', statsWords: '{n} 个词 · 约 {t} 读完',
+      min: '{m} 分 {s} 秒', minOnly: '{m} 分钟', sec: '{s} 秒', lang: 'English',
+      exported: '已导出', importFail: '没能读取这个文件：'
+    },
+    'en': {
+      appTitle: 'DuoCam Narrator Scripts', appSub: 'Write on your computer, scan into the app',
+      newScript: '+ New script', exportAll: 'Export all as .txt', importTxt: 'Import .txt files',
+      localNote: 'Scripts are saved only in this browser on this computer and are never uploaded. Clearing browser data deletes them, so export a backup now and then.',
+      titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say…', untitled: 'Untitled',
+      delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.',
+      step1: 'Write or paste your script on the left.',
+      step2: 'On your phone, open DuoCam Narrator → <b>Scripts</b> → <b>Scan</b>.',
+      step3: 'Point the phone at the code below. It imports as soon as every part is in.',
+      fullscreen: 'Show code full screen', close: 'Close', slow: 'Can’t scan? Slow down', fast: 'Normal speed',
+      empty: 'A QR code appears here once you write something.',
+      one: 'One code: just scan it', many: '{n} codes take turns (showing {i}). Any order works.',
+      stats: '{n} characters · about {t} to read', statsWords: '{n} words · about {t} to read',
+      min: '{m} min {s} s', minOnly: '{m} min', sec: '{s} s', lang: '中文',
+      exported: 'Exported', importFail: 'Couldn’t read this file: '
+    }
+  };
+  var LANG_KEY = 'dcnweb.lang';
+  var lang = localStorage.getItem(LANG_KEY) || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+  function t(k, v) {
+    var s = T[lang][k] || k;
+    if (v) Object.keys(v).forEach(function (n) { s = s.replace('{' + n + '}', v[n]); });
+    return s;
+  }
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-t')); });
+    $('lang').textContent = t('lang');
+    $('title').placeholder = t('titlePh');
+    $('text').placeholder = t('textPh');
+    $('slowBtn').textContent = t(slow ? 'fast' : 'slow');
+    renderList();
+    renderStats();
+    renderStatus();
+  }
+
+  // ============================================================ 存储(只在本机浏览器)
+  var KEY = 'dcnweb.scripts', CUR = 'dcnweb.cur';
+  function $(id) { return document.getElementById(id); }
+  function load() { try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function store(a) { localStorage.setItem(KEY, JSON.stringify(a)); }
+  var scripts = load();
+  var cur = localStorage.getItem(CUR) || '';
+  function find(id) { return scripts.filter(function (s) { return s.id === id; })[0] || null; }
+  function newId() { return 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function titleOf(s) {
+    if (s.title) return s.title;
+    var first = s.text.trim().split('\n')[0] || t('untitled');
+    return first.length > 40 ? first.slice(0, 39) + '…' : first;
+  }
+
+  // 字数 / 朗读时间: 和 App 一致(中文按字, 英文按词)
+  var CJK = /[㐀-鿿豈-﫿぀-ヿ가-힯]/g;
+  function statsOf(text) {
+    var cjk = (text.match(CJK) || []).length;
+    var words = text.replace(CJK, ' ').split(/\s+/).filter(function (w) { return /[^\s.,!?;:'"()\-–—…]/.test(w); }).length;
+    var sec = Math.max(1, Math.round(cjk / 4 + words / 2.5));
+    var m = Math.floor(sec / 60), r = sec % 60;
+    var time = !m ? t('sec', { s: r }) : r ? t('min', { m: m, s: r }) : t('minOnly', { m: m });
+    return cjk >= words ? t('stats', { n: text.replace(/\s/g, '').length, t: time }) : t('statsWords', { n: words, t: time });
+  }
+
+  function renderList() {
+    var box = $('list');
+    box.textContent = '';
+    scripts.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'item' + (s.id === cur ? ' on' : '');
+      var h = document.createElement('b'); h.textContent = titleOf(s);
+      var m = document.createElement('small'); m.textContent = statsOf(s.text);
+      b.appendChild(h); b.appendChild(m);
+      b.addEventListener('click', function () { open(s.id); });
+      box.appendChild(b);
+    });
+  }
+  function renderStats() {
+    var s = find(cur);
+    $('stats').textContent = s && s.text.trim() ? statsOf(s.text) : '';
+    $('del').style.visibility = s ? 'visible' : 'hidden';
+  }
+
+  function open(id) {
+    var s = find(id);
+    if (!s) {
+      s = { id: newId(), title: '', text: '', updated: Date.now() };
+      scripts.unshift(s);
+      store(scripts);
+    }
+    cur = s.id;
+    localStorage.setItem(CUR, cur);
+    $('title').value = s.title;
+    $('text').value = s.text;
+    renderList();
+    renderStats();
+    rebuild();
+  }
+  function onEdit() {
+    var s = find(cur);
+    if (!s) return;
+    s.title = $('title').value.trim().slice(0, 40);
+    s.text = $('text').value.slice(0, 20000);
+    s.updated = Date.now();
+    store(scripts);
+    renderList();
+    renderStats();
+    clearTimeout(editTimer);
+    editTimer = setTimeout(rebuild, 350);
+  }
+  var editTimer = 0;
+
+  // ============================================================ 编码: JSON → deflate-raw → Base45 → 分段 → 二维码
+  // 每张码: DC1:S:<内容编号>:<第几段>:<共几段>:<Base45 数据>
+  //   DC1 = 格式版本 1, S = 提词稿; 内容编号 = 压缩数据的 CRC32(内容一变编号就变, 也用来校验)
+  // 全部用二维码"字母数字"模式的字符(0-9 A-Z 空格 $%*+-./:), 比二进制模式更通用。
+  var B45 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  function base45(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 2) {
+      if (i + 1 < bytes.length) {
+        var n = bytes[i] * 256 + bytes[i + 1];
+        out += B45[n % 45] + B45[Math.floor(n / 45) % 45] + B45[Math.floor(n / 2025)];
+      } else {
+        out += B45[bytes[i] % 45] + B45[Math.floor(bytes[i] / 45)];
+      }
+    }
+    return out;
+  }
+  var CRC_TABLE = (function () {
+    var tb = [];
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; }
+    return tb;
+  }());
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function deflate(bytes) {
+    var cs = new CompressionStream('deflate-raw');
+    var w = cs.writable.getWriter(); w.write(bytes); w.close();
+    return new Response(cs.readable).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+
+  var SINGLE_MAX = 1900;   // 一张码最多放这么多字符(约 30 级, 电脑屏幕上手机能稳稳扫出)
+  var CHUNK = 700;         // 分段时每张码的数据字符数(约 20 级, 越小越好扫)
+  var FPS_FAST = 4, FPS_SLOW = 2;
+  var frames = [], frameI = 0, timer = 0, slow = false, buildSeq = 0;
+
+  /** 一篇稿子 → 每张码的文字(Promise<string[]>) */
+  function encode(title, text) {
+    var json = JSON.stringify({ t: title, x: text });
+    return deflate(new TextEncoder().encode(json)).then(function (z) {
+      var id = crc32(z).toString(36).toUpperCase();
+      var data = base45(z);
+      var head = function (i, n) { return 'DC1:S:' + id + ':' + i.toString(36).toUpperCase() + ':' + n.toString(36).toUpperCase() + ':'; };
+      if (head(0, 1).length + data.length <= SINGLE_MAX) return [head(0, 1) + data];
+      var out = [], n = Math.ceil(data.length / CHUNK);
+      for (var i = 0; i < n; i++) out.push(head(i, n) + data.slice(i * CHUNK, (i + 1) * CHUNK));
+      return out;
+    });
+  }
+
+  function rebuild() {
+    var s = find(cur);
+    var seq = ++buildSeq;
+    if (!s || !s.text.trim()) { setFrames([]); return; }
+    encode(s.title, s.text).then(function (out) { if (seq === buildSeq) setFrames(out); });
+  }
+
+  function makeQr(str) {
+    var q = qrcode(0, 'M');
+    q.addData(str, 'Alphanumeric');
+    q.make();
+    return q;
+  }
+  function draw(canvas, q, px) {
+    var n = q.getModuleCount(), quiet = 4, size = (n + quiet * 2) * px;
+    canvas.width = size; canvas.height = size;
+    var g = canvas.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+    g.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
+  }
+
+  var qrs = [];
+  function setFrames(list) {
+    frames = list;
+    qrs = list.map(makeQr);
+    frameI = 0;
+    clearInterval(timer);
+    $('code').classList.toggle('empty', !list.length);
+    $('canvas').style.display = list.length ? '' : 'none';
+    $('code').querySelector('p') && $('code').querySelector('p').remove();
+    if (!list.length) {
+      var p = document.createElement('p'); p.textContent = t('empty'); $('code').appendChild(p);
+    }
+    $('slowBtn').style.display = list.length > 1 ? '' : 'none';
+    $('fullBtn').disabled = !list.length;
+    paint();
+    if (list.length > 1) timer = setInterval(next, 1000 / (slow ? FPS_SLOW : FPS_FAST));
+    renderStatus();
+  }
+  function next() { frameI = (frameI + 1) % frames.length; paint(); renderStatus(); }
+  function paint() {
+    if (!qrs.length) return;
+    var q = qrs[frameI];
+    draw($('canvas'), q, 4);
+    if ($('full').classList.contains('on')) draw($('fcanvas'), q, 6);
+  }
+  function renderStatus() {
+    var s = !frames.length ? '' : frames.length === 1 ? t('one') : t('many', { n: frames.length, i: frameI + 1 });
+    $('status').textContent = s;
+    $('fstatus').textContent = s;
+  }
+
+  // ============================================================ 导出 / 导入 .txt
+  function exportAll() {
+    scripts.forEach(function (s, i) {
+      if (!s.text.trim()) return;
+      setTimeout(function () {
+        var blob = new Blob([(s.title ? s.title + '\n\n' : '') + s.text], { type: 'text/plain;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (titleOf(s).replace(/[\\/:*?"<>|]/g, '_') || 'script') + '.txt';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      }, i * 300);
+    });
+  }
+  function importFiles(files) {
+    Array.prototype.forEach.call(files, function (f) {
+      f.text().then(function (txt) {
+        var s = { id: newId(), title: f.name.replace(/\.txt$/i, '').slice(0, 40), text: txt.slice(0, 20000), updated: Date.now() };
+        scripts.unshift(s);
+        store(scripts);
+        open(s.id);
+      }).catch(function () { alert(t('importFail') + f.name); });
+    });
+  }
+
+  // ============================================================ 事件
+  $('new').addEventListener('click', function () { open(''); $('text').focus(); });
+  $('title').addEventListener('input', onEdit);
+  $('text').addEventListener('input', onEdit);
+  $('del').addEventListener('click', function () {
+    if (!find(cur) || !confirm(t('deleteAsk'))) return;
+    scripts = scripts.filter(function (s) { return s.id !== cur; });
+    store(scripts);
+    open(scripts[0] ? scripts[0].id : '');
+  });
+  $('lang').addEventListener('click', function () { lang = lang === 'zh' ? 'en' : 'zh'; localStorage.setItem(LANG_KEY, lang); applyLang(); });
+  $('slowBtn').addEventListener('click', function () { slow = !slow; $('slowBtn').textContent = t(slow ? 'fast' : 'slow'); setFrames(frames); });
+  $('fullBtn').addEventListener('click', function () { $('full').classList.add('on'); paint(); });
+  $('fclose').addEventListener('click', function () { $('full').classList.remove('on'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('full').classList.remove('on'); });
+  $('export').addEventListener('click', exportAll);
+  $('import').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function (e) { importFiles(e.target.files); e.target.value = ''; });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { scripts = load(); renderList(); } });
+
+  applyLang();
+  open(find(cur) ? cur : (scripts[0] ? scripts[0].id : ''));
+  window.DcnWeb = { frames: function () { return frames.slice(); }, encode: encode };   // 自测用
+}());
+</script>
+</body>
+</html>
