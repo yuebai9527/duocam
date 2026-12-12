@@ -359,7 +359,7 @@
     try { var o = JSON.parse(localStorage.getItem(TUNE) || '{}'); Object.keys(d).forEach(function (k) { if (typeof o[k] === 'number') d[k] = o[k]; }); } catch (e) { /* 用默认 */ }
     return d;
   }());
-  var rh = { offset: 0, max: 0, pxPerS: 0, running: false, raf: 0, lastTs: 0, holdUntil: 0, stops: [], paras: [], elapsed: 0, total: 0 };
+  var rh = { holdStop: null, offset: 0, max: 0, pxPerS: 0, running: false, raf: 0, lastTs: 0, holdUntil: 0, stops: [], paras: [], elapsed: 0, total: 0 };
 
   function lineH() { return tune.fs * LINE_HEIGHT; }
 
@@ -395,8 +395,8 @@
     rh.pxPerS = secs > 0 ? rh.max / secs : 0;
     var w = $('pText').clientWidth || 1;
     rh.stops = [].map.call($('pText').querySelectorAll('.rz'), function (z) {
-      var f = Math.min(1, (z.offsetLeft + z.offsetWidth) / w);
-      return { y: Math.max(0, z.offsetTop - fade + lh * f), sec: Number(z.getAttribute('data-s')) || 1 };
+      var f = Math.min(0.5, (z.offsetLeft + z.offsetWidth) / w);   // 最多越过阅读线半行, 倒数时标记看得见(同 App)
+      return { y: Math.max(0, z.offsetTop - fade + lh * f), sec: Number(z.getAttribute('data-s')) || 1, el: z };
     }).filter(function (x) { return x.y > 0 && x.y < rh.max; });
     rh.paras = [].map.call($('pText').querySelectorAll('.rp'), function (a) { return Math.max(0, Math.min(rh.max, a.offsetTop - fade)); });
     rh.total = secs + rh.stops.reduce(function (a, x) { return a + x.sec; }, 0);
@@ -420,25 +420,51 @@
     if (!rh.running) return;
     if (rh.lastTs) rh.elapsed += Math.min(0.1, (ts - rh.lastTs) / 1000);
     if (rh.holdUntil) {
-      if (ts < rh.holdUntil) { rh.lastTs = ts; applyOffset(); rh.raf = requestAnimationFrame(frame); return; }
-      rh.holdUntil = 0;
+      if (ts < rh.holdUntil) { holdTick(ts); rh.lastTs = ts; applyOffset(); rh.raf = requestAnimationFrame(frame); return; }
+      holdEnd();
     }
     if (rh.lastTs) {
       var dt = Math.min(0.1, (ts - rh.lastTs) / 1000);
       var from = rh.offset;
       rh.offset = Math.min(rh.max, rh.offset + rh.pxPerS * dt);
       var stop = rh.stops.filter(function (x) { return x.y > from && x.y <= rh.offset; })[0];
-      if (stop) { rh.offset = stop.y; rh.holdUntil = ts + stop.sec * 1000; }
+      if (stop) { rh.offset = stop.y; holdStart(stop, ts); }
       applyOffset();
       if (rh.offset >= rh.max) { setRunning(false); return; }
     }
     rh.lastTs = ts;
     rh.raf = requestAnimationFrame(frame);
   }
+  // 停顿标记自己倒数(和 App 一样): 宽度先固定, 底色随剩余时间减少
+  function holdStart(stop, ts) {
+    rh.holdUntil = ts + stop.sec * 1000;
+    rh.holdStop = stop;
+    stop.el.style.minWidth = stop.el.offsetWidth + 'px';
+    stop.el.classList.add('is-counting');
+    holdTick(ts);
+  }
+  function holdTick(ts) {
+    var s = rh.holdStop;
+    if (!s) return;
+    var left = Math.max(0, (rh.holdUntil - ts) / 1000);
+    var label = pauseLabel(Math.max(1, Math.ceil(left - 0.05)));
+    if (s.el.textContent !== label) s.el.textContent = label;
+    s.el.style.setProperty('--left', String(Math.min(1, left / s.sec)));
+  }
+  function holdEnd() {
+    var s = rh.holdStop;
+    rh.holdUntil = 0;
+    rh.holdStop = null;
+    if (!s) return;
+    s.el.textContent = pauseLabel(s.sec);
+    s.el.style.minWidth = '';
+    s.el.style.removeProperty('--left');
+    s.el.classList.remove('is-counting');
+  }
   function setRunning(on) {
     rh.running = !!on && rh.max > 0;
     rh.lastTs = 0;
-    rh.holdUntil = 0;
+    holdEnd();
     if (rh.raf) cancelAnimationFrame(rh.raf);
     rh.raf = rh.running ? requestAnimationFrame(frame) : 0;
     applyOffset();
@@ -455,7 +481,7 @@
     }
     rh.offset = target;
     rh.elapsed = rh.pxPerS ? target / rh.pxPerS + rh.stops.filter(function (x) { return x.y <= target; }).reduce(function (a, x) { return a + x.sec; }, 0) : 0;
-    rh.holdUntil = 0;
+    holdEnd();
     applyOffset();
   }
   function renderTune() {
