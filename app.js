@@ -34,7 +34,21 @@
       speed: '语速', font: '字号', lines: '行数', clear: '透明度',
       camOn: '用电脑摄像头当前摄', camOff: '关掉电脑摄像头', camFail: '打不开电脑摄像头：',
       rehearseNote: '提词板按 App 的语速滚动，碰到停顿会停住。手机上提词板的位置和大小可以拖动调整，这里按默认位置显示。摄像头画面只在这台电脑上显示，不会上传。',
-      noScript: '先在左边写一篇提词稿。'
+      noScript: '先在左边写一篇提词稿。',
+      modeScripts: '提词稿', modeIcons: '图标',
+      iconAdd: '+ 添加图标', iconPickHint: '勾选几个可以一次扫进手机',
+      dropTitle: '把图片拖到这里，或点这里选择', dropText: '也可以直接粘贴（Ctrl+V）。PNG、JPG、WebP、SVG、GIF 都可以，会自动缩到 256 像素以内、20K 字节以内，透明背景会保留。',
+      iconHint: '图标导入手机后，剪辑视频时点“图片”→“+ 添加图片”就能选用，叠加在画面上。',
+      iconNamePh: '图标名称（手机上同名的图标会被替换）', iconDelete: '删除这个图标', iconDeleteAsk: '删除这个图标？删除后无法恢复。',
+      iconInfo: '{w}×{h} 像素 · {kb} KB · {fmt}',
+      step1Icons: '在左边添加图标；想一次导入几个，就在列表里勾选。',
+      step2Icons: '手机打开 DuoCam Narrator，剪辑视频时点<b>图片</b>→<b>+ 添加图片</b>→<b>扫码导入图标</b>。',
+      whatIcon: '将导入图标：<b>{t}</b>', whatIcons: '将导入勾选的 <b>{n} 个图标</b>',
+      iconEmpty: '添加图标后，这里会出现二维码。', cycle: '转一圈约 {s} 秒',
+      iconTooMany: '勾选的图标合计 {kb} KB，太多了，一次最多 {max} KB，请少勾几个。',
+      iconTooBig: '这张图压到 20K 字节以内会太糊，换一张简单些的图吧：', iconReadFail: '没能读取这张图片：',
+      iconsFull: '图标最多存 {n} 个，请先删掉一些。', pastedName: '粘贴的图标',
+      localNoteIcons: '图标只保存在这台电脑的这个浏览器里，不会上传。'
     },
     en: {
       appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app',
@@ -62,7 +76,21 @@
       speed: 'Speed', font: 'Text size', lines: 'Lines', clear: 'Transparency',
       camOn: 'Use webcam as front camera', camOff: 'Turn off webcam', camFail: 'Couldn’t open the webcam: ',
       rehearseNote: 'The teleprompter scrolls at the app’s pace and stops at pauses. On the phone you can drag and resize it; here it sits in its default place. Webcam video stays on this computer.',
-      noScript: 'Write a script on the left first.'
+      noScript: 'Write a script on the left first.',
+      modeScripts: 'Scripts', modeIcons: 'Icons',
+      iconAdd: '+ Add icons', iconPickHint: 'Tick several to scan them in one go',
+      dropTitle: 'Drop images here, or click to choose', dropText: 'You can also paste (Ctrl+V). PNG, JPG, WebP, SVG and GIF all work. Images are shrunk to 256 px and 20 KB at most; transparency is kept.',
+      iconHint: 'Once an icon is on the phone, tap Image → + Add image while editing a video to put it on the picture.',
+      iconNamePh: 'Icon name (replaces a phone icon with the same name)', iconDelete: 'Delete icon', iconDeleteAsk: 'Delete this icon? This can’t be undone.',
+      iconInfo: '{w}×{h} px · {kb} KB · {fmt}',
+      step1Icons: 'Add icons on the left. To import several at once, tick them in the list.',
+      step2Icons: 'On your phone, open DuoCam Narrator. While editing a video, tap <b>Image</b> → <b>+ Add image</b> → <b>Scan icons in</b>.',
+      whatIcon: 'Imports icon: <b>{t}</b>', whatIcons: 'Imports the <b>{n} ticked icons</b>',
+      iconEmpty: 'A QR code appears here once you add an icon.', cycle: 'One round takes about {s} s.',
+      iconTooMany: 'The ticked icons add up to {kb} KB, more than the {max} KB one scan can take. Untick a few.',
+      iconTooBig: 'This image would be too blurry at 20 KB. Try a simpler one: ', iconReadFail: 'Couldn’t read this image: ',
+      iconsFull: 'You can keep up to {n} icons. Delete some first.', pastedName: 'Pasted icon',
+      localNoteIcons: 'Icons are saved only in this browser on this computer and are never uploaded.'
     }
   };
   var LANG_KEY = 'dcnweb.lang';
@@ -287,18 +315,28 @@
   var SINGLE_MAX = 1900;   // 一张码最多放这么多字符(约 30 级, 电脑屏幕上手机能稳稳扫出)
   var CHUNK = 700;         // 分段时每张码的数据字符数(约 20 级)
   var FPS_FAST = 4, FPS_SLOW = 2;
+  var CHUNK_ICON = 1000;   // 图标: 每张码约 23 级, 一个 20K 的图标约 30 张
+  var FPS_ICON = 5, FPS_ICON_SLOW = 2.5;
+  var ICON_SCAN_MAX = 120 * 1024;   // 一次扫码的图标合计上限(App 最多收 400 段)
 
   /** 一组稿子(+ 提词器设置) → 每张码的文字 */
   function encode(list, tune) {
     var body = { l: list.map(function (s) { return s.rich ? { t: s.title, r: s.rich } : { t: s.title, x: s.text }; }) };
     if (tune) body.s = tune;
+    return encodeBody(body, CHUNK);
+  }
+  /** 一组图标 → 每张码的文字(图标数据大, 每张码放得多一些、轮播快一些) */
+  function encodeIcons(list) {
+    return encodeBody({ g: list.map(function (c) { return { n: c.name, d: c.data, w: c.w, h: c.h }; }) }, CHUNK_ICON);
+  }
+  function encodeBody(body, chunk) {
     return deflate(new TextEncoder().encode(JSON.stringify(body))).then(function (z) {
       var id = crc32(z).toString(36).toUpperCase();
       var data = base45(z);
       var head = function (i, n) { return 'DC1:S:' + id + ':' + i.toString(36).toUpperCase() + ':' + n.toString(36).toUpperCase() + ':'; };
       if (head(0, 1).length + data.length <= SINGLE_MAX) return [head(0, 1) + data];
-      var out = [], n = Math.ceil(data.length / CHUNK);
-      for (var i = 0; i < n; i++) out.push(head(i, n) + data.slice(i * CHUNK, (i + 1) * CHUNK));
+      var out = [], n = Math.ceil(data.length / chunk);
+      for (var i = 0; i < n; i++) out.push(head(i, n) + data.slice(i * chunk, (i + 1) * chunk));
       return out;
     });
   }
@@ -312,8 +350,9 @@
   }
   function tuneForScan() { return $('syncTune').checked ? { sp: tune.sp / 10, fs: tune.fs, ln: tune.ln } : null; }
 
-  var frames = [], qrs = [], frameI = 0, timer = 0, slow = false, buildSeq = 0;
+  var frames = [], qrs = [], frameI = 0, timer = 0, slow = false, buildSeq = 0, emptyMsg = '';
   function rebuild() {
+    if (mode === 'icons') { rebuildIcons(); return; }
     var list = scanList();
     var seq = ++buildSeq;
     var ticked = picked.length && list.length && list[0].id !== cur || list.length > 1;
@@ -337,11 +376,13 @@
     clearInterval(timer);
     $('canvas').style.display = list.length ? '' : 'none';
     $('codeEmpty').style.display = list.length ? 'none' : '';
-    $('codeEmpty').textContent = t('empty');
+    if (!list.length && !emptyMsg) emptyMsg = t(mode === 'icons' ? 'iconEmpty' : 'empty');
+    $('codeEmpty').textContent = emptyMsg;
+    emptyMsg = '';
     $('slowBtn').style.display = list.length > 1 ? '' : 'none';
     $('fullBtn').disabled = !list.length;
     paint();
-    if (list.length > 1) timer = setInterval(next, 1000 / (slow ? FPS_SLOW : FPS_FAST));
+    if (list.length > 1) timer = setInterval(next, 1000 / fps());
     renderStatus();
   }
   function next() { frameI = (frameI + 1) % frames.length; paint(); renderStatus(); }
@@ -350,8 +391,10 @@
     draw($('canvas'), qrs[frameI], 4);
     if ($('full').classList.contains('on')) draw($('fcanvas'), qrs[frameI], 6);
   }
+  function fps() { return mode === 'icons' ? (slow ? FPS_ICON_SLOW : FPS_ICON) : (slow ? FPS_SLOW : FPS_FAST); }
   function renderStatus() {
     var s = !frames.length ? '' : frames.length === 1 ? t('one') : t('many', { n: frames.length, i: frameI + 1 });
+    if (frames.length > 1 && mode === 'icons') s += (lang === 'zh' ? '，' : ' ') + t('cycle', { s: Math.ceil(frames.length / fps()) });
     $('status').textContent = s;
     $('fstatus').textContent = s;
   }
@@ -539,6 +582,178 @@
     if (rehearse) { fitPhone(); rehearseReset(true); } else setRunning(false);
   }
 
+  // ============================================================ 图标(小图片, 压缩后 ≤20K 字节、≤256 像素, 扫码进手机当图片叠加素材)
+  var ICONS = 'dcnweb.icons', ICUR = 'dcnweb.iconCur', IPICK = 'dcnweb.iconPick', MODE = 'dcnweb.mode';
+  var ICON_BYTES = 20480, ICON_SIDES = [256, 224, 192, 160, 128, 96, 64], ICON_KEEP = 100;
+  function loadIcons() { try { var a = JSON.parse(localStorage.getItem(ICONS) || '[]'); return Array.isArray(a) ? a.filter(function (c) { return c && /^data:image\//.test(c.data); }) : []; } catch (e) { return []; } }
+  var icons = loadIcons();
+  var iconCur = localStorage.getItem(ICUR) || '';
+  var iconPicked = (function () { try { return JSON.parse(localStorage.getItem(IPICK) || '[]'); } catch (e) { return []; } }());
+  function storeIcons() {
+    try { localStorage.setItem(ICONS, JSON.stringify(icons)); return true; } catch (e) { alert(t('iconsFull', { n: icons.length - 1 })); return false; }
+  }
+  function findIcon(id) { return icons.filter(function (c) { return c.id === id; })[0] || null; }
+  function saveIconPicked() {
+    iconPicked = iconPicked.filter(function (id) { return !!findIcon(id); });
+    localStorage.setItem(IPICK, JSON.stringify(iconPicked));
+  }
+  function kb(n) { return (n / 1024).toFixed(n < 10240 ? 1 : 0); }
+  function fmtOf(c) { var m = /^data:image\/(\w+)/.exec(c.data); return m ? m[1].toUpperCase().replace('JPEG', 'JPG') : ''; }
+
+  function blobToDataUrl(b) {
+    return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsDataURL(b); });
+  }
+  function toBlob(canvas, type, q) { return new Promise(function (ok) { canvas.toBlob(ok, type, q); }); }
+  function loadImage(blob) {
+    return new Promise(function (ok, no) {
+      var url = URL.createObjectURL(blob), img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); ok(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('decode')); };
+      img.src = url;
+    });
+  }
+  /** 一张图 → { data, w, h, size }: 最长边先缩到 256, PNG 超 20K 就试 WebP(保留透明), 再不行逐级缩小 */
+  function compressIcon(blob) {
+    return loadImage(blob).then(function (img) {
+      var W = img.naturalWidth || 256, H = img.naturalHeight || 256;
+      if (/svg/i.test(blob.type) || /\.svg$/i.test(blob.name || '')) { var k0 = 256 / Math.max(W, H); W *= k0; H *= k0; }   // 矢量图按 256 画, 不糊
+      var sides = ICON_SIDES.filter(function (s) { return s <= Math.max(W, H); });
+      if (!sides.length || sides[0] !== Math.min(256, Math.max(W, H))) sides.unshift(Math.min(256, Math.max(W, H)));
+      var i = 0;
+      function tryNext() {
+        if (i >= sides.length) return Promise.reject(new Error('big'));
+        var k = sides[i++] / Math.max(W, H);
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
+        var g = c.getContext('2d');
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(img, 0, 0, c.width, c.height);
+        var qs = [0.9, 0.8, 0.7, 0.6, 0.5];
+        function pick(b) { return b && b.size <= ICON_BYTES ? blobToDataUrl(b).then(function (d) { return { data: d, w: c.width, h: c.height, size: b.size }; }) : null; }
+        return toBlob(c, 'image/png').then(pick).then(function (r) {
+          if (r) return r;
+          var j = 0;
+          function webp() {
+            if (j >= qs.length) return tryNext();
+            return toBlob(c, 'image/webp', qs[j++]).then(function (b) {
+              if (!b || b.type !== 'image/webp') return tryNext();   // 浏览器不支持 WebP 就只能缩小
+              return pick(b) || webp();
+            });
+          }
+          return webp();
+        });
+      }
+      return tryNext();
+    });
+  }
+  /** 加几张图片(选文件 / 拖进来 / 粘贴) */
+  function addIconFiles(files) {
+    files = Array.prototype.filter.call(files || [], function (f) { return /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|svg|bmp|ico)$/i.test(f.name || ''); });
+    if (!files.length) return Promise.resolve([]);
+    var added = [], fails = [], seq = Promise.resolve();
+    files.forEach(function (f) {
+      seq = seq.then(function () {
+        if (icons.length >= ICON_KEEP) { fails.push(t('iconsFull', { n: ICON_KEEP })); return; }
+        return compressIcon(f).then(function (r) {
+          var name = (f.name ? f.name.replace(/\.[a-z0-9]+$/i, '') : '') || t('pastedName');
+          var c = { id: newId(), name: name.replace(/\s+/g, ' ').trim().slice(0, 40), data: r.data, w: r.w, h: r.h, size: r.size, updated: Date.now() };
+          icons.unshift(c);
+          if (!storeIcons()) { icons.shift(); return; }
+          added.push(c);
+        }).catch(function (e) { fails.push(t(e && e.message === 'big' ? 'iconTooBig' : 'iconReadFail') + (f.name || '')); });
+      });
+    });
+    return seq.then(function () {
+      if (added.length) openIcon(added[added.length - 1].id);
+      if (fails.length) alert(fails.filter(function (x, k) { return fails.indexOf(x) === k; }).join('\n'));
+      return added;
+    });
+  }
+
+  function renderIconList() {
+    var box = $('iconList');
+    box.textContent = '';
+    icons.forEach(function (c) {
+      var row = document.createElement('div');
+      row.className = 'item icon-item' + (c.id === iconCur ? ' on' : '');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = iconPicked.indexOf(c.id) >= 0;
+      cb.title = t('iconPickHint');
+      cb.addEventListener('click', function (e) { e.stopPropagation(); });
+      cb.addEventListener('change', function () {
+        iconPicked = iconPicked.filter(function (id) { return id !== c.id; });
+        if (cb.checked) iconPicked.push(c.id);
+        saveIconPicked();
+        rebuild();
+      });
+      var th = document.createElement('span');
+      th.className = 'thumb';
+      var im = document.createElement('img'); im.src = c.data; im.alt = '';
+      th.appendChild(im);
+      var it = document.createElement('div');
+      it.className = 'it';
+      var h = document.createElement('b'); h.textContent = c.name || t('untitled');
+      var m = document.createElement('small'); m.textContent = c.w + '×' + c.h + ' · ' + kb(c.size) + ' KB';
+      it.appendChild(h); it.appendChild(m);
+      row.appendChild(cb); row.appendChild(th); row.appendChild(it);
+      row.addEventListener('click', function () { openIcon(c.id); });
+      box.appendChild(row);
+    });
+  }
+  function openIcon(id) {
+    var c = findIcon(id);
+    iconCur = c ? c.id : '';
+    localStorage.setItem(ICUR, iconCur);
+    $('iconDetail').classList.toggle('hidden', !c);
+    if (c) {
+      $('iconBig').src = c.data;
+      $('iconName').value = c.name;
+      $('iconInfo').textContent = t('iconInfo', { w: c.w, h: c.h, kb: kb(c.size), fmt: fmtOf(c) });
+    }
+    renderIconList();
+    rebuild();
+  }
+  /** 要扫的图标: 勾选了就是勾选的那几个, 否则是正在看的这个 */
+  function iconScanList() {
+    var ticked = icons.filter(function (c) { return iconPicked.indexOf(c.id) >= 0; });
+    if (ticked.length) return ticked;
+    var c = findIcon(iconCur);
+    return c ? [c] : [];
+  }
+  function rebuildIcons() {
+    var list = iconScanList();
+    var seq = ++buildSeq;
+    $('what').innerHTML = !list.length ? '' : list.length > 1 ? t('whatIcons', { n: list.length }) : t('whatIcon', { t: escHtml(list[0].name || t('untitled')) });
+    var total = list.reduce(function (a, c) { return a + (c.size || 0); }, 0);
+    if (total > ICON_SCAN_MAX) { emptyMsg = t('iconTooMany', { kb: kb(total), max: kb(ICON_SCAN_MAX) }); setFrames([]); return; }
+    if (!list.length) { setFrames([]); return; }
+    encodeIcons(list).then(function (out) { if (seq === buildSeq) setFrames(out); });
+  }
+
+  var mode = localStorage.getItem(MODE) === 'icons' ? 'icons' : 'scripts';
+  function setMode(m) {
+    mode = m === 'icons' ? 'icons' : 'scripts';
+    localStorage.setItem(MODE, mode);
+    var ic = mode === 'icons';
+    $('modeScripts').classList.toggle('on', !ic); $('modeScripts').setAttribute('aria-selected', String(!ic));
+    $('modeIcons').classList.toggle('on', ic); $('modeIcons').setAttribute('aria-selected', String(ic));
+    $('sideScripts').classList.toggle('hidden', ic);
+    $('sideIcons').classList.toggle('hidden', !ic);
+    $('scriptsFoot').classList.toggle('hidden', ic);
+    $('scriptPane').classList.toggle('hidden', ic);
+    $('iconPane').classList.toggle('hidden', !ic);
+    $('tabRehearse').classList.toggle('hidden', ic);
+    $('syncTune').parentNode.classList.toggle('hidden', ic);
+    if (ic) showTab(false);
+    $('step1').setAttribute('data-t', ic ? 'step1Icons' : 'step1');
+    $('step2').setAttribute('data-t', ic ? 'step2Icons' : 'step2');
+    $('localNote').setAttribute('data-t', ic ? 'localNoteIcons' : 'localNote');
+    ['step1', 'step2', 'localNote'].forEach(function (k) { $(k).innerHTML = t($(k).getAttribute('data-t')); });
+    frameI = 0;
+    if (ic) { closePzMenu(); openIcon(findIcon(iconCur) ? iconCur : (icons[0] ? icons[0].id : '')); } else rebuild();
+  }
+
   // ============================================================ 导出 / 导入 .txt
   function exportAll() {
     scripts.forEach(function (s, i) {
@@ -572,6 +787,9 @@
     $('lang').textContent = t('lang');
     $('title').placeholder = t('titlePh');
     $('text').setAttribute('data-ph', t('textPh'));
+    $('iconName').placeholder = t('iconNamePh');
+    renderIconList();
+    if (iconCur && findIcon(iconCur)) $('iconInfo').textContent = t('iconInfo', { w: findIcon(iconCur).w, h: findIcon(iconCur).h, kb: kb(findIcon(iconCur).size), fmt: fmtOf(findIcon(iconCur)) });
     $('slowBtn').textContent = t(slow ? 'fast' : 'slow');
     // 停顿标签跟着语言
     [].forEach.call(document.querySelectorAll('.rz'), function (z) { z.textContent = pauseLabel(z.getAttribute('data-s')); });
@@ -647,15 +865,58 @@
   $('tClear').addEventListener('input', function (e) { onTune('cl', e.target); });
   $('camBtn').addEventListener('click', toggleCam);
   window.addEventListener('resize', fitPhone);
-  window.addEventListener('storage', function (e) { if (e.key === KEY) { scripts = load(); renderList(); } });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { scripts = load(); renderList(); } if (e.key === ICONS) { icons = loadIcons(); renderIconList(); } });
+  // 图标
+  $('modeScripts').addEventListener('click', function () { setMode('scripts'); });
+  $('modeIcons').addEventListener('click', function () { setMode('icons'); });
+  $('iconAdd').addEventListener('click', function () { $('iconFile').click(); });
+  $('drop').addEventListener('click', function () { $('iconFile').click(); });
+  $('iconFile').addEventListener('change', function (e) { var f = Array.prototype.slice.call(e.target.files); e.target.value = ''; addIconFiles(f); });
+  ['iconPane', 'sideIcons'].forEach(function (id) {
+    var el = $(id);
+    el.addEventListener('dragover', function (e) { if (mode !== 'icons') return; e.preventDefault(); $('drop').classList.add('over'); });
+    el.addEventListener('dragleave', function (e) { if (!el.contains(e.relatedTarget)) $('drop').classList.remove('over'); });
+    el.addEventListener('drop', function (e) { if (mode !== 'icons') return; e.preventDefault(); $('drop').classList.remove('over'); addIconFiles(e.dataTransfer.files); });
+  });
+  document.addEventListener('paste', function (e) {
+    if (mode !== 'icons' || e.target === $('iconName')) return;
+    var files = e.clipboardData ? Array.prototype.slice.call(e.clipboardData.files) : [];
+    if (files.length) { e.preventDefault(); addIconFiles(files); }
+  });
+  var iconNameTimer = 0;
+  $('iconName').addEventListener('input', function () {
+    var c = findIcon(iconCur);
+    if (!c) return;
+    c.name = $('iconName').value.replace(/\s+/g, ' ').trim().slice(0, 40);
+    c.updated = Date.now();
+    storeIcons();
+    renderIconList();
+    clearTimeout(iconNameTimer);
+    iconNameTimer = setTimeout(rebuild, 350);
+  });
+  $('iconDel').addEventListener('click', function () {
+    if (!findIcon(iconCur) || !confirm(t('iconDeleteAsk'))) return;
+    var at = icons.indexOf(findIcon(iconCur));
+    icons.splice(at, 1);
+    storeIcons();
+    saveIconPicked();
+    var n = icons[Math.min(at, icons.length - 1)];
+    openIcon(n ? n.id : '');
+  });
 
   applyLang();
   open(find(cur) ? cur : (scripts[0] ? scripts[0].id : ''));
+  setMode(mode);
   // 自测用
   window.DcnWeb = {
     frames: function () { return frames.slice(); },
     encode: function (title, text, rich) { return encode([{ title: title, text: text, rich: rich }], null); },
     encodeList: encode,
+    encodeIcons: encodeIcons,
+    compressIcon: compressIcon,
+    addIconFiles: addIconFiles,
+    icons: function () { return icons.slice(); },
+    setMode: setMode,
     rehearsal: function () { return { offset: rh.offset, max: rh.max, stops: rh.stops, paras: rh.paras, total: rh.total, running: rh.running, elapsed: rh.elapsed }; }
   };
 }());

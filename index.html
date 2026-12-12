@@ -26,19 +26,33 @@
 
   <!-- 稿子列表 -->
   <aside class="side">
-    <button class="new" id="new" type="button" data-t="newScript"></button>
-    <p class="pick-hint" data-t="pickHint"></p>
-    <div class="list" id="list"></div>
+    <div class="modes" role="tablist">
+      <button class="mode on" id="modeScripts" type="button" role="tab" data-t="modeScripts"></button>
+      <button class="mode" id="modeIcons" type="button" role="tab" data-t="modeIcons"></button>
+    </div>
+    <div class="side-body" id="sideScripts">
+      <button class="new" id="new" type="button" data-t="newScript"></button>
+      <p class="pick-hint" data-t="pickHint"></p>
+      <div class="list" id="list"></div>
+    </div>
+    <div class="side-body hidden" id="sideIcons">
+      <button class="new" id="iconAdd" type="button" data-t="iconAdd"></button>
+      <p class="pick-hint" data-t="iconPickHint"></p>
+      <div class="list" id="iconList"></div>
+    </div>
     <div class="side-foot">
-      <button class="link" id="export" type="button" data-t="exportAll"></button>
-      <button class="link" id="import" type="button" data-t="importTxt"></button>
+      <span id="scriptsFoot">
+        <button class="link" id="export" type="button" data-t="exportAll"></button>
+        <button class="link" id="import" type="button" data-t="importTxt"></button>
+      </span>
       <input id="file" type="file" accept=".txt,text/plain" multiple hidden>
-      <p class="note" data-t="localNote"></p>
+      <input id="iconFile" type="file" accept="image/*" multiple hidden>
+      <p class="note" id="localNote" data-t="localNote"></p>
     </div>
   </aside>
 
   <!-- 编辑 -->
-  <main class="editor">
+  <main class="editor" id="scriptPane">
     <input class="title" id="title" type="text" maxlength="40" autocomplete="off">
     <div class="tools" role="toolbar">
       <button class="tb bold" id="tBold" type="button" data-tip="bold">B</button>
@@ -67,6 +81,23 @@
     <p class="fmt-hint" data-t="fmtHint"></p>
   </main>
 
+  <!-- 图标 -->
+  <main class="editor icon-pane hidden" id="iconPane">
+    <button class="drop" id="drop" type="button">
+      <b data-t="dropTitle"></b>
+      <span data-t="dropText"></span>
+    </button>
+    <div class="icon-detail hidden" id="iconDetail">
+      <div class="icon-big"><img id="iconBig" alt=""></div>
+      <div class="icon-form">
+        <input class="title" id="iconName" type="text" maxlength="40" autocomplete="off">
+        <p class="icon-info" id="iconInfo"></p>
+        <button class="del" id="iconDel" type="button" data-t="iconDelete"></button>
+      </div>
+    </div>
+    <p class="fmt-hint" data-t="iconHint"></p>
+  </main>
+
   <!-- 右边: 扫码 / 排练 -->
   <section class="right">
     <div class="tabs" role="tablist">
@@ -76,8 +107,8 @@
 
     <div class="pane" id="paneScan">
       <ol class="steps">
-        <li data-t="step1"></li>
-        <li data-t="step2"></li>
+        <li id="step1" data-t="step1"></li>
+        <li id="step2" data-t="step2"></li>
         <li data-t="step3"></li>
       </ol>
       <div class="what" id="what"></div>
