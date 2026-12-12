@@ -25,7 +25,7 @@
       fullscreen: '全屏显示二维码', close: '关闭', slow: '扫不上？放慢', fast: '恢复速度',
       empty: '写下内容后，这里会出现二维码。',
       one: '一张码，扫一下就好', many: '共 {n} 张码自动轮播，正在显示第 {i} 张，乱序扫也没关系',
-      syncTune: '同时把排练里的提词器设置带到手机（语速 {sp}×、字号 {fs}、{ln} 行）',
+      syncTune: '同时把排练里的提词器设置带到手机（语速 {sp}×、字号 {fs}）',
       stats: '{n} 字 · 约 {t} 读完', statsWords: '{n} 个词 · 约 {t} 读完',
       min: '{m} 分 {s} 秒', minOnly: '{m} 分钟', sec: '{s} 秒', pauseSec: '{s}秒', lang: 'English',
       importFail: '没能读取这个文件：',
@@ -67,7 +67,7 @@
       fullscreen: 'Show code full screen', close: 'Close', slow: 'Can’t scan? Slow down', fast: 'Normal speed',
       empty: 'A QR code appears here once you write something.',
       one: 'One code: just scan it', many: '{n} codes take turns (showing {i}). Any order works.',
-      syncTune: 'Also send the rehearsal teleprompter settings to the phone (speed {sp}×, text size {fs}, {ln} lines)',
+      syncTune: 'Also send the rehearsal teleprompter settings to the phone (speed {sp}×, text size {fs})',
       stats: '{n} characters · about {t} to read', statsWords: '{n} words · about {t} to read',
       min: '{m} min {s} s', minOnly: '{m} min', sec: '{s} s', pauseSec: '{s} s', lang: '中文',
       importFail: 'Couldn’t read this file: ',
@@ -348,7 +348,7 @@
     var s = find(cur);
     return s && s.text.trim() ? [s] : [];
   }
-  function tuneForScan() { return $('syncTune').checked ? { sp: tune.sp / 10, fs: tune.fs, ln: tune.ln } : null; }
+  function tuneForScan() { return $('syncTune').checked ? { sp: tune.sp / 10, fs: tune.fs } : null; }
 
   var frames = [], qrs = [], frameI = 0, timer = 0, slow = false, buildSeq = 0, emptyMsg = '';
   function rebuild() {
@@ -551,9 +551,8 @@
   function renderTune() {
     $('tSpeed').value = tune.sp; $('vSpeed').textContent = (tune.sp / 10).toFixed(1) + '×';
     $('tFont').value = tune.fs; $('vFont').textContent = tune.fs;
-    $('tLines').value = tune.ln; $('vLines').textContent = tune.ln;
     $('tClear').value = tune.cl; $('vClear').textContent = tune.cl + '%';
-    $('syncText').textContent = t('syncTune', { sp: (tune.sp / 10).toFixed(1), fs: tune.fs, ln: tune.ln });
+    $('syncText').textContent = t('syncTune', { sp: (tune.sp / 10).toFixed(1), fs: tune.fs });
   }
   function onTune(k, el) {
     tune[k] = Number(el.value);
@@ -956,7 +955,6 @@
   $('nextBtn').addEventListener('click', function () { jump(1); });
   $('tSpeed').addEventListener('input', function (e) { onTune('sp', e.target); });
   $('tFont').addEventListener('input', function (e) { onTune('fs', e.target); });
-  $('tLines').addEventListener('input', function (e) { onTune('ln', e.target); });
   $('tClear').addEventListener('input', function (e) { onTune('cl', e.target); });
   $('camBtn').addEventListener('click', toggleCam);
   window.addEventListener('resize', fitPhone);
