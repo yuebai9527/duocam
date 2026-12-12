@@ -124,7 +124,7 @@
     opts = opts || {};
     var doc = el.ownerDocument;
     el.textContent = '';
-    var label = opts.pauseLabel || function (sec) { return '⏸ ' + sec + 's'; };
+    var label = opts.pauseLabel || function (sec) { return sec + 's'; };
     var atLineStart = true, prevBlank = true;
     function anchor() {
       if (!opts.paragraphs) return;

@@ -71,7 +71,7 @@
     return s;
   }
   function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function pauseLabel(sec) { return '⏸ ' + t('pauseSec', { s: sec }); }
+  function pauseLabel(sec) { return t('pauseSec', { s: sec }); }
 
   // ============================================================ 存储(只在本机浏览器)
   var KEY = 'dcnweb.scripts', CUR = 'dcnweb.cur', PICK = 'dcnweb.pick', TUNE = 'dcnweb.tune', SYNC = 'dcnweb.syncTune';
