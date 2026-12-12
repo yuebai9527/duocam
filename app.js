@@ -47,6 +47,7 @@
       iconEmpty: '添加图标后，这里会出现二维码。', cycle: '转一圈约 {s} 秒',
       iconTooMany: '勾选的图标合计 {kb} KB，太多了，一次最多 {max} KB，请少勾几个。',
       iconTooBig: '这张图压到 20K 字节以内会太糊，换一张简单些的图吧：', iconReadFail: '没能读取这张图片：',
+      iconNotImage: '这些不是图片，没有加进来：',
       iconsFull: '图标最多存 {n} 个，请先删掉一些。', pastedName: '粘贴的图标',
       localNoteIcons: '图标只保存在这台电脑的这个浏览器里，不会上传。'
     },
@@ -89,6 +90,7 @@
       iconEmpty: 'A QR code appears here once you add an icon.', cycle: 'One round takes about {s} s.',
       iconTooMany: 'The ticked icons add up to {kb} KB, more than the {max} KB one scan can take. Untick a few.',
       iconTooBig: 'This image would be too blurry at 20 KB. Try a simpler one: ', iconReadFail: 'Couldn’t read this image: ',
+      iconNotImage: 'These aren’t images and were left out: ',
       iconsFull: 'You can keep up to {n} icons. Delete some first.', pastedName: 'Pasted icon',
       localNoteIcons: 'Icons are saved only in this browser on this computer and are never uploaded.'
     }
@@ -744,9 +746,10 @@
   }
   /** 加几张图片(选文件 / 拖进来 / 粘贴) */
   function addIconFiles(files) {
-    files = Array.prototype.filter.call(files || [], function (f) { return /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|svg|bmp|ico)$/i.test(f.name || ''); });
-    if (!files.length) return Promise.resolve([]);
-    var added = [], fails = [], seq = Promise.resolve();
+    var all = Array.prototype.slice.call(files || []);
+    files = all.filter(function (f) { return /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|svg|bmp|ico)$/i.test(f.name || ''); });
+    var skipped = all.filter(function (f) { return files.indexOf(f) < 0; }).map(function (f) { return f.name || '?'; });
+    var added = [], fails = skipped.length ? [t('iconNotImage') + skipped.join(', ')] : [], seq = Promise.resolve();
     files.forEach(function (f) {
       seq = seq.then(function () {
         if (icons.length >= ICON_KEEP) { fails.push(t('iconsFull', { n: ICON_KEEP })); return; }
@@ -898,7 +901,12 @@
     rehearseReset(true);
   }
 
-  $('new').addEventListener('click', function () { open(''); $('text').focus(); });
+  // 已经有一篇空稿就直接打开它, 不再多建一篇
+  $('new').addEventListener('click', function () {
+    var empty = scripts.filter(function (s) { return !String(s.title || '').trim() && !String(s.text || '').trim(); })[0];
+    open(empty ? empty.id : '');
+    $('text').focus();
+  });
   $('title').addEventListener('input', onEdit);
   $('text').addEventListener('input', onEdit);
   $('text').addEventListener('paste', function (e) {
