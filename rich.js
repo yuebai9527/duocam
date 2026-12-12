@@ -1,17 +1,20 @@
 /**
- * dcn-rich.js - 提词稿的格式(加粗、颜色、停顿、分段)
+ * dcn-rich.js - 提词稿的格式(加粗、颜色、停顿、列表、分段)
  *
  * App 和电脑端网页共用这一份(网页端是 web/rich.js, 发布时从这里拷过去, 不要分别改)。
  *
- * 带格式的稿子存成一段简单标记(稿子的 rich 字段), 同时照旧存纯文字(text 字段: 去掉标记和停顿),
- * 所以只认 text 的旧代码(字数统计、旧版本 App)照常能用。没有 rich 的稿子就是纯文字。
+ * 带格式的稿子存成一段简单标记(稿子的 rich 字段), 同时照旧存纯文字(text 字段: 去掉标记和停顿,
+ * 列表换成 "• " / "1. " 开头), 所以只认 text 的旧代码(字数统计、旧版本 App)照常能用。没有 rich 的稿子就是纯文字。
  *
  * 标记:
  *   <b>重点</b>              加粗
  *   <c r>强调</c>            颜色: y 黄 / r 红 / g 绿 / u 蓝
  *   <p 2>                    停顿 2 秒(0.5 ~ 10 秒), 提词滚到这里停住再继续
+ *   <l b> / <l n>            放在行首: 这一行是项目编号(•) / 数字编号(1. 2. 3.); <l b2> / <l n2> 是缩进一级(◦ / a. b. c.)
  *   换行就是换行; 空行分段。文字里的 & 和 < 写成 &amp; 和 &lt;
  * 加粗和颜色可以套在一起: <c r><b>很重要</b></c>
+ *
+ * 数字编号自动算: 连着的同级编号行依次 1. 2. 3.; 中间夹空行不断号, 夹一行普通文字从 1 重新开始。
  */
 (function (global) {
   'use strict';
@@ -21,6 +24,9 @@
   var PAUSE_MIN = 0.5;
   var PAUSE_MAX = 10;
   var BOLD_WEIGHT = 700;
+  var LIST_RE = /^([bn])(2)?$/;      // 列表: b 项目 / n 数字, 后面跟 2 是第二级
+  var MARK_A = '';             // 改列表时临时标出光标位置(私用区字符, 稿子里不会有)
+  var MARK_B = '';
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function unesc(s) { return s.replace(/&lt;/g, '<').replace(/&amp;/g, '&'); }
@@ -31,14 +37,19 @@
     return Math.max(PAUSE_MIN, Math.min(PAUSE_MAX, n));
   }
 
+  function normList(arg) {
+    var m = LIST_RE.exec(String(arg || '').trim());
+    return m ? m[1] + (m[2] || '') : 'b';
+  }
+
   /**
-   * 标记 → 片段列表: { text, b, c } 或 { pause: 秒 }。
+   * 标记 → 片段列表: { text, b, c } / { pause: 秒 } / { list: 'b' | 'n' | 'b2' | 'n2' }。
    * 写错的标记(不认识的标签、没关上的)按文字处理或忽略, 不会出错。
    */
   function parse(markup) {
     var out = [];
     var bold = 0, colors = [];
-    var re = /<(\/?)(b|c|p)(?:\s+([^>]*))?>/g;
+    var re = /<(\/?)(b|c|p|l)(?:\s+([^>]*))?>/g;
     var last = 0, m;
     markup = String(markup || '');
     function push(text) {
@@ -58,6 +69,7 @@
         if (close) colors.pop();
         else colors.push(COLORS[arg] ? arg : '');
       } else if (tag === 'p' && !close) out.push({ pause: clampPause(arg) });
+      else if (tag === 'l' && !close) out.push({ list: normList(arg) });
     }
     push(markup.slice(last));
     return out;
@@ -82,6 +94,11 @@
         s += '<p ' + clampPause(p.pause) + '>';
         return;
       }
+      if (p.list) {
+        setFmt(false, '');
+        s += '<l ' + normList(p.list) + '>';
+        return;
+      }
       if (!p.text) return;
       // 换行不带格式(编辑器里一行的格式不会延续到下一行)
       p.text.split('\n').forEach(function (line, i) {
@@ -93,9 +110,51 @@
     return s;
   }
 
-  /** 标记 → 纯文字(停顿去掉) */
+  function letters(n) {
+    var s = '';
+    while (n > 0) { n--; s = String.fromCharCode(97 + n % 26) + s; n = Math.floor(n / 26); }
+    return s;
+  }
+
+  /**
+   * 标记 → 行: [{ list: '' | 'b' | 'n' | 'b2' | 'n2', mark: '•' | '1.' ..., parts: [{text,b,c} | {pause}] }]
+   * mark 是列表行前面显示的符号或编号。
+   */
+  function lines(markup) {
+    var cur = { list: '', parts: [] };
+    var out = [cur];
+    parse(markup).forEach(function (p) {
+      if (p.list) { cur.list = p.list; return; }
+      if (p.pause) { cur.parts.push(p); return; }
+      p.text.split('\n').forEach(function (t, i) {
+        if (i) { cur = { list: '', parts: [] }; out.push(cur); }
+        if (t) cur.parts.push({ text: t, b: p.b, c: p.c });
+      });
+    });
+    var n1 = 0, n2 = 0;
+    out.forEach(function (l) {
+      l.mark = '';
+      var blank = !l.parts.some(function (p) { return p.pause || /\S/.test(p.text.replace(/[]/g, '')); });
+      if (!l.list) {
+        if (!blank) { n1 = 0; n2 = 0; }
+        return;
+      }
+      if (l.list.length === 1) {
+        n2 = 0;
+        if (l.list === 'n') l.mark = (++n1) + '.';
+        else { n1 = 0; l.mark = '•'; }
+      } else if (l.list === 'n2') l.mark = letters(++n2) + '.';
+      else { n2 = 0; l.mark = '◦'; }
+    });
+    return out;
+  }
+
+  /** 标记 → 纯文字(停顿去掉, 列表行前面加上符号或编号, 第二级多缩进四格) */
   function toPlain(markup) {
-    return parse(markup).map(function (p) { return p.text || ''; }).join('');
+    return lines(markup).map(function (l) {
+      var s = l.parts.map(function (p) { return p.text || ''; }).join('');
+      return l.list ? (l.list.length > 1 ? '    ' : '') + l.mark + ' ' + s : s;
+    }).join('\n');
   }
 
   /** 停顿一共多少秒 */
@@ -105,7 +164,7 @@
 
   /** 有没有任何格式(没有的话就不用存 rich, 当纯文字稿) */
   function hasFormat(markup) {
-    return parse(markup).some(function (p) { return p.pause || p.b || p.c; });
+    return parse(markup).some(function (p) { return p.pause || p.b || p.c || p.list; });
   }
 
   /** 稿子 → 标记: 有 rich 用 rich, 没有就把纯文字转义 */
@@ -117,57 +176,65 @@
 
   /**
    * 把标记画进一个元素(提词板、预览、编辑器)。
-   * opts.editable: 编辑器用, 停顿做成不能编辑的小块; opts.pauseLabel(秒) 返回停顿上显示的字;
-   * opts.paragraphs: 在每段开头放一个空的定位点(class="rp"), 用来跳段。
+   * 普通行是文字(用换行符分开), 列表行是一个 <div class="rl" data-l="n" data-mark="1.">, 符号由 CSS ::before 显示。
+   * opts.editable: 编辑器用, 停顿做成不能编辑的小块, 空的列表行放一个 <br> 让光标能停进去;
+   * opts.pauseLabel(秒) 返回停顿上显示的字;
+   * opts.paragraphs: 在每行(opts.blankParagraphs 时只在空行后的段首)开头放一个空的定位点(class="rp"), 用来跳段。
    */
   function render(markup, el, opts) {
     opts = opts || {};
     var doc = el.ownerDocument;
     el.textContent = '';
     var label = opts.pauseLabel || function (sec) { return sec + 's'; };
-    var atLineStart = true, prevBlank = true;
-    function anchor() {
-      if (!opts.paragraphs) return;
-      var a = doc.createElement('span');
-      a.className = 'rp';
-      el.appendChild(a);
-    }
-    parse(markup).forEach(function (p) {
-      if (p.pause) {
-        if (atLineStart && prevBlank) anchor();
-        atLineStart = false;
-        prevBlank = false;
-        var z = doc.createElement('span');
-        z.className = 'rz';
-        z.setAttribute('data-s', String(p.pause));
-        z.textContent = label(p.pause);
-        if (opts.editable) z.contentEditable = 'false';
-        el.appendChild(z);
-        return;
+    var ls = lines(markup);
+    var prevBlank = true;
+    ls.forEach(function (line, i) {
+      var host = el;
+      var filled = line.parts.length > 0;
+      if (line.list) {
+        host = doc.createElement('div');
+        host.className = 'rl rl-' + line.list;
+        host.setAttribute('data-l', line.list);
+        host.setAttribute('data-mark', line.mark);
+        el.appendChild(host);
       }
-      // 按行拆开, 方便在段首放定位点
-      p.text.split('\n').forEach(function (line, i) {
-        if (i) {
-          el.appendChild(doc.createTextNode('\n'));
-          prevBlank = atLineStart;
-          atLineStart = true;
+      if (opts.paragraphs && (filled || line.list) && (prevBlank || !opts.blankParagraphs)) {
+        var a = doc.createElement('span');
+        a.className = 'rp';
+        host.appendChild(a);
+      }
+      line.parts.forEach(function (p) {
+        if (p.pause) {
+          var z = doc.createElement('span');
+          z.className = 'rz';
+          z.setAttribute('data-s', String(p.pause));
+          z.textContent = label(p.pause);
+          if (opts.editable) z.contentEditable = 'false';
+          host.appendChild(z);
+          return;
         }
-        if (!line) return;
-        if (atLineStart && (prevBlank || !opts.blankParagraphs)) anchor();
-        atLineStart = false;
-        prevBlank = false;
         var node;
         if (p.b || p.c) {
           node = doc.createElement('span');
           if (p.b) node.style.fontWeight = String(BOLD_WEIGHT);
           if (p.c) { node.style.color = COLORS[p.c]; node.setAttribute('data-c', p.c); }
           if (p.b) node.setAttribute('data-b', '1');
-          node.textContent = line;
+          node.textContent = p.text;
         } else {
-          node = doc.createTextNode(line);
+          node = doc.createTextNode(p.text);
         }
-        el.appendChild(node);
+        host.appendChild(node);
       });
+      if (line.list && !filled && opts.editable) host.appendChild(doc.createElement('br'));
+      // 编辑器里最后一行是空的普通行(例如列表后面回车退出): 放一个 <br> 占住这一行, 光标才停得进去
+      var visible = line.parts.some(function (p) { return p.pause || p.text.replace(/[\uE000\uE001]/g, ''); });
+      if (opts.editable && !line.list && !visible && i > 0 && i === ls.length - 1) {
+        host.appendChild(doc.createElement('br'));
+        return;
+      }
+      // 普通行后面接换行符; 列表行本身是块, 前后自然换行, 不用再加
+      if (!line.list && i < ls.length - 1) el.appendChild(doc.createTextNode('\n'));
+      prevBlank = !filled && !line.list;
     });
   }
 
@@ -187,20 +254,22 @@
 
   var BLOCK_RE = /^(DIV|P|LI|H[1-6]|BLOCKQUOTE|PRE)$/;
 
+  function isItem(node) { return node.nodeType === 1 && node.classList.contains('rl') && node.hasAttribute('data-l'); }
+
   /**
    * 编辑器(contenteditable)里的内容 → 标记。
    * 加粗、颜色看计算后的样式, 所以不管浏览器用 <b>、<font> 还是 style 实现都能认出来;
-   * <div>/<p>/<br> 按换行算; 停顿小块(class="rz")按停顿算。
+   * <div>/<p>/<br> 按换行算; 停顿小块(class="rz")按停顿算; 列表行(class="rl")按 data-l 算。
    */
   function fromDom(root) {
     var win = root.ownerDocument.defaultView;
     var parts = [];
     var atStart = true;   // 输出停在一行的开头
     function nl() { parts.push({ text: '\n', b: false, c: '' }); atStart = true; }
-    function hasContent(el) { return (el.textContent || '').replace(/[\u200b\s]/g, '') !== '' || !!el.querySelector('.rz'); }
+    function hasContent(el) { return (el.textContent || '').replace(/[​\s]/g, '') !== '' || !!el.querySelector('.rz'); }
     function walk(node) {
       if (node.nodeType === 3) {
-        var s = node.nodeValue.replace(/\u00a0/g, ' ').replace(/\u200b/g, '');
+        var s = node.nodeValue.replace(/ /g, ' ').replace(/​/g, '');
         if (!s) return;
         var cs = win.getComputedStyle(node.parentNode);
         parts.push({ text: s, b: Number(cs.fontWeight) >= 600 || cs.fontWeight === 'bold', c: colorKey(cs.color) });
@@ -214,14 +283,18 @@
         return;
       }
       if (node.nodeName === 'BR') {
-        // 块里最后一个 <br> 跟在文字后面时只是浏览器补的, 换行由块结束来算
+        // 块里最后一个 <br> 跟在文字后面(或是空列表行里占位的)时只是浏览器补的, 换行由块结束来算
         var par = node.parentNode;
-        if (!node.nextSibling && par !== root && BLOCK_RE.test(par.nodeName) && hasContent(par)) return;
+        if (!node.nextSibling && par !== root && BLOCK_RE.test(par.nodeName) && (hasContent(par) || isItem(par))) return;
         nl();
         return;
       }
       var block = node !== root && BLOCK_RE.test(node.nodeName);
       if (block && !atStart) nl();
+      if (node !== root && isItem(node)) {
+        parts.push({ list: normList(node.getAttribute('data-l')) });
+        atStart = false;
+      }
       for (var ch = node.firstChild; ch; ch = ch.nextSibling) walk(ch);
       if (block && !atStart) nl();
     }
@@ -236,12 +309,198 @@
     var parts = [];
     parse(markup).forEach(function (p) {
       if (left <= 0) return;
-      if (p.pause) { parts.push(p); return; }
+      if (p.pause || p.list) { parts.push(p); return; }
       var s = p.text.slice(0, left);
       left -= s.length;
       parts.push({ text: s, b: p.b, c: p.c });
     });
     return build(parts);
+  }
+
+  // ===================================================================== 编辑器里的列表操作
+  //
+  // 列表操作都按同一个办法做: 在光标(选区)两头插两个临时字符 → 读出标记 → 按行改标记 → 重新画 → 把光标放回临时字符处。
+  // 这样不依赖各家浏览器 contenteditable 的列表行为(手机 WebView 和电脑浏览器结果一样)。
+
+  function listOfLine(s) {
+    var m = /^<l ([^>]*)>/.exec(s);
+    return m ? normList(m[1]) : '';
+  }
+  function setLineList(s, list) {
+    s = s.replace(/^<l [^>]*>/, '');
+    return list ? '<l ' + list + '>' + s : s;
+  }
+  function lineText(s) { return unesc(s.replace(/<[^>]*>/g, '')).replace(/[​]/g, ''); }
+
+  function selectionIn(root) {
+    var sel = root.ownerDocument.getSelection();
+    if (!sel || !sel.rangeCount) return null;
+    var r = sel.getRangeAt(0);
+    return root.contains(r.startContainer) && root.contains(r.endContainer) ? r : null;
+  }
+
+  /** 空的列表行补一个 <br>(不然没有高度, 光标进不去) */
+  function fillEmptyItems(root) {
+    [].forEach.call(root.querySelectorAll('.rl'), function (it) {
+      if (!it.textContent.replace(/​/g, '') && !it.querySelector('br, .rz')) it.appendChild(root.ownerDocument.createElement('br'));
+    });
+  }
+
+  /**
+   * 按行改编辑器内容。fn(rows, a, b) 拿到每行的标记字符串数组和选区起止行号, 返回新的行数组(可以增减行)。
+   * 选区两头的临时字符留在行里就行, 改完会变回光标。
+   */
+  function editLines(root, fn, opts) {
+    var doc = root.ownerDocument;
+    var range = selectionIn(root);
+    if (!range) {
+      range = doc.createRange();
+      range.selectNodeContents(root);
+      range.collapse(false);
+    }
+    var startR = range.cloneRange(); startR.collapse(true);
+    var endR = range.cloneRange(); endR.collapse(false);
+    endR.insertNode(doc.createTextNode(MARK_B));
+    startR.insertNode(doc.createTextNode(MARK_A));
+    var rows = fromDom(root).split('\n');
+    var a = 0, b = 0;
+    rows.forEach(function (r, i) { if (r.indexOf(MARK_A) >= 0) a = i; if (r.indexOf(MARK_B) >= 0) b = i; });
+    var next = fn(rows.slice(), a, Math.max(a, b));
+    render(next.join('\n'), root, opts);
+    // 光标放回去
+    var w = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
+    var s = null, e = null, n;
+    while ((n = w.nextNode())) {
+      var i = n.nodeValue.indexOf(MARK_A); if (i >= 0) s = [n, i];
+      var j = n.nodeValue.indexOf(MARK_B); if (j >= 0) e = [n, j];
+    }
+    if (e) e[0].deleteData(e[1], 1);
+    if (s) {
+      s[0].deleteData(s[1], 1);
+      if (e && e[0] === s[0] && e[1] > s[1]) e[1]--;
+    }
+    // 只剩临时字符的文字节点删掉, 光标放到它原来的位置(列表行里就是行首)
+    function settle(pt) {
+      if (!pt || pt[0].nodeValue) return pt;
+      var node = pt[0], par = node.parentNode;
+      var idx = [].indexOf.call(par.childNodes, node);
+      par.removeChild(node);
+      return [par, idx];
+    }
+    var same = s && e && s[0] === e[0];
+    s = settle(s);
+    e = same ? s : settle(e);
+    fillEmptyItems(root);
+    root.focus();
+    var r2 = doc.createRange();
+    if (s) { r2.setStart(s[0], s[1]); r2.setEnd((e || s)[0], (e || s)[1]); }
+    else { r2.selectNodeContents(root); r2.collapse(false); }
+    var sel = doc.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r2);
+    return true;
+  }
+
+  /** 选中的行切换成项目编号(kind 'b')或数字编号('n'); 已经全是这种就取消 */
+  function toggleList(root, kind, opts) {
+    return editLines(root, function (rows, a, b) {
+      var targets = [];
+      for (var i = a; i <= b; i++) if (a === b || lineText(rows[i]).trim() || listOfLine(rows[i])) targets.push(i);
+      var all = targets.length && targets.every(function (i) { return listOfLine(rows[i]).charAt(0) === kind; });
+      targets.forEach(function (i) {
+        var cur = listOfLine(rows[i]);
+        rows[i] = setLineList(rows[i], all ? '' : kind + (cur.length > 1 ? '2' : ''));
+      });
+      return rows;
+    }, opts);
+  }
+
+  /** 选中的列表行缩进(dir 1)或减少缩进(-1); 第一级再减少缩进就不是列表了 */
+  function indentList(root, dir, opts) {
+    return editLines(root, function (rows, a, b) {
+      for (var i = a; i <= b; i++) {
+        var cur = listOfLine(rows[i]);
+        if (!cur) continue;
+        if (dir > 0) rows[i] = setLineList(rows[i], cur.charAt(0) + '2');
+        else rows[i] = setLineList(rows[i], cur.length > 1 ? cur.charAt(0) : '');
+      }
+      return rows;
+    }, opts);
+  }
+
+  /** 光标所在的列表行元素(不在列表里返回 null) */
+  function itemAtCaret(root) {
+    var r = selectionIn(root);
+    if (!r) return null;
+    var n = r.startContainer;
+    var el = n.nodeType === 1 ? n : n.parentNode;
+    while (el && el !== root) { if (isItem(el)) return el; el = el.parentNode; }
+    return null;
+  }
+
+  /**
+   * 编辑器里列表的按键: 列表行里回车 = 下一行接着编号(空行回车 = 退出列表, 第二级先退到第一级);
+   * 行首退格 = 去掉这一行的编号; Tab / Shift+Tab = 缩进 / 减少缩进。
+   * onChange() 在内容被改过后调用(更新字数、保存)。
+   */
+  function bindListKeys(root, onChange, opts) {
+    var doc = root.ownerDocument;
+    function caretAtItemStart(it) {
+      var r = selectionIn(root);
+      if (!r || !r.collapsed) return false;
+      var pre = doc.createRange();
+      pre.selectNodeContents(it);
+      pre.setEnd(r.startContainer, r.startOffset);
+      return !pre.toString().replace(/​/g, '') && !pre.cloneContents().querySelector('.rz');
+    }
+    function enter() {
+      if (!itemAtCaret(root)) return false;
+      var r = selectionIn(root);
+      if (r && !r.collapsed) r.deleteContents();
+      editLines(root, function (rows, a) {
+        var row = rows[a];
+        var list = listOfLine(row);
+        if (!lineText(row).trim() && !/<p /.test(row)) {
+          rows[a] = setLineList(row, list.length > 1 ? list.charAt(0) : '');
+          return rows;
+        }
+        var k = row.indexOf(MARK_A);
+        rows.splice(a, 1, row.slice(0, k), setLineList(row.slice(k), list));
+        return rows;
+      }, opts);
+      return true;
+    }
+    function backspace() {
+      var it = itemAtCaret(root);
+      if (!it || !caretAtItemStart(it)) return false;
+      editLines(root, function (rows, a) {
+        var list = listOfLine(rows[a]);
+        rows[a] = setLineList(rows[a], list.length > 1 ? list.charAt(0) : '');
+        return rows;
+      }, opts);
+      return true;
+    }
+    function done(e) { e.preventDefault(); renumber(root); if (onChange) onChange(); }
+    root.addEventListener('beforeinput', function (e) {
+      if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') { if (enter()) done(e); }
+      else if (e.inputType === 'deleteContentBackward') { if (backspace()) done(e); }
+    });
+    root.addEventListener('keydown', function (e) {
+      if (e.isComposing) return;
+      if (e.key === 'Tab' && itemAtCaret(root)) { indentList(root, e.shiftKey ? -1 : 1, opts); done(e); }
+    });
+    root.addEventListener('input', function () { renumber(root); });
+  }
+
+  /** 重新算列表行的符号和编号(打字、回车之后) */
+  function renumber(root) {
+    var items = root.querySelectorAll('.rl');
+    if (!items.length) return;
+    var ls = lines(fromDom(root)).filter(function (l) { return l.list; });
+    if (ls.length !== items.length) return;
+    [].forEach.call(items, function (it, i) {
+      if (it.getAttribute('data-mark') !== ls[i].mark) it.setAttribute('data-mark', ls[i].mark);
+    });
   }
 
   var api = {
@@ -253,13 +512,19 @@
     esc: esc,
     parse: parse,
     build: build,
+    lines: lines,
     toPlain: toPlain,
     pauseSeconds: pauseSeconds,
     hasFormat: hasFormat,
     ofScript: ofScript,
     render: render,
     fromDom: fromDom,
-    clampPause: clampPause
+    clampPause: clampPause,
+    toggleList: toggleList,
+    indentList: indentList,
+    itemAtCaret: itemAtCaret,
+    bindListKeys: bindListKeys,
+    renumber: renumber
   };
   global.DcnRich = api;
 }(typeof window !== 'undefined' ? window : globalThis));

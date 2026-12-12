@@ -13,8 +13,9 @@
       newScript: '+ 新建提词稿', pickHint: '勾选几篇可以一次扫进手机', exportAll: '导出全部为 .txt（不含格式）', importTxt: '导入 .txt 文件',
       localNote: '稿子只保存在这台电脑的这个浏览器里，不会上传。清除浏览器数据会丢失，请定期导出备份。',
       titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…', untitled: '未命名',
+      bullets: '项目编号', numbers: '数字编号', indent: '增加缩进（Tab）', outdent: '减少缩进（Shift+Tab）',
       bold: '加粗', yellow: '黄色', red: '红色', green: '绿色', blue: '蓝色', noColor: '去掉颜色', pause: '停顿',
-      fmtHint: '选中文字后点加粗或颜色；停顿插在光标处，提词滚到那里会停几秒。点停顿可以改秒数或删除。',
+      fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
       step1: '在左边写好或粘贴提词稿；想一次导入几篇，就在列表里勾选。',
@@ -40,8 +41,9 @@
       newScript: '+ New script', pickHint: 'Tick several to scan them in one go', exportAll: 'Export all as .txt (no formatting)', importTxt: 'Import .txt files',
       localNote: 'Scripts are saved only in this browser on this computer and are never uploaded. Clearing browser data deletes them, so export a backup now and then.',
       titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say…', untitled: 'Untitled',
+      bullets: 'Bulleted list', numbers: 'Numbered list', indent: 'Indent (Tab)', outdent: 'Outdent (Shift+Tab)',
       bold: 'Bold', yellow: 'Yellow', red: 'Red', green: 'Green', blue: 'Blue', noColor: 'No color', pause: 'Pause',
-      fmtHint: 'Select text, then tap Bold or a color. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it.',
+      fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
       step1: 'Write or paste your script on the left. To import several at once, tick them in the list.',
@@ -170,6 +172,10 @@
     var on = false;
     try { on = document.queryCommandState('bold') && $('text').contains(document.getSelection().anchorNode); } catch (e) { on = false; }
     $('tBold').classList.toggle('on', !!on);
+    var item = R.itemAtCaret($('text'));
+    var kind = item ? item.getAttribute('data-l').charAt(0) : '';
+    [].forEach.call(document.querySelectorAll('.tb.lst'), function (b) { b.classList.toggle('on', b.getAttribute('data-list') === kind); });
+    [].forEach.call(document.querySelectorAll('.tb.indent'), function (b) { b.classList.toggle('off', !item); });
   }
   function onEdit() {
     var s = find(cur);
@@ -600,6 +606,14 @@
   });
   [].forEach.call(document.querySelectorAll('.tb.pz'), function (b) {
     b.addEventListener('click', function () { insertPause(Number(b.getAttribute('data-sec'))); });
+  });
+  var listOpts = { editable: true, pauseLabel: pauseLabel };
+  R.bindListKeys($('text'), onEdit, listOpts);
+  [].forEach.call(document.querySelectorAll('.tb.lst'), function (b) {
+    b.addEventListener('click', function () { R.toggleList($('text'), b.getAttribute('data-list'), listOpts); onEdit(); });
+  });
+  [].forEach.call(document.querySelectorAll('.tb.indent'), function (b) {
+    b.addEventListener('click', function () { if (R.itemAtCaret($('text'))) { R.indentList($('text'), Number(b.getAttribute('data-dir')), listOpts); onEdit(); } });
   });
   $('del').addEventListener('click', function () {
     if (!find(cur) || !confirm(t('deleteAsk'))) return;
