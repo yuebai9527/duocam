@@ -1,0 +1,621 @@
+/* DuoCam Narrator 电脑端: 写提词稿(带格式)、排练预览、生成二维码给 App 扫码导入。
+   稿子只存在这个浏览器(localStorage), 不上传。二维码格式见 App 的 js/dcn-scan.js。 */
+(function () {
+  'use strict';
+
+  var R = window.DcnRich;
+  function $(id) { return document.getElementById(id); }
+
+  // ============================================================ 文案
+  var T = {
+    zh: {
+      appTitle: 'DuoCam Narrator 提词稿', appSub: '在电脑上写稿、排练，用手机扫码导入',
+      newScript: '+ 新建提词稿', pickHint: '勾选几篇可以一次扫进手机', exportAll: '导出全部为 .txt（不含格式）', importTxt: '导入 .txt 文件',
+      localNote: '稿子只保存在这台电脑的这个浏览器里，不会上传。清除浏览器数据会丢失，请定期导出备份。',
+      titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…', untitled: '未命名',
+      bold: '加粗', yellow: '黄色', red: '红色', green: '绿色', blue: '蓝色', noColor: '去掉颜色', pause: '停顿',
+      fmtHint: '选中文字后点加粗或颜色；停顿插在光标处，提词滚到那里会停几秒。点停顿可以改秒数或删除。',
+      delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
+      tabScan: '扫码导入', tabRehearse: '排练预览',
+      step1: '在左边写好或粘贴提词稿；想一次导入几篇，就在列表里勾选。',
+      step2: '手机打开 DuoCam Narrator，在提词器窗口或提词稿页点<b>扫码</b>。',
+      step3: '手机对准下面的二维码，收全后自动导入。',
+      whatOne: '将导入：<b>{t}</b>', whatMany: '将导入勾选的 <b>{n} 篇</b>',
+      fullscreen: '全屏显示二维码', close: '关闭', slow: '扫不上？放慢', fast: '恢复速度',
+      empty: '写下内容后，这里会出现二维码。',
+      one: '一张码，扫一下就好', many: '共 {n} 张码自动轮播，正在显示第 {i} 张，乱序扫也没关系',
+      syncTune: '同时把排练里的提词器设置带到手机（语速 {sp}×、字号 {fs}、{ln} 行）',
+      stats: '{n} 字 · 约 {t} 读完', statsWords: '{n} 个词 · 约 {t} 读完',
+      min: '{m} 分 {s} 秒', minOnly: '{m} 分钟', sec: '{s} 秒', pauseSec: '{s}秒', lang: 'English',
+      importFail: '没能读取这个文件：',
+      rearCam: '后摄画面', frontCam: '前摄（可用电脑摄像头）',
+      play: '开始排练', pausePlay: '暂停', restart: '从头开始', prevPara: '回到这一段开头', nextPara: '下一段',
+      speed: '语速', font: '字号', lines: '行数', clear: '透明度',
+      camOn: '用电脑摄像头当前摄', camOff: '关掉电脑摄像头', camFail: '打不开电脑摄像头：',
+      rehearseNote: '提词板按 App 的语速滚动，碰到停顿会停住。手机上提词板的位置和大小可以拖动调整，这里按默认位置显示。摄像头画面只在这台电脑上显示，不会上传。',
+      noScript: '先在左边写一篇提词稿。'
+    },
+    en: {
+      appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app',
+      newScript: '+ New script', pickHint: 'Tick several to scan them in one go', exportAll: 'Export all as .txt (no formatting)', importTxt: 'Import .txt files',
+      localNote: 'Scripts are saved only in this browser on this computer and are never uploaded. Clearing browser data deletes them, so export a backup now and then.',
+      titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say…', untitled: 'Untitled',
+      bold: 'Bold', yellow: 'Yellow', red: 'Red', green: 'Green', blue: 'Blue', noColor: 'No color', pause: 'Pause',
+      fmtHint: 'Select text, then tap Bold or a color. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it.',
+      delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
+      tabScan: 'Scan into app', tabRehearse: 'Rehearse',
+      step1: 'Write or paste your script on the left. To import several at once, tick them in the list.',
+      step2: 'On your phone, open DuoCam Narrator and tap <b>Scan</b> in the teleprompter or on the Scripts page.',
+      step3: 'Point the phone at the code below. It imports as soon as every part is in.',
+      whatOne: 'Imports: <b>{t}</b>', whatMany: 'Imports the <b>{n} ticked scripts</b>',
+      fullscreen: 'Show code full screen', close: 'Close', slow: 'Can’t scan? Slow down', fast: 'Normal speed',
+      empty: 'A QR code appears here once you write something.',
+      one: 'One code: just scan it', many: '{n} codes take turns (showing {i}). Any order works.',
+      syncTune: 'Also send the rehearsal teleprompter settings to the phone (speed {sp}×, text size {fs}, {ln} lines)',
+      stats: '{n} characters · about {t} to read', statsWords: '{n} words · about {t} to read',
+      min: '{m} min {s} s', minOnly: '{m} min', sec: '{s} s', pauseSec: '{s} s', lang: '中文',
+      importFail: 'Couldn’t read this file: ',
+      rearCam: 'Rear camera', frontCam: 'Front camera (use your webcam)',
+      play: 'Start rehearsal', pausePlay: 'Pause', restart: 'From the top', prevPara: 'Back to the start of this paragraph', nextPara: 'Next paragraph',
+      speed: 'Speed', font: 'Text size', lines: 'Lines', clear: 'Transparency',
+      camOn: 'Use webcam as front camera', camOff: 'Turn off webcam', camFail: 'Couldn’t open the webcam: ',
+      rehearseNote: 'The teleprompter scrolls at the app’s pace and stops at pauses. On the phone you can drag and resize it; here it sits in its default place. Webcam video stays on this computer.',
+      noScript: 'Write a script on the left first.'
+    }
+  };
+  var LANG_KEY = 'dcnweb.lang';
+  var lang = localStorage.getItem(LANG_KEY) || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+  function t(k, v) {
+    var s = T[lang][k] || k;
+    if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); });
+    return s;
+  }
+  function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function pauseLabel(sec) { return '⏸ ' + t('pauseSec', { s: sec }); }
+
+  // ============================================================ 存储(只在本机浏览器)
+  var KEY = 'dcnweb.scripts', CUR = 'dcnweb.cur', PICK = 'dcnweb.pick', TUNE = 'dcnweb.tune', SYNC = 'dcnweb.syncTune';
+  function load() { try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function store() { localStorage.setItem(KEY, JSON.stringify(scripts)); }
+  var scripts = load();
+  var cur = localStorage.getItem(CUR) || '';
+  var picked = (function () { try { return JSON.parse(localStorage.getItem(PICK) || '[]'); } catch (e) { return []; } }());
+  function find(id) { return scripts.filter(function (s) { return s.id === id; })[0] || null; }
+  function newId() { return 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function markupOf(s) { return R.ofScript(s); }
+  function titleOf(s) {
+    if (s.title) return s.title;
+    var first = s.text.trim().split('\n')[0] || t('untitled');
+    return first.length > 40 ? first.slice(0, 39) + '…' : first;
+  }
+  function savePicked() {
+    picked = picked.filter(function (id) { return !!find(id); });
+    localStorage.setItem(PICK, JSON.stringify(picked));
+  }
+
+  // 字数 / 朗读时间: 和 App 一致(中文按字, 英文按词; 停顿算进时长)
+  var CJK = /[぀-ヿ㐀-鿿豈-﫿가-힯]/g;
+  function units(text) {
+    var cjk = (text.match(CJK) || []).length;
+    var words = text.replace(CJK, ' ').split(/\s+/).filter(function (w) { return /[^\s.,!?;:'"()\-–—…]/.test(w); }).length;
+    return { cjk: cjk, words: words };
+  }
+  function readSeconds(text) { var u = units(text); return u.cjk / 4 + u.words / 2.5; }
+  function fmtTime(sec) {
+    sec = Math.max(1, Math.round(sec));
+    var m = Math.floor(sec / 60), r = sec % 60;
+    return !m ? t('sec', { s: r }) : r ? t('min', { m: m, s: r }) : t('minOnly', { m: m });
+  }
+  function statsOf(s) {
+    var u = units(s.text);
+    var time = fmtTime(readSeconds(s.text) + (s.rich ? R.pauseSeconds(s.rich) : 0));
+    return u.cjk >= u.words ? t('stats', { n: s.text.replace(/\s/g, '').length, t: time }) : t('statsWords', { n: u.words, t: time });
+  }
+
+  // ============================================================ 列表
+  function renderList() {
+    var box = $('list');
+    box.textContent = '';
+    scripts.forEach(function (s) {
+      var row = document.createElement('div');
+      row.className = 'item' + (s.id === cur ? ' on' : '');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = picked.indexOf(s.id) >= 0;
+      cb.title = t('pickHint');
+      cb.addEventListener('click', function (e) { e.stopPropagation(); });
+      cb.addEventListener('change', function () {
+        picked = picked.filter(function (id) { return id !== s.id; });
+        if (cb.checked) picked.push(s.id);
+        savePicked();
+        rebuild();
+      });
+      var it = document.createElement('div');
+      it.className = 'it';
+      var h = document.createElement('b'); h.textContent = titleOf(s);
+      var m = document.createElement('small'); m.textContent = s.text.trim() ? statsOf(s) : '';
+      it.appendChild(h); it.appendChild(m);
+      row.appendChild(cb); row.appendChild(it);
+      row.addEventListener('click', function () { open(s.id); });
+      box.appendChild(row);
+    });
+  }
+
+  function open(id) {
+    var s = find(id);
+    if (!s) {
+      s = { id: newId(), title: '', text: '', updated: Date.now() };
+      scripts.unshift(s);
+      store();
+    }
+    cur = s.id;
+    localStorage.setItem(CUR, cur);
+    $('title').value = s.title;
+    R.render(markupOf(s), $('text'), { editable: true, pauseLabel: pauseLabel });
+    renderEditState();
+    renderList();
+    rebuild();
+    rehearseReset();
+  }
+
+  // ============================================================ 编辑器
+  var TEXT_COLOR = '#f4f5f8';
+  var saveTimer = 0;
+  function renderEditState() {
+    var s = find(cur);
+    var m = R.fromDom($('text'));
+    $('text').classList.toggle('is-empty', !R.toPlain(m) && !/<p /.test(m));
+    $('stats').textContent = s && s.text.trim() ? statsOf(s) : '';
+    $('del').style.visibility = s ? 'visible' : 'hidden';
+    var on = false;
+    try { on = document.queryCommandState('bold') && $('text').contains(document.getSelection().anchorNode); } catch (e) { on = false; }
+    $('tBold').classList.toggle('on', !!on);
+  }
+  function onEdit() {
+    var s = find(cur);
+    if (!s) return;
+    var m = R.truncate(R.fromDom($('text')), 20000);
+    s.title = $('title').value.trim().slice(0, 40);
+    s.text = R.toPlain(m);
+    if (R.hasFormat(m)) s.rich = m; else delete s.rich;
+    s.updated = Date.now();
+    store();
+    renderEditState();
+    renderList();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { rebuild(); rehearseReset(true); }, 350);
+  }
+  function exec(cmd, arg) {
+    $('text').focus();
+    try { document.execCommand('styleWithCSS', false, false); } catch (e) { /* 无 */ }
+    document.execCommand(cmd, false, arg);
+    onEdit();
+  }
+  function selRange() {
+    var sel = document.getSelection();
+    if (!sel.rangeCount) return null;
+    var r = sel.getRangeAt(0);
+    return $('text').contains(r.commonAncestorContainer) ? r : null;
+  }
+  function insertPause(sec) {
+    var ed = $('text');
+    var range = selRange();
+    if (!range) { range = document.createRange(); range.selectNodeContents(ed); range.collapse(false); }
+    var z = document.createElement('span');
+    z.className = 'rz';
+    z.contentEditable = 'false';
+    z.setAttribute('data-s', String(sec));
+    z.textContent = pauseLabel(sec);
+    range.deleteContents();
+    range.insertNode(z);
+    var after = document.createTextNode('​');
+    z.parentNode.insertBefore(after, z.nextSibling);
+    ed.focus();
+    var r = document.createRange();
+    r.setStart(after, 1);
+    r.collapse(true);
+    var sel = document.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+    onEdit();
+  }
+  // 点停顿: 小菜单改秒数或删除
+  var pzMenu = null;
+  function closePzMenu() { if (pzMenu) { pzMenu.remove(); pzMenu = null; } }
+  function editPause(z) {
+    closePzMenu();
+    pzMenu = document.createElement('div');
+    pzMenu.className = 'pz-menu';
+    [1, 2, 3, 5].forEach(function (n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tb';
+      b.textContent = n + 's';
+      if (Number(z.getAttribute('data-s')) === n) b.className += ' cur';
+      b.addEventListener('click', function () { z.setAttribute('data-s', String(n)); z.textContent = pauseLabel(n); closePzMenu(); onEdit(); });
+      pzMenu.appendChild(b);
+    });
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'tb danger';
+    d.textContent = t('deletePause');
+    d.addEventListener('click', function () { z.remove(); closePzMenu(); onEdit(); });
+    pzMenu.appendChild(d);
+    var r = z.getBoundingClientRect();
+    pzMenu.style.left = Math.round(r.left + window.scrollX) + 'px';
+    pzMenu.style.top = Math.round(r.bottom + window.scrollY + 6) + 'px';
+    document.body.appendChild(pzMenu);
+  }
+
+  // ============================================================ 编码: JSON → deflate-raw → Base45 → 分段 → 二维码
+  // 每张码: DC1:S:<内容编号>:<第几段>:<共几段>:<Base45 数据>; 内容: { l: [{t, x | r}], s?: {sp, fs, ln} }
+  var B45 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  function base45(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 2) {
+      if (i + 1 < bytes.length) {
+        var n = bytes[i] * 256 + bytes[i + 1];
+        out += B45[n % 45] + B45[Math.floor(n / 45) % 45] + B45[Math.floor(n / 2025)];
+      } else {
+        out += B45[bytes[i] % 45] + B45[Math.floor(bytes[i] / 45)];
+      }
+    }
+    return out;
+  }
+  var CRC_TABLE = (function () {
+    var tb = [];
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; }
+    return tb;
+  }());
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function deflate(bytes) {
+    var cs = new CompressionStream('deflate-raw');
+    var w = cs.writable.getWriter(); w.write(bytes); w.close();
+    return new Response(cs.readable).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+
+  var SINGLE_MAX = 1900;   // 一张码最多放这么多字符(约 30 级, 电脑屏幕上手机能稳稳扫出)
+  var CHUNK = 700;         // 分段时每张码的数据字符数(约 20 级)
+  var FPS_FAST = 4, FPS_SLOW = 2;
+
+  /** 一组稿子(+ 提词器设置) → 每张码的文字 */
+  function encode(list, tune) {
+    var body = { l: list.map(function (s) { return s.rich ? { t: s.title, r: s.rich } : { t: s.title, x: s.text }; }) };
+    if (tune) body.s = tune;
+    return deflate(new TextEncoder().encode(JSON.stringify(body))).then(function (z) {
+      var id = crc32(z).toString(36).toUpperCase();
+      var data = base45(z);
+      var head = function (i, n) { return 'DC1:S:' + id + ':' + i.toString(36).toUpperCase() + ':' + n.toString(36).toUpperCase() + ':'; };
+      if (head(0, 1).length + data.length <= SINGLE_MAX) return [head(0, 1) + data];
+      var out = [], n = Math.ceil(data.length / CHUNK);
+      for (var i = 0; i < n; i++) out.push(head(i, n) + data.slice(i * CHUNK, (i + 1) * CHUNK));
+      return out;
+    });
+  }
+
+  /** 要扫的稿子: 勾选了就是勾选的那几篇(按列表顺序), 否则是正在编辑的这篇 */
+  function scanList() {
+    var ticked = scripts.filter(function (s) { return picked.indexOf(s.id) >= 0 && s.text.trim(); });
+    if (ticked.length) return ticked;
+    var s = find(cur);
+    return s && s.text.trim() ? [s] : [];
+  }
+  function tuneForScan() { return $('syncTune').checked ? { sp: tune.sp / 10, fs: tune.fs, ln: tune.ln } : null; }
+
+  var frames = [], qrs = [], frameI = 0, timer = 0, slow = false, buildSeq = 0;
+  function rebuild() {
+    var list = scanList();
+    var seq = ++buildSeq;
+    var ticked = picked.length && list.length && list[0].id !== cur || list.length > 1;
+    $('what').innerHTML = !list.length ? '' : ticked && list.length > 1 ? t('whatMany', { n: list.length }) : t('whatOne', { t: escHtml(titleOf(list[0])) });
+    if (!list.length) { setFrames([]); return; }
+    encode(list, tuneForScan()).then(function (out) { if (seq === buildSeq) setFrames(out); });
+  }
+  function makeQr(str) { var q = qrcode(0, 'M'); q.addData(str, 'Alphanumeric'); q.make(); return q; }
+  function draw(canvas, q, px) {
+    var n = q.getModuleCount(), quiet = 4, size = (n + quiet * 2) * px;
+    canvas.width = size; canvas.height = size;
+    var g = canvas.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+    g.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
+  }
+  function setFrames(list) {
+    frames = list;
+    qrs = list.map(makeQr);
+    if (frameI >= list.length) frameI = 0;
+    clearInterval(timer);
+    $('canvas').style.display = list.length ? '' : 'none';
+    $('codeEmpty').style.display = list.length ? 'none' : '';
+    $('codeEmpty').textContent = t('empty');
+    $('slowBtn').style.display = list.length > 1 ? '' : 'none';
+    $('fullBtn').disabled = !list.length;
+    paint();
+    if (list.length > 1) timer = setInterval(next, 1000 / (slow ? FPS_SLOW : FPS_FAST));
+    renderStatus();
+  }
+  function next() { frameI = (frameI + 1) % frames.length; paint(); renderStatus(); }
+  function paint() {
+    if (!qrs.length) return;
+    draw($('canvas'), qrs[frameI], 4);
+    if ($('full').classList.contains('on')) draw($('fcanvas'), qrs[frameI], 6);
+  }
+  function renderStatus() {
+    var s = !frames.length ? '' : frames.length === 1 ? t('one') : t('many', { n: frames.length, i: frameI + 1 });
+    $('status').textContent = s;
+    $('fstatus').textContent = s;
+  }
+
+  // ============================================================ 排练预览(和 App 提词板一样的样式和滚动)
+  var PHONE_W = 390, PHONE_H = 844;
+  var LINE_HEIGHT = 1.4, FADE_LINES = 0.4, PAD_Y = 8, DIM_ALPHA = 0.7, GAP = 8;
+  var TOP_BAR = 60, PIP_D = 0.30 * PHONE_W, PIP_M = 18, PIP_TOP = 78, PREFER_W_RATIO = 0.6;
+  var tune = (function () {
+    var d = { sp: 10, fs: 26, ln: 3, cl: 30 };
+    try { var o = JSON.parse(localStorage.getItem(TUNE) || '{}'); Object.keys(d).forEach(function (k) { if (typeof o[k] === 'number') d[k] = o[k]; }); } catch (e) { /* 用默认 */ }
+    return d;
+  }());
+  var rh = { offset: 0, max: 0, pxPerS: 0, running: false, raf: 0, lastTs: 0, holdUntil: 0, stops: [], paras: [], elapsed: 0, total: 0 };
+
+  function lineH() { return tune.fs * LINE_HEIGHT; }
+
+  function placePrompter() {
+    var lh = lineH();
+    var h = Math.round(2 * PAD_Y + lh * (FADE_LINES + tune.ln));
+    // 默认位置: 顶栏下面; 小窗左边够宽就放在小窗左边, 否则放到小窗下面占满宽度
+    var leftW = PHONE_W - PIP_D - PIP_M - 3 * GAP;
+    var x = GAP, y = TOP_BAR + GAP, w = leftW;
+    if (leftW < PHONE_W * PREFER_W_RATIO) { y = PIP_TOP + PIP_D + GAP; w = PHONE_W - 2 * GAP; }
+    var p = $('prompter');
+    p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.width = w + 'px'; p.style.height = h + 'px';
+    p.style.setProperty('--pbg', String(1 - tune.cl / 100));
+    var fade = lh * FADE_LINES;
+    p.style.setProperty('--fs', tune.fs + 'px');
+    p.style.setProperty('--fade', fade + 'px');
+    p.style.setProperty('--lh', lh + 'px');
+    var g = 'linear-gradient(to bottom, transparent 0, #000 ' + fade + 'px, #000 ' + (fade + lh) + 'px, rgba(0,0,0,' + DIM_ALPHA + ') ' + (fade + lh + PAD_Y) + 'px)';
+    $('pView').style.webkitMaskImage = g;
+    $('pView').style.maskImage = g;
+  }
+
+  function rehearseReset(keepPos) {
+    var s = find(cur);
+    var frac = keepPos && rh.max ? rh.offset / rh.max : 0;
+    setRunning(false);
+    placePrompter();
+    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel });
+    else $('pText').textContent = t('noScript');
+    var lh = lineH(), fade = lh * FADE_LINES;
+    rh.max = Math.max(0, $('pText').scrollHeight - fade - lh);
+    var secs = s ? readSeconds(s.text) / (tune.sp / 10) : 0;
+    rh.pxPerS = secs > 0 ? rh.max / secs : 0;
+    var w = $('pText').clientWidth || 1;
+    rh.stops = [].map.call($('pText').querySelectorAll('.rz'), function (z) {
+      var f = Math.min(1, (z.offsetLeft + z.offsetWidth) / w);
+      return { y: Math.max(0, z.offsetTop - fade + lh * f), sec: Number(z.getAttribute('data-s')) || 1 };
+    }).filter(function (x) { return x.y > 0 && x.y < rh.max; });
+    rh.paras = [].map.call($('pText').querySelectorAll('.rp'), function (a) { return Math.max(0, Math.min(rh.max, a.offsetTop - fade)); });
+    rh.total = secs + rh.stops.reduce(function (a, x) { return a + x.sec; }, 0);
+    rh.offset = frac * rh.max;
+    rh.elapsed = rh.pxPerS ? rh.offset / rh.pxPerS : 0;
+    applyOffset();
+    renderTune();
+  }
+
+  function clock(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
+  function applyOffset() {
+    $('pText').style.transform = 'translateY(' + (-rh.offset) + 'px)';
+    $('clock').textContent = clock(rh.elapsed) + ' / ' + clock(rh.total);
+    $('playBtn').textContent = t(rh.running ? 'pausePlay' : 'play');
+    var nav = rh.paras.length > 1;
+    $('prevBtn').disabled = !nav;
+    $('nextBtn').disabled = !nav;
+  }
+  function frame(ts) {
+    rh.raf = 0;
+    if (!rh.running) return;
+    if (rh.lastTs) rh.elapsed += Math.min(0.1, (ts - rh.lastTs) / 1000);
+    if (rh.holdUntil) {
+      if (ts < rh.holdUntil) { rh.lastTs = ts; applyOffset(); rh.raf = requestAnimationFrame(frame); return; }
+      rh.holdUntil = 0;
+    }
+    if (rh.lastTs) {
+      var dt = Math.min(0.1, (ts - rh.lastTs) / 1000);
+      var from = rh.offset;
+      rh.offset = Math.min(rh.max, rh.offset + rh.pxPerS * dt);
+      var stop = rh.stops.filter(function (x) { return x.y > from && x.y <= rh.offset; })[0];
+      if (stop) { rh.offset = stop.y; rh.holdUntil = ts + stop.sec * 1000; }
+      applyOffset();
+      if (rh.offset >= rh.max) { setRunning(false); return; }
+    }
+    rh.lastTs = ts;
+    rh.raf = requestAnimationFrame(frame);
+  }
+  function setRunning(on) {
+    rh.running = !!on && rh.max > 0;
+    rh.lastTs = 0;
+    rh.holdUntil = 0;
+    if (rh.raf) cancelAnimationFrame(rh.raf);
+    rh.raf = rh.running ? requestAnimationFrame(frame) : 0;
+    applyOffset();
+  }
+  function jump(dir) {
+    var o = rh.offset, eps = 2, target;
+    if (dir < 0) {
+      var before = rh.paras.filter(function (y) { return y < o - eps; });
+      target = before.length ? before[before.length - 1] : 0;
+    } else {
+      var after = rh.paras.filter(function (y) { return y > o + eps; });
+      if (!after.length) return;
+      target = after[0];
+    }
+    rh.offset = target;
+    rh.elapsed = rh.pxPerS ? target / rh.pxPerS + rh.stops.filter(function (x) { return x.y <= target; }).reduce(function (a, x) { return a + x.sec; }, 0) : 0;
+    rh.holdUntil = 0;
+    applyOffset();
+  }
+  function renderTune() {
+    $('tSpeed').value = tune.sp; $('vSpeed').textContent = (tune.sp / 10).toFixed(1) + '×';
+    $('tFont').value = tune.fs; $('vFont').textContent = tune.fs;
+    $('tLines').value = tune.ln; $('vLines').textContent = tune.ln;
+    $('tClear').value = tune.cl; $('vClear').textContent = tune.cl + '%';
+    $('syncText').textContent = t('syncTune', { sp: (tune.sp / 10).toFixed(1), fs: tune.fs, ln: tune.ln });
+  }
+  function onTune(k, el) {
+    tune[k] = Number(el.value);
+    localStorage.setItem(TUNE, JSON.stringify(tune));
+    rehearseReset(true);
+    if ($('syncTune').checked) rebuild();
+  }
+  /** 手机按比例缩小放进右栏 */
+  function fitPhone() {
+    var pane = $('paneRehearse');
+    if (pane.classList.contains('hidden')) return;
+    var w = $('stage').clientWidth;
+    var k = Math.min(1, (w - 24) / (PHONE_W + 22), (window.innerHeight * 0.62) / (PHONE_H + 22));
+    $('phone').style.transform = 'scale(' + k + ')';
+    $('stage').style.height = Math.round((PHONE_H + 22) * k) + 'px';
+  }
+  var camStream = null;
+  function toggleCam() {
+    if (camStream) {
+      camStream.getTracks().forEach(function (x) { x.stop(); });
+      camStream = null;
+      $('cam').srcObject = null;
+      renderCam();
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } }, audio: false }).then(function (s) {
+      camStream = s;
+      $('cam').srcObject = s;
+      renderCam();
+    }).catch(function (e) { alert(t('camFail') + (e && e.message || e)); });
+  }
+  function renderCam() {
+    $('camBtn').textContent = t(camStream ? 'camOff' : 'camOn');
+    $('pipLabel').style.display = camStream ? 'none' : '';
+  }
+  function showTab(rehearse) {
+    $('tabScan').classList.toggle('on', !rehearse);
+    $('tabRehearse').classList.toggle('on', rehearse);
+    $('paneScan').classList.toggle('hidden', rehearse);
+    $('paneRehearse').classList.toggle('hidden', !rehearse);
+    if (rehearse) { fitPhone(); rehearseReset(true); } else setRunning(false);
+  }
+
+  // ============================================================ 导出 / 导入 .txt
+  function exportAll() {
+    scripts.forEach(function (s, i) {
+      if (!s.text.trim()) return;
+      setTimeout(function () {
+        var blob = new Blob([(s.title ? s.title + '\n\n' : '') + s.text], { type: 'text/plain;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (titleOf(s).replace(/[\\/:*?"<>|]/g, '_') || 'script') + '.txt';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      }, i * 300);
+    });
+  }
+  function importFiles(files) {
+    Array.prototype.forEach.call(files, function (f) {
+      f.text().then(function (txt) {
+        var s = { id: newId(), title: f.name.replace(/\.txt$/i, '').slice(0, 40), text: txt.slice(0, 20000), updated: Date.now() };
+        scripts.unshift(s);
+        store();
+        open(s.id);
+      }).catch(function () { alert(t('importFail') + f.name); });
+    });
+  }
+
+  // ============================================================ 文案 / 事件
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-t')); });
+    document.querySelectorAll('[data-tip]').forEach(function (el) { el.title = t(el.getAttribute('data-tip')); el.setAttribute('aria-label', el.title); });
+    $('lang').textContent = t('lang');
+    $('title').placeholder = t('titlePh');
+    $('text').setAttribute('data-ph', t('textPh'));
+    $('slowBtn').textContent = t(slow ? 'fast' : 'slow');
+    // 停顿标签跟着语言
+    [].forEach.call(document.querySelectorAll('.rz'), function (z) { z.textContent = pauseLabel(z.getAttribute('data-s')); });
+    renderList();
+    renderEditState();
+    renderStatus();
+    renderTune();
+    renderCam();
+    rebuild();
+    rehearseReset(true);
+  }
+
+  $('new').addEventListener('click', function () { open(''); $('text').focus(); });
+  $('title').addEventListener('input', onEdit);
+  $('text').addEventListener('input', onEdit);
+  $('text').addEventListener('paste', function (e) {
+    var txt = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (txt == null) return;
+    e.preventDefault();
+    document.execCommand('insertText', false, txt);
+  });
+  $('text').addEventListener('click', function (e) {
+    var z = e.target.closest && e.target.closest('.rz');
+    if (z) { e.stopPropagation(); editPause(z); }
+  });
+  document.addEventListener('click', function (e) { if (pzMenu && !pzMenu.contains(e.target)) closePzMenu(); });
+  document.addEventListener('selectionchange', renderEditState);
+  document.querySelector('.tools').addEventListener('mousedown', function (e) { if (e.target.closest('.tb')) e.preventDefault(); });
+  $('tBold').addEventListener('click', function () { exec('bold'); });
+  [].forEach.call(document.querySelectorAll('.tb.color'), function (b) {
+    b.addEventListener('click', function () { var c = b.getAttribute('data-color'); exec('foreColor', c ? R.COLORS[c] : TEXT_COLOR); });
+  });
+  [].forEach.call(document.querySelectorAll('.tb.pz'), function (b) {
+    b.addEventListener('click', function () { insertPause(Number(b.getAttribute('data-sec'))); });
+  });
+  $('del').addEventListener('click', function () {
+    if (!find(cur) || !confirm(t('deleteAsk'))) return;
+    scripts = scripts.filter(function (s) { return s.id !== cur; });
+    store();
+    savePicked();
+    open(scripts[0] ? scripts[0].id : '');
+  });
+  $('lang').addEventListener('click', function () { lang = lang === 'zh' ? 'en' : 'zh'; localStorage.setItem(LANG_KEY, lang); applyLang(); });
+  $('slowBtn').addEventListener('click', function () { slow = !slow; $('slowBtn').textContent = t(slow ? 'fast' : 'slow'); setFrames(frames); });
+  $('fullBtn').addEventListener('click', function () { $('full').classList.add('on'); paint(); });
+  $('fclose').addEventListener('click', function () { $('full').classList.remove('on'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('full').classList.remove('on'); closePzMenu(); } });
+  $('export').addEventListener('click', exportAll);
+  $('import').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function (e) { importFiles(e.target.files); e.target.value = ''; });
+  $('syncTune').checked = localStorage.getItem(SYNC) === '1';
+  $('syncTune').addEventListener('change', function () { localStorage.setItem(SYNC, $('syncTune').checked ? '1' : '0'); rebuild(); });
+  $('tabScan').addEventListener('click', function () { showTab(false); });
+  $('tabRehearse').addEventListener('click', function () { showTab(true); });
+  $('playBtn').addEventListener('click', function () {
+    if (!rh.running && rh.offset >= rh.max) { rh.offset = 0; rh.elapsed = 0; }
+    setRunning(!rh.running);
+  });
+  $('restartBtn').addEventListener('click', function () { rh.offset = 0; rh.elapsed = 0; setRunning(false); });
+  $('prevBtn').addEventListener('click', function () { jump(-1); });
+  $('nextBtn').addEventListener('click', function () { jump(1); });
+  $('tSpeed').addEventListener('input', function (e) { onTune('sp', e.target); });
+  $('tFont').addEventListener('input', function (e) { onTune('fs', e.target); });
+  $('tLines').addEventListener('input', function (e) { onTune('ln', e.target); });
+  $('tClear').addEventListener('input', function (e) { onTune('cl', e.target); });
+  $('camBtn').addEventListener('click', toggleCam);
+  window.addEventListener('resize', fitPhone);
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { scripts = load(); renderList(); } });
+
+  applyLang();
+  open(find(cur) ? cur : (scripts[0] ? scripts[0].id : ''));
+  // 自测用
+  window.DcnWeb = {
+    frames: function () { return frames.slice(); },
+    encode: function (title, text, rich) { return encode([{ title: title, text: text, rich: rich }], null); },
+    encodeList: encode,
+    rehearsal: function () { return { offset: rh.offset, max: rh.max, stops: rh.stops, paras: rh.paras, total: rh.total, running: rh.running, elapsed: rh.elapsed }; }
+  };
+}());
