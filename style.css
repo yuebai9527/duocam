@@ -112,7 +112,11 @@ header.top .sub { color: var(--muted); font-size: 13px; }
 .recbar { position: absolute; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center; }
 .recbar .rec { width: 72px; height: 72px; border-radius: 50%; border: 4px solid #fff; background: radial-gradient(circle, #ff3b30 58%, transparent 60%); }
 /* 提词板: 和 App 一样的样式(app.css .prompter*) */
-.prompter { position: absolute; overflow: hidden; border-radius: 16px; background: rgba(10, 12, 16, var(--pbg, .7)); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 4px 16px rgba(0, 0, 0, .35); }
+.prompter { position: absolute; overflow: hidden; border-radius: 16px; background: rgba(10, 12, 16, var(--pbg, .7)); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 4px 16px rgba(0, 0, 0, .35); touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.prompter.moving { cursor: move; box-shadow: 0 0 0 2px var(--accent-2), 0 6px 22px rgba(0, 0, 0, .5); outline: 2px dashed rgba(255, 255, 255, .55); outline-offset: 3px; }
+.prompter.dragging { cursor: ns-resize; box-shadow: 0 0 0 2px var(--accent-2), 0 4px 16px rgba(0, 0, 0, .35); }
+.prompter-resize { position: absolute; right: 0; bottom: 0; width: 34px; height: 34px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 4px 4px 0; border-bottom-right-radius: 16px; background: linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, .14) 50%); cursor: nwse-resize; }
+.prompter-resize svg { width: 18px; height: 18px; fill: none; stroke: var(--accent-2); stroke-width: 2.2; stroke-linecap: round; }
 .prompter-view { position: absolute; left: 24px; right: 22px; top: 8px; bottom: 8px; overflow: hidden; }
 .prompter-text { position: relative; padding-top: var(--fade, 10px); font-size: var(--fs, 26px); line-height: 1.4; font-weight: 600; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; text-shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 0 3px rgba(0, 0, 0, .5); will-change: transform; }
 .prompter-text .rz { text-shadow: none; cursor: default; }

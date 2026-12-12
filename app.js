@@ -33,7 +33,7 @@
       play: '开始排练', pausePlay: '暂停', restart: '从头开始', prevPara: '回到这一段开头', nextPara: '下一段',
       speed: '语速', font: '字号', lines: '行数', clear: '透明度',
       camOn: '用电脑摄像头当前摄', camOff: '关掉电脑摄像头', camFail: '打不开电脑摄像头：',
-      rehearseNote: '提词板按 App 的语速滚动，碰到停顿会停住。手机上提词板的位置和大小可以拖动调整，这里按默认位置显示。摄像头画面只在这台电脑上显示，不会上传。',
+      rehearseNote: '提词板按 App 的语速滚动，碰到停顿会停住。操作和手机上一样：单击提词板开始或暂停，上下拖动回退或跳过，按住半秒再拖动可以挪位置，拖右下角可以调宽高。摄像头画面只在这台电脑上显示，不会上传。',
       noScript: '先在左边写一篇提词稿。',
       modeScripts: '提词稿', modeIcons: '图标',
       iconAdd: '+ 添加图标', iconPickHint: '勾选几个可以一次扫进手机',
@@ -75,7 +75,7 @@
       play: 'Start rehearsal', pausePlay: 'Pause', restart: 'From the top', prevPara: 'Back to the start of this paragraph', nextPara: 'Next paragraph',
       speed: 'Speed', font: 'Text size', lines: 'Lines', clear: 'Transparency',
       camOn: 'Use webcam as front camera', camOff: 'Turn off webcam', camFail: 'Couldn’t open the webcam: ',
-      rehearseNote: 'The teleprompter scrolls at the app’s pace and stops at pauses. On the phone you can drag and resize it; here it sits in its default place. Webcam video stays on this computer.',
+      rehearseNote: 'The teleprompter scrolls at the app’s pace and stops at pauses. It works like on the phone: click it to start or pause, drag up or down to go back or skip, hold for half a second and drag to move it, and drag the bottom-right corner to resize it. Webcam video stays on this computer.',
       noScript: 'Write a script on the left first.',
       modeScripts: 'Scripts', modeIcons: 'Icons',
       iconAdd: '+ Add icons', iconPickHint: 'Tick several to scan them in one go',
@@ -403,6 +403,11 @@
   var PHONE_W = 390, PHONE_H = 844;
   var LINE_HEIGHT = 1.4, FADE_LINES = 0.4, PAD_Y = 8, DIM_ALPHA = 0.7, GAP = 8;
   var TOP_BAR = 60, PIP_D = 0.30 * PHONE_W, PIP_M = 18, PIP_TOP = 78, PREFER_W_RATIO = 0.6;
+  var MIN_W = 200, LINES_MIN = 2, REC_TOP = PHONE_H - 40 - 72;   // 提词板最窄; 最矮放得下几行; 录制键上沿(提词板不压住录制键那一排)
+  var PPOS = 'dcnweb.prompterPos';
+  var ppos = (function () { try { var p = JSON.parse(localStorage.getItem(PPOS) || 'null'); return p && isFinite(p.cx) && isFinite(p.cy) && p.w > 0 ? p : null; } catch (e) { return null; } }());
+  function savePpos() { try { if (ppos) localStorage.setItem(PPOS, JSON.stringify(ppos)); else localStorage.removeItem(PPOS); } catch (e) { /* 只对本次生效 */ } }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   var tune = (function () {
     var d = { sp: 10, fs: 26, ln: 3, cl: 30 };
     try { var o = JSON.parse(localStorage.getItem(TUNE) || '{}'); Object.keys(d).forEach(function (k) { if (typeof o[k] === 'number') d[k] = o[k]; }); } catch (e) { /* 用默认 */ }
@@ -412,6 +417,7 @@
 
   function lineH() { return tune.fs * LINE_HEIGHT; }
 
+  function minPh() { return Math.round(2 * PAD_Y + lineH() * (FADE_LINES + LINES_MIN)); }
   function placePrompter() {
     var lh = lineH();
     var h = Math.round(2 * PAD_Y + lh * (FADE_LINES + tune.ln));
@@ -419,6 +425,15 @@
     var leftW = PHONE_W - PIP_D - PIP_M - 3 * GAP;
     var x = GAP, y = TOP_BAR + GAP, w = leftW;
     if (leftW < PHONE_W * PREFER_W_RATIO) { y = PIP_TOP + PIP_D + GAP; w = PHONE_W - 2 * GAP; }
+    // 拖过、调过大小: 用记住的位置(中心点比例 + 宽高), 不出手机屏幕、不压住顶栏和录制键
+    var yMin = TOP_BAR + GAP, yMax = REC_TOP - GAP;
+    if (ppos) {
+      if (ppos.h) h = Math.round(clamp(ppos.h, minPh(), Math.max(minPh(), yMax - yMin)));
+      w = clamp(ppos.w, MIN_W, PHONE_W - 2 * GAP);
+      x = clamp(ppos.cx * PHONE_W - w / 2, GAP, PHONE_W - GAP - w);
+      y = clamp(ppos.cy * PHONE_H - h / 2, yMin, Math.max(yMin, yMax - h));
+    }
+    rh.geo = { x: x, y: y, w: w, h: h };
     var p = $('prompter');
     p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.width = w + 'px'; p.style.height = h + 'px';
     p.style.setProperty('--pbg', String(1 - tune.cl / 100));
@@ -542,6 +557,7 @@
   }
   function onTune(k, el) {
     tune[k] = Number(el.value);
+    if (k === 'ln' && ppos && ppos.h) { ppos.h = 0; savePpos(); }
     localStorage.setItem(TUNE, JSON.stringify(tune));
     rehearseReset(true);
     if ($('syncTune').checked) rebuild();
@@ -555,6 +571,87 @@
     $('phone').style.transform = 'scale(' + k + ')';
     $('stage').style.height = Math.round((PHONE_H + 22) * k) + 'px';
   }
+  // 提词板手势(和 App 一样): 单击开始/暂停; 上下拖动回退或跳过; 按住半秒再拖动挪位置; 拖右下角调宽高
+  var DRAG_PX = 8, LONG_PRESS_MS = 450, pd = null;
+  function phoneScale() { return $('phone').getBoundingClientRect().width / PHONE_W || 1; }
+  function playToggle() {
+    if (!rh.running && rh.offset >= rh.max) { rh.offset = 0; rh.elapsed = 0; }
+    setRunning(!rh.running);
+  }
+  function relayoutPrompter() { var was = rh.running; rehearseReset(true); if (was) setRunning(true); }
+  function geoPos(keepH) { var g = rh.geo; return { cx: (g.x + g.w / 2) / PHONE_W, cy: (g.y + g.h / 2) / PHONE_H, w: g.w, h: keepH ? g.h : 0 }; }
+  function bindPrompterGestures() {
+    var panel = $('prompter');
+    panel.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    panel.addEventListener('pointerdown', function (e) {
+      if (pd || e.button > 0) return;
+      e.preventDefault();
+      try { panel.setPointerCapture(e.pointerId); } catch (err) { /* 收不到后续事件时按 pointercancel 处理 */ }
+      var d = pd = { id: e.pointerId, x: e.clientX, y: e.clientY, off: rh.offset, mode: '', wasRunning: rh.running, timer: 0, k: phoneScale() };
+      if ($('pGrip').contains(e.target)) {
+        d.mode = 'resize';
+        d.geo = { x: rh.geo.x, y: rh.geo.y, w: rh.geo.w, h: rh.geo.h };
+        panel.classList.add('moving');
+        return;
+      }
+      d.timer = setTimeout(function () {
+        d.timer = 0;
+        if (pd !== d || d.mode) return;
+        d.mode = 'move';
+        d.pos = geoPos(!!(ppos && ppos.h));
+        panel.classList.add('moving');
+      }, LONG_PRESS_MS);
+    });
+    panel.addEventListener('pointermove', function (e) {
+      var d = pd;
+      if (!d || e.pointerId !== d.id) return;
+      var dx = (e.clientX - d.x) / d.k, dy = (e.clientY - d.y) / d.k;
+      if (d.mode === 'resize') {
+        d.changed = true;
+        var w = clamp(d.geo.w + dx, MIN_W, PHONE_W - GAP - d.geo.x);
+        var h = clamp(d.geo.h + dy, minPh(), Math.max(minPh(), REC_TOP - GAP - d.geo.y));
+        ppos = { cx: (d.geo.x + w / 2) / PHONE_W, cy: (d.geo.y + h / 2) / PHONE_H, w: w, h: h };
+        relayoutPrompter();
+        return;
+      }
+      if (d.mode === 'move') {
+        if (!d.changed && Math.abs(dx) + Math.abs(dy) <= DRAG_PX) return;
+        d.changed = true;
+        ppos = { cx: d.pos.cx + dx / PHONE_W, cy: d.pos.cy + dy / PHONE_H, w: d.pos.w, h: d.pos.h };
+        relayoutPrompter();
+        return;
+      }
+      if (!d.mode && Math.abs(dx) + Math.abs(dy) > DRAG_PX) {
+        clearTimeout(d.timer); d.timer = 0;
+        d.mode = 'scroll';
+        setRunning(false);
+        panel.classList.add('dragging');
+      }
+      if (d.mode !== 'scroll') return;
+      // 往上推, 文字往上走
+      rh.offset = clamp(d.off - dy, 0, rh.max);
+      rh.elapsed = rh.pxPerS ? rh.offset / rh.pxPerS + rh.stops.filter(function (x) { return x.y <= rh.offset; }).reduce(function (a, x) { return a + x.sec; }, 0) : 0;
+      applyOffset();
+    });
+    function release(e, cancelled) {
+      var d = pd;
+      if (!d || e.pointerId !== d.id) return;
+      clearTimeout(d.timer);
+      pd = null;
+      panel.classList.remove('dragging');
+      panel.classList.remove('moving');
+      if (d.mode === 'resize' || d.mode === 'move') {
+        // 记住实际摆放的位置(拖出界的部分不算); 长按了但没挪就什么都不做
+        if (d.changed) { ppos = geoPos(d.mode === 'resize' || !!d.pos.h); savePpos(); }
+        return;
+      }
+      if (d.mode === 'scroll') { if (d.wasRunning) setRunning(true); return; }
+      if (!cancelled) playToggle();
+    }
+    panel.addEventListener('pointerup', function (e) { release(e, false); });
+    panel.addEventListener('pointercancel', function (e) { release(e, true); });
+  }
+
   var camStream = null;
   function toggleCam() {
     if (camStream) {
@@ -852,10 +949,8 @@
   $('syncTune').addEventListener('change', function () { localStorage.setItem(SYNC, $('syncTune').checked ? '1' : '0'); rebuild(); });
   $('tabScan').addEventListener('click', function () { showTab(false); });
   $('tabRehearse').addEventListener('click', function () { showTab(true); });
-  $('playBtn').addEventListener('click', function () {
-    if (!rh.running && rh.offset >= rh.max) { rh.offset = 0; rh.elapsed = 0; }
-    setRunning(!rh.running);
-  });
+  $('playBtn').addEventListener('click', playToggle);
+  bindPrompterGestures();
   $('restartBtn').addEventListener('click', function () { rh.offset = 0; rh.elapsed = 0; setRunning(false); });
   $('prevBtn').addEventListener('click', function () { jump(-1); });
   $('nextBtn').addEventListener('click', function () { jump(1); });
@@ -917,6 +1012,7 @@
     addIconFiles: addIconFiles,
     icons: function () { return icons.slice(); },
     setMode: setMode,
+    prompterGeo: function () { return { geo: rh.geo, pos: ppos }; },
     rehearsal: function () { return { offset: rh.offset, max: rh.max, stops: rh.stops, paras: rh.paras, total: rh.total, running: rh.running, elapsed: rh.elapsed }; }
   };
 }());
