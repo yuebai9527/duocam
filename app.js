@@ -35,24 +35,24 @@
       camOn: '用电脑摄像头当前摄', camOff: '关掉电脑摄像头', camFail: '打不开电脑摄像头：',
       rehearseNote: '提词板按 App 的语速滚动，碰到停顿会停住。操作和手机上一样：单击提词板开始或暂停，上下拖动回退或跳过，按住半秒再拖动可以挪位置，拖右下角可以调宽高。摄像头画面只在这台电脑上显示，不会上传。',
       noScript: '先在左边写一篇提词稿。',
-      modeScripts: '提词稿', modeIcons: '图片图标',
-      iconAdd: '+ 添加图片图标', iconPickHint: '勾选几个可以一次扫进手机',
+      modeScripts: '提词稿', modeIcons: '图片',
+      iconAdd: '+ 添加图片', iconPickHint: '勾选几个可以一次扫进手机',
       dropTitle: '把图片拖到这里，或点这里选择', dropText: '也可以直接粘贴（Ctrl+V）。PNG、JPG、WebP、SVG、GIF 都可以。程序会自动缩小、压缩到 20K 字节以内（最长边不超过 1080 像素），透明背景会保留；压缩后先给你看效果，再决定用不用。',
-      iconHint: '图片图标导入手机后，剪辑视频时点“图片”→“+ 添加图片”就能选用，叠加在画面上。',
-      iconNamePh: '图片图标名称（手机上有同名的不会覆盖，会加编号另存）', iconDelete: '删除这个图片图标', iconDeleteAsk: '删除这个图片图标？删除后无法恢复。',
+      iconHint: '图片导入手机后，剪辑视频时点“图片”→“+ 添加图片”就能选用，叠加在画面上。',
+      iconNamePh: '图片名称（手机上有同名的不会覆盖，会加编号另存）', iconDelete: '删除这个图片', iconDeleteAsk: '删除这个图片？删除后无法恢复。',
       iconInfo: '{w}×{h} 像素 · {kb} KB · {fmt}',
-      step1Icons: '在左边添加图片图标；想一次导入几个，就在列表里勾选。',
-      step2Icons: '手机打开 DuoCam Narrator，剪辑视频时点<b>图片</b>→<b>+ 添加图片</b>→<b>扫码导入图片图标</b>。',
-      whatIcon: '将导入图片图标：<b>{t}</b>', whatIcons: '将导入勾选的 <b>{n} 个图片图标</b>',
-      iconEmpty: '添加图片图标后，这里会出现二维码。', cycle: '转一圈约 {s} 秒',
-      iconTooMany: '勾选的图片图标合计 {kb} KB，太多了，一次最多 {max} KB，请少勾几个。',
+      step1Icons: '在左边添加图片；想一次导入几个，就在列表里勾选。',
+      step2Icons: '手机打开 DuoCam Narrator，剪辑视频时点<b>图片</b>→<b>+ 添加图片</b>→<b>扫码导入图片</b>。',
+      whatIcon: '将导入图片：<b>{t}</b>', whatIcons: '将导入勾选的 <b>{n} 个图片</b>',
+      iconEmpty: '添加图片后，这里会出现二维码。', cycle: '转一圈约 {s} 秒',
+      iconTooMany: '勾选的图片合计 {kb} KB，太多了，一次最多 {max} KB，请少勾几个。',
       iconTooBig: '这张图片压不到 20K 字节以内，换一张试试：', iconReadFail: '没能读取这张图片：',
       iconNotImage: '这些不是图片，没有加进来：',
       cmpTitle: '图片压缩好了', cmpTitleN: '图片压缩好了（{i}/{n}）', cmpOrig: '原图', cmpNew: '压缩后', cmpInfo: '{w}×{h} 像素 · {kb} KB',
       cmpNote: '导入手机的是压缩后的图片。看得清就点“使用”，不满意就放弃。', cmpUse: '使用', cmpDiscard: '放弃', compressing: '正在压缩图片…',
       zoomTip: '点击看大图', zoomHelp: '滚轮放大缩小 · 拖动移动 · 双击切换适应/原始大小 · Esc 关闭', zoomClose: '关闭', zoomFit: '适应窗口',
-      iconsFull: '图片图标最多存 {n} 个，请先删掉一些。', pastedName: '粘贴的图片图标',
-      localNoteIcons: '图片图标只保存在这台电脑的这个浏览器里，不会上传。'
+      iconsFull: '图片最多存 {n} 个，请先删掉一些。', pastedName: '粘贴的图片',
+      localNoteIcons: '图片只保存在这台电脑的这个浏览器里，不会上传。'
     },
     en: {
       appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app',
@@ -81,24 +81,24 @@
       camOn: 'Use webcam as front camera', camOff: 'Turn off webcam', camFail: 'Couldn’t open the webcam: ',
       rehearseNote: 'The teleprompter scrolls at the app’s pace and stops at pauses. It works like on the phone: click it to start or pause, drag up or down to go back or skip, hold for half a second and drag to move it, and drag the bottom-right corner to resize it. Webcam video stays on this computer.',
       noScript: 'Write a script on the left first.',
-      modeScripts: 'Scripts', modeIcons: 'Icons',
-      iconAdd: '+ Add icons', iconPickHint: 'Tick several to scan them in one go',
+      modeScripts: 'Scripts', modeIcons: 'Images',
+      iconAdd: '+ Add images', iconPickHint: 'Tick several to scan them in one go',
       dropTitle: 'Drop images here, or click to choose', dropText: 'You can also paste (Ctrl+V). PNG, JPG, WebP, SVG and GIF all work. Each image is shrunk and compressed to under 20 KB (longest side up to 1080 px), keeping transparency. You see the result before it is added.',
-      iconHint: 'Once an icon is on the phone, tap Image → + Add image while editing a video to put it on the picture.',
-      iconNamePh: 'Icon name (a same-name icon on the phone is kept; this one gets a number)', iconDelete: 'Delete icon', iconDeleteAsk: 'Delete this icon? This can’t be undone.',
+      iconHint: 'Once an image is on the phone, tap Image → + Add image while editing a video to put it on the picture.',
+      iconNamePh: 'Image name (a same-name image on the phone is kept; this one gets a number)', iconDelete: 'Delete image', iconDeleteAsk: 'Delete this image? This can’t be undone.',
       iconInfo: '{w}×{h} px · {kb} KB · {fmt}',
-      step1Icons: 'Add icons on the left. To import several at once, tick them in the list.',
-      step2Icons: 'On your phone, open DuoCam Narrator. While editing a video, tap <b>Image</b> → <b>+ Add image</b> → <b>Scan icons in</b>.',
-      whatIcon: 'Imports icon: <b>{t}</b>', whatIcons: 'Imports the <b>{n} ticked icons</b>',
-      iconEmpty: 'A QR code appears here once you add an icon.', cycle: 'One round takes about {s} s.',
-      iconTooMany: 'The ticked icons add up to {kb} KB, more than the {max} KB one scan can take. Untick a few.',
+      step1Icons: 'Add images on the left. To import several at once, tick them in the list.',
+      step2Icons: 'On your phone, open DuoCam Narrator. While editing a video, tap <b>Image</b> → <b>+ Add image</b> → <b>Scan images in</b>.',
+      whatIcon: 'Imports image: <b>{t}</b>', whatIcons: 'Imports the <b>{n} ticked images</b>',
+      iconEmpty: 'A QR code appears here once you add an image.', cycle: 'One round takes about {s} s.',
+      iconTooMany: 'The ticked images add up to {kb} KB, more than the {max} KB one scan can take. Untick a few.',
       iconTooBig: 'This image can’t be compressed to 20 KB. Try another one: ', iconReadFail: 'Couldn’t read this image: ',
       iconNotImage: 'These aren’t images and were left out: ',
       cmpTitle: 'Image compressed', cmpTitleN: 'Image compressed ({i}/{n})', cmpOrig: 'Original', cmpNew: 'Compressed', cmpInfo: '{w}×{h} px · {kb} KB',
       cmpNote: 'The compressed image is what goes to your phone. Use it if it is clear enough, or discard it.', cmpUse: 'Use', cmpDiscard: 'Discard', compressing: 'Compressing…',
       zoomTip: 'Click to view large', zoomHelp: 'Scroll to zoom · drag to move · double-click for fit/actual size · Esc to close', zoomClose: 'Close', zoomFit: 'Fit to window',
-      iconsFull: 'You can keep up to {n} icons. Delete some first.', pastedName: 'Pasted icon',
-      localNoteIcons: 'Icons are saved only in this browser on this computer and are never uploaded.'
+      iconsFull: 'You can keep up to {n} images. Delete some first.', pastedName: 'Pasted image',
+      localNoteIcons: 'Images are saved only in this browser on this computer and are never uploaded.'
     }
   };
   var LANG_KEY = 'dcnweb.lang';
@@ -686,7 +686,7 @@
     if (rehearse) { fitPhone(); rehearseReset(true); } else setRunning(false);
   }
 
-  // ============================================================ 图片图标(压缩后 ≤20K 字节、最长边 ≤1080, 扫码进手机当图片叠加素材)
+  // ============================================================ 图片(压缩后 ≤20K 字节、最长边 ≤1080, 扫码进手机当图片叠加素材)
   var ICONS = 'dcnweb.icons', ICUR = 'dcnweb.iconCur', IPICK = 'dcnweb.iconPick', MODE = 'dcnweb.mode';
   var ICON_BYTES = 20480, ICON_KEEP = 100;
   function loadIcons() { try { var a = JSON.parse(localStorage.getItem(ICONS) || '[]'); return Array.isArray(a) ? a.filter(function (c) { return c && /^data:image\//.test(c.data); }) : []; } catch (e) { return []; } }
