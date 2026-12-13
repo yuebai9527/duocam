@@ -33,7 +33,7 @@
       one: '一张码，扫一下就好', many: '共 {n} 张码自动轮播，正在显示第 {i} 张，乱序扫也没关系',
       syncTune: '同时把排练里的提词器设置带到手机（语速 {sp}×、字号 {fs}）',
       stats: '{n} 字 · 约 {t} 读完', statsWords: '{n} 个词 · 约 {t} 读完',
-      min: '{m} 分 {s} 秒', minOnly: '{m} 分钟', sec: '{s} 秒', pauseSec: '{s}秒', lang: 'English',
+      min: '{m} 分 {s} 秒', minOnly: '{m} 分钟', sec: '{s} 秒', pauseSec: '{s}秒', lang: 'English', themeAuto: '外观跟随电脑设置', themeLight: '白天模式（浅色）', themeDark: '夜间模式（深色）',
       importFail: '没能读取这个文件：',
       rearCam: '后摄画面', frontCam: '前摄（可用电脑摄像头）',
       play: '开始排练', pausePlay: '暂停', restart: '从头开始', prevPara: '回到这一段开头', nextPara: '下一段',
@@ -85,7 +85,7 @@
       one: 'One code: just scan it', many: '{n} codes take turns (showing {i}). Any order works.',
       syncTune: 'Also send the rehearsal teleprompter settings to the phone (speed {sp}×, text size {fs})',
       stats: '{n} characters · about {t} to read', statsWords: '{n} words · about {t} to read',
-      min: '{m} min {s} s', minOnly: '{m} min', sec: '{s} s', pauseSec: '{s} s', lang: '中文',
+      min: '{m} min {s} s', minOnly: '{m} min', sec: '{s} s', pauseSec: '{s} s', lang: '中文', themeAuto: 'Match my computer', themeLight: 'Day mode (light)', themeDark: 'Night mode (dark)',
       importFail: 'Couldn’t read this file: ',
       rearCam: 'Rear camera', frontCam: 'Front camera (use your webcam)',
       play: 'Start rehearsal', pausePlay: 'Pause', restart: 'From the top', prevPara: 'Back to the start of this paragraph', nextPara: 'Next paragraph',
@@ -246,7 +246,8 @@
   }
 
   // ============================================================ 编辑器
-  var TEXT_COLOR = '#f4f5f8';
+  // 去掉颜色: 用当前昼夜模式下的正文颜色(不在颜色表里, 存稿时认作没颜色)
+  function textColor() { return getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#f4f5f8'; }
   var saveTimer = 0;
   function renderEditState() {
     var s = find(cur);
@@ -1394,7 +1395,7 @@
   document.querySelector('.tools').addEventListener('mousedown', function (e) { if (e.target.closest('.tb')) e.preventDefault(); });
   $('tBold').addEventListener('click', function () { exec('bold'); });
   [].forEach.call(document.querySelectorAll('.tb.color'), function (b) {
-    b.addEventListener('click', function () { var c = b.getAttribute('data-color'); exec('foreColor', c ? R.COLORS[c] : TEXT_COLOR); });
+    b.addEventListener('click', function () { var c = b.getAttribute('data-color'); exec('foreColor', c ? R.COLORS[c] : textColor()); });
   });
   $('tImg').addEventListener('click', function (e) { e.stopPropagation(); if (pzMenu && pzMenu.classList.contains('img-menu')) closePzMenu(); else openImgMenu(); });
   [].forEach.call(document.querySelectorAll('.tb.pz'), function (b) {
@@ -1415,6 +1416,34 @@
     savePicked();
     open(scripts[0] ? scripts[0].id : '');
   });
+  // 昼夜模式: 跟随电脑 / 白天 / 夜间
+  var THEME = 'dcnweb.theme';
+  var themeMode = (function () { try { return localStorage.getItem(THEME) || 'auto'; } catch (e) { return 'auto'; } }());
+  var mqLight = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  function applyTheme() {
+    var dark = themeMode === 'dark' || (themeMode !== 'light' && !(mqLight && mqLight.matches));
+    var was = document.documentElement.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.querySelectorAll('#theme button').forEach(function (b) {
+      var on = b.getAttribute('data-theme') === themeMode;
+      b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
+    });
+    // 稿子里"去掉颜色"留下的正文色是按旧模式写的: 换模式后按存好的稿子重画一遍
+    if (was && was !== (dark ? 'dark' : 'light') && find(cur) && mode === 'scripts') {
+      R.render(markupOf(find(cur)), $('text'), { editable: true, pauseLabel: pauseLabel, imageLabel: imageLabel });
+      relabelImages($('text'));
+      renderEditState();
+    }
+  }
+  document.querySelectorAll('#theme button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      themeMode = b.getAttribute('data-theme');
+      try { localStorage.setItem(THEME, themeMode); } catch (e) { /* 只对本次生效 */ }
+      applyTheme();
+    });
+  });
+  if (mqLight) (mqLight.addEventListener ? mqLight.addEventListener('change', applyTheme) : mqLight.addListener(applyTheme));
+  applyTheme();
   $('lang').addEventListener('click', function () { lang = lang === 'zh' ? 'en' : 'zh'; localStorage.setItem(LANG_KEY, lang); applyLang(); });
   // 右栏(扫码/排练)收起成窄条: 写稿时编辑区更宽, 二维码也不再闪
   $('fold').addEventListener('click', function () { setFolded(true); });
