@@ -18,6 +18,8 @@
       fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，剪辑视频时就会自动把这张图片加到画面左上角，点它可以改显示几秒或删除。',
       imgBtn: '图片', imgInsert: '在光标处插入图片：念到这里时，剪辑会自动把图片加进视频', imgPickTitle: '插入图片（念到这里时自动加进视频）',
       imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以改秒数。手机 App 需要 1.1.6 或更新版本。',
+      imgAutoNote1: '稿子里有 1 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
+      imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
       imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
@@ -68,6 +70,8 @@
       fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, editing the video adds the image to the top-left of the picture automatically. Click it to change how long it shows or to delete it.',
       imgBtn: 'Image', imgInsert: 'Insert an image at the cursor: editing adds it to the video when you read this spot', imgPickTitle: 'Insert image (added to the video when you read this spot)',
       imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to change the time. Needs the phone app 1.1.6 or later.',
+      imgAutoNote1: 'This script has 1 image. When you record with it in the phone app, the moment you read it is noted, and Edit adds the image at that moment in the top-left corner of the video. You can drag it afterwards.',
+      imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted, and Edit adds the images at those moments in the top-left corner of the video. You can drag them afterwards.',
       imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
@@ -230,6 +234,9 @@
     var m = R.fromDom($('text'));
     $('text').classList.toggle('is-empty', !R.toPlain(m) && !/<p /.test(m));
     $('stats').textContent = s && s.text.trim() ? statsOf(s) : '';
+    var nImg = R.imageCount(m);   // 稿子里有图片: 说明录制时念到的时刻会记下, 手机剪辑时自动加进画面
+    $('imgNote').hidden = !nImg;
+    if (nImg) $('imgNote').textContent = nImg === 1 ? t('imgAutoNote1') : t('imgAutoNote', { n: nImg });
     $('del').style.visibility = s ? 'visible' : 'hidden';
     var on = false;
     try { on = document.queryCommandState('bold') && $('text').contains(document.getSelection().anchorNode); } catch (e) { on = false; }

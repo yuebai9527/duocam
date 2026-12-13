@@ -206,6 +206,12 @@
   function images(markup) {
     return parse(markup).filter(function (p) { return p.img; });
   }
+  /** 稿子里用到几张不同的图片 */
+  function imageCount(markup) {
+    var seen = {};
+    images(markup).forEach(function (p) { seen[p.img] = 1; });
+    return Object.keys(seen).length;
+  }
 
   /** 稿子 → 标记: 有 rich 用 rich, 没有就把纯文字转义 */
   function ofScript(s) {
@@ -573,6 +579,7 @@
     pauseSeconds: pauseSeconds,
     hasFormat: hasFormat,
     images: images,
+    imageCount: imageCount,
     imageKey: imageKey,
     clampImgSec: clampImgSec,
     IMG_SEC_DEF: IMG_SEC_DEF,
