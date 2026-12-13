@@ -18,7 +18,7 @@
       fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，剪辑视频时就会自动把这张图片加到画面左上角，点它可以改显示几秒或删除。',
       imgBtn: '图片', imgInsert: '在光标处插入图片：念到这里时，剪辑会自动把图片加进视频', imgPickTitle: '插入图片（念到这里时自动加进视频）',
       imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以改秒数。手机 App 需要 1.1.6 或更新版本。',
-      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除',
+      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
@@ -68,7 +68,7 @@
       fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, editing the video adds the image to the top-left of the picture automatically. Click it to change how long it shows or to delete it.',
       imgBtn: 'Image', imgInsert: 'Insert an image at the cursor: editing adds it to the video when you read this spot', imgPickTitle: 'Insert image (added to the video when you read this spot)',
       imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to change the time. Needs the phone app 1.1.6 or later.',
-      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted',
+      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
@@ -327,6 +327,8 @@
     } else {
       var grid = document.createElement('div'); grid.className = 'img-grid';
       icons.forEach(function (c) {
+        var cell = document.createElement('div');
+        cell.className = 'img-cell';
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'img-pick';
@@ -337,7 +339,17 @@
         b.appendChild(th); b.appendChild(nm);
         b.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
         b.addEventListener('click', function () { closePzMenu(); insertImage(c); });
-        grid.appendChild(b);
+        // 右上角放大镜: 先看清楚再插(菜单不关)
+        var z = document.createElement('button');
+        z.type = 'button';
+        z.className = 'img-zoom';
+        z.title = t('imgView');
+        z.setAttribute('aria-label', t('imgView') + ' · ' + (c.name || t('untitled')));
+        z.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></svg>';
+        z.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+        z.addEventListener('click', function (ev) { ev.stopPropagation(); zoomView(c.data, c.name || t('untitled')); });
+        cell.appendChild(b); cell.appendChild(z);
+        grid.appendChild(cell);
       });
       pzMenu.appendChild(grid);
       var n = document.createElement('p'); n.textContent = t('imgPickNote', { s: R.IMG_SEC_DEF }); pzMenu.appendChild(n);
@@ -356,6 +368,15 @@
     closePzMenu();
     pzMenu = document.createElement('div');
     pzMenu.className = 'pz-menu';
+    var c = iconByKey(g.getAttribute('data-k'));
+    if (c) {
+      var v = document.createElement('button');
+      v.type = 'button';
+      v.className = 'tb';
+      v.textContent = t('imgView');
+      v.addEventListener('click', function () { closePzMenu(); zoomView(c.data, c.name || t('untitled')); });
+      pzMenu.appendChild(v);
+    }
     IMG_SECS.forEach(function (n) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -1186,7 +1207,7 @@
     var g = e.target.closest && e.target.closest('.ri');
     if (g) { e.stopPropagation(); editImage(g); }
   });
-  document.addEventListener('click', function (e) { if (pzMenu && !pzMenu.contains(e.target)) closePzMenu(); });
+  document.addEventListener('click', function (e) { if (pzMenu && !pzMenu.contains(e.target) && !$('zoomDlg').contains(e.target)) closePzMenu(); });
   document.addEventListener('selectionchange', renderEditState);
   document.querySelector('.tools').addEventListener('mousedown', function (e) { if (e.target.closest('.tb')) e.preventDefault(); });
   $('tBold').addEventListener('click', function () { exec('bold'); });
