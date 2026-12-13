@@ -50,6 +50,7 @@
       iconNotImage: '这些不是图片，没有加进来：',
       cmpTitle: '图片压缩好了', cmpTitleN: '图片压缩好了（{i}/{n}）', cmpOrig: '原图', cmpNew: '压缩后', cmpInfo: '{w}×{h} 像素 · {kb} KB',
       cmpNote: '导入手机的是压缩后的图片。看得清就点“使用”，不满意就放弃。', cmpUse: '使用', cmpDiscard: '放弃', compressing: '正在压缩图片…',
+      zoomTip: '点击看大图', zoomHelp: '滚轮放大缩小 · 拖动移动 · 双击切换适应/原始大小 · Esc 关闭', zoomClose: '关闭', zoomFit: '适应窗口',
       iconsFull: '图片图标最多存 {n} 个，请先删掉一些。', pastedName: '粘贴的图片图标',
       localNoteIcons: '图片图标只保存在这台电脑的这个浏览器里，不会上传。'
     },
@@ -95,6 +96,7 @@
       iconNotImage: 'These aren’t images and were left out: ',
       cmpTitle: 'Image compressed', cmpTitleN: 'Image compressed ({i}/{n})', cmpOrig: 'Original', cmpNew: 'Compressed', cmpInfo: '{w}×{h} px · {kb} KB',
       cmpNote: 'The compressed image is what goes to your phone. Use it if it is clear enough, or discard it.', cmpUse: 'Use', cmpDiscard: 'Discard', compressing: 'Compressing…',
+      zoomTip: 'Click to view large', zoomHelp: 'Scroll to zoom · drag to move · double-click for fit/actual size · Esc to close', zoomClose: 'Close', zoomFit: 'Fit to window',
       iconsFull: 'You can keep up to {n} icons. Delete some first.', pastedName: 'Pasted icon',
       localNoteIcons: 'Icons are saved only in this browser on this computer and are never uploaded.'
     }
@@ -816,6 +818,87 @@
     });
   }
 
+  // ------------------------------------------------------------ 看大图: 滚轮缩放, 拖动移动
+  var ZOOM_MAX = 8, ZOOM_STEP = 1.0015, ZOOM_PAD = 24;   // 最大放大(相对原始像素); 滚轮每单位缩放; 适应窗口时四周留边
+  var zm = { s: 1, x: 0, y: 0, fit: 1, w: 0, h: 0, drag: null };
+  function zoomView(src, name) {
+    var dlg = $('zoomDlg'), img = $('zoomImg');
+    $('zoomName').textContent = name || '';
+    img.onload = function () {
+      zm.w = img.naturalWidth; zm.h = img.naturalHeight;
+      zoomFit();
+    };
+    img.src = src;
+    if (!dlg.open) dlg.showModal();
+    $('zoomClose').focus();
+  }
+  function zoomStage() { var r = $('zoomStage').getBoundingClientRect(); return { w: r.width, h: r.height, l: r.left, t: r.top }; }
+  function zoomFit() {
+    var st = zoomStage();
+    zm.fit = Math.min((st.w - ZOOM_PAD * 2) / zm.w, (st.h - ZOOM_PAD * 2) / zm.h, 4);
+    zm.s = zm.fit; zm.x = (st.w - zm.w * zm.s) / 2; zm.y = (st.h - zm.h * zm.s) / 2;
+    zoomApply();
+  }
+  function zoomMin() { return Math.min(zm.fit, 1) / 2; }
+  /** 以 (px,py)(相对舞台) 为中心缩放到 s */
+  function zoomTo(s, px, py) {
+    s = Math.max(zoomMin(), Math.min(Math.max(ZOOM_MAX, zm.fit), s));
+    zm.x = px - (px - zm.x) * s / zm.s; zm.y = py - (py - zm.y) * s / zm.s; zm.s = s;
+    zoomApply();
+  }
+  /** 图片比舞台小就居中, 比舞台大就不让拖出边 */
+  function zoomClamp() {
+    var st = zoomStage(), w = zm.w * zm.s, h = zm.h * zm.s;
+    zm.x = w <= st.w ? (st.w - w) / 2 : Math.min(0, Math.max(st.w - w, zm.x));
+    zm.y = h <= st.h ? (st.h - h) / 2 : Math.min(0, Math.max(st.h - h, zm.y));
+  }
+  function zoomApply() {
+    zoomClamp();
+    var img = $('zoomImg');
+    img.style.width = zm.w * zm.s + 'px'; img.style.height = zm.h * zm.s + 'px';
+    img.style.transform = 'translate(' + zm.x + 'px,' + zm.y + 'px)';
+    img.style.imageRendering = zm.s >= 3 ? 'pixelated' : '';
+    $('zoomPct').textContent = Math.round(zm.s * 100) + '%';
+    $('zoomStage').classList.toggle('grab', zm.w * zm.s > zoomStage().w || zm.h * zm.s > zoomStage().h);
+  }
+  function initZoom() {
+    var dlg = $('zoomDlg'), stage = $('zoomStage');
+    stage.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var st = zoomStage(), d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      zoomTo(zm.s * Math.pow(ZOOM_STEP, -d), e.clientX - st.l, e.clientY - st.t);
+    }, { passive: false });
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      zm.drag = { x: e.clientX, y: e.clientY, ox: zm.x, oy: zm.y, moved: false, onImg: e.target === $('zoomImg') };
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', function (e) {
+      var d = zm.drag; if (!d) return;
+      if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4) d.moved = true;
+      if (!d.moved) return;
+      zm.x = d.ox + e.clientX - d.x; zm.y = d.oy + e.clientY - d.y; zoomApply();
+      stage.classList.add('dragging');
+    });
+    function up() {
+      var d = zm.drag; zm.drag = null; stage.classList.remove('dragging');
+      if (d && !d.moved && !d.onImg) dlg.close();   // 点图片外面的空白处关闭
+    }
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', function () { zm.drag = null; stage.classList.remove('dragging'); });
+    stage.addEventListener('dblclick', function (e) {
+      var st = zoomStage();
+      zoomTo(Math.abs(zm.s - 1) < 0.01 ? zm.fit : 1, e.clientX - st.l, e.clientY - st.t);
+    });
+    $('zoomClose').addEventListener('click', function () { dlg.close(); });
+    $('zoomFitBtn').addEventListener('click', zoomFit);
+    window.addEventListener('resize', function () { if (dlg.open) zoomFit(); });
+    $('iconBigBox').addEventListener('click', function () { var c = findIcon(iconCur); if (c) zoomView(c.data, c.name || t('untitled')); });
+    $('iconBigBox').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } });
+    $('cmpOrig').parentNode.addEventListener('click', function () { zoomView($('cmpOrig').src, t('cmpOrig')); });
+    $('cmpNew').parentNode.addEventListener('click', function () { zoomView($('cmpNew').src, t('cmpNew')); });
+  }
+
   function renderIconList() {
     var box = $('iconList');
     box.textContent = '';
@@ -837,6 +920,8 @@
       th.className = 'thumb';
       var im = document.createElement('img'); im.src = c.data; im.alt = '';
       th.appendChild(im);
+      th.title = t('zoomTip');
+      th.addEventListener('click', function (e) { e.stopPropagation(); if (c.id !== iconCur) openIcon(c.id); zoomView(c.data, c.name || t('untitled')); });
       var it = document.createElement('div');
       it.className = 'it';
       var h = document.createElement('b'); h.textContent = c.name || t('untitled');
@@ -1052,6 +1137,7 @@
     openIcon(n ? n.id : '');
   });
 
+  initZoom();
   applyLang();
   open(find(cur) ? cur : (scripts[0] ? scripts[0].id : ''));
   setMode(mode);
@@ -1064,6 +1150,7 @@
     compressIcon: compressIcon,
     addIconFiles: addIconFiles,
     icons: function () { return icons.slice(); },
+    zoom: function () { return { s: zm.s, x: zm.x, y: zm.y, fit: zm.fit, open: $('zoomDlg').open }; },
     setMode: setMode,
     prompterGeo: function () { return { geo: rh.geo, pos: ppos }; },
     rehearsal: function () { return { offset: rh.offset, max: rh.max, stops: rh.stops, paras: rh.paras, total: rh.total, running: rh.running, elapsed: rh.elapsed }; }

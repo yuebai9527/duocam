@@ -6,7 +6,7 @@
 <title>DuoCam Narrator · 提词稿</title>
 <meta name="description" content="在电脑上写提词稿、排练，用 DuoCam Narrator 扫码导入手机。稿子只存在你的浏览器里，不会上传。">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261213d">
+<link rel="stylesheet" href="style.css?v=20261213e">
 </head>
 <body>
 <div class="app">
@@ -88,7 +88,7 @@
       <span data-t="dropText"></span>
     </button>
     <div class="icon-detail hidden" id="iconDetail">
-      <div class="icon-big"><img id="iconBig" alt=""></div>
+      <div class="icon-big" id="iconBigBox" role="button" tabindex="0" data-tip="zoomTip"><img id="iconBig" alt=""></div>
       <div class="icon-form">
         <input class="title" id="iconName" type="text" maxlength="40" autocomplete="off">
         <p class="icon-info" id="iconInfo"></p>
@@ -107,6 +107,17 @@
     </div>
     <p class="cmp-note" data-t="cmpNote"></p>
     <div class="cmp-btns"><button class="btn" id="cmpNo" type="button" data-t="cmpDiscard"></button><button class="btn primary" id="cmpYes" type="button" data-t="cmpUse"></button></div>
+  </dialog>
+
+  <!-- 看大图 -->
+  <dialog class="zoom" id="zoomDlg">
+    <div class="zoom-stage" id="zoomStage"><img id="zoomImg" alt="" draggable="false"></div>
+    <div class="zoom-bar">
+      <b id="zoomName"></b><span class="zoom-pct" id="zoomPct"></span>
+      <span class="zoom-help" data-t="zoomHelp"></span>
+      <button class="btn" id="zoomFitBtn" type="button" data-t="zoomFit"></button>
+      <button class="btn primary" id="zoomClose" type="button" data-t="zoomClose"></button>
+    </div>
   </dialog>
 
   <!-- 右边: 扫码 / 排练 -->
@@ -172,8 +183,8 @@
   <div class="fstatus" id="fstatus"></div>
 </div>
 
-<script src="qrcode.js?v=20261213d"></script>
-<script src="rich.js?v=20261213d"></script>
-<script src="app.js?v=20261213d"></script>
+<script src="qrcode.js?v=20261213e"></script>
+<script src="rich.js?v=20261213e"></script>
+<script src="app.js?v=20261213e"></script>
 </body>
 </html>
