@@ -35,21 +35,23 @@
       camOn: '用电脑摄像头当前摄', camOff: '关掉电脑摄像头', camFail: '打不开电脑摄像头：',
       rehearseNote: '提词板按 App 的语速滚动，碰到停顿会停住。操作和手机上一样：单击提词板开始或暂停，上下拖动回退或跳过，按住半秒再拖动可以挪位置，拖右下角可以调宽高。摄像头画面只在这台电脑上显示，不会上传。',
       noScript: '先在左边写一篇提词稿。',
-      modeScripts: '提词稿', modeIcons: '图标',
-      iconAdd: '+ 添加图标', iconPickHint: '勾选几个可以一次扫进手机',
-      dropTitle: '把图片拖到这里，或点这里选择', dropText: '也可以直接粘贴（Ctrl+V）。PNG、JPG、WebP、SVG、GIF 都可以，会自动缩到 256 像素以内、20K 字节以内，透明背景会保留。',
-      iconHint: '图标导入手机后，剪辑视频时点“图片”→“+ 添加图片”就能选用，叠加在画面上。',
-      iconNamePh: '图标名称（手机上同名的图标会被替换）', iconDelete: '删除这个图标', iconDeleteAsk: '删除这个图标？删除后无法恢复。',
+      modeScripts: '提词稿', modeIcons: '图片图标',
+      iconAdd: '+ 添加图片图标', iconPickHint: '勾选几个可以一次扫进手机',
+      dropTitle: '把图片拖到这里，或点这里选择', dropText: '也可以直接粘贴（Ctrl+V）。PNG、JPG、WebP、SVG、GIF 都可以。程序会自动缩小、压缩到 20K 字节以内（最长边不超过 1080 像素），透明背景会保留；压缩后先给你看效果，再决定用不用。',
+      iconHint: '图片图标导入手机后，剪辑视频时点“图片”→“+ 添加图片”就能选用，叠加在画面上。',
+      iconNamePh: '图片图标名称（手机上同名的图片图标会被替换）', iconDelete: '删除这个图片图标', iconDeleteAsk: '删除这个图片图标？删除后无法恢复。',
       iconInfo: '{w}×{h} 像素 · {kb} KB · {fmt}',
-      step1Icons: '在左边添加图标；想一次导入几个，就在列表里勾选。',
-      step2Icons: '手机打开 DuoCam Narrator，剪辑视频时点<b>图片</b>→<b>+ 添加图片</b>→<b>扫码导入图标</b>。',
-      whatIcon: '将导入图标：<b>{t}</b>', whatIcons: '将导入勾选的 <b>{n} 个图标</b>',
-      iconEmpty: '添加图标后，这里会出现二维码。', cycle: '转一圈约 {s} 秒',
-      iconTooMany: '勾选的图标合计 {kb} KB，太多了，一次最多 {max} KB，请少勾几个。',
-      iconTooBig: '这张图压到 20K 字节以内会太糊，换一张简单些的图吧：', iconReadFail: '没能读取这张图片：',
+      step1Icons: '在左边添加图片图标；想一次导入几个，就在列表里勾选。',
+      step2Icons: '手机打开 DuoCam Narrator，剪辑视频时点<b>图片</b>→<b>+ 添加图片</b>→<b>扫码导入图片图标</b>。',
+      whatIcon: '将导入图片图标：<b>{t}</b>', whatIcons: '将导入勾选的 <b>{n} 个图片图标</b>',
+      iconEmpty: '添加图片图标后，这里会出现二维码。', cycle: '转一圈约 {s} 秒',
+      iconTooMany: '勾选的图片图标合计 {kb} KB，太多了，一次最多 {max} KB，请少勾几个。',
+      iconTooBig: '这张图片压不到 20K 字节以内，换一张试试：', iconReadFail: '没能读取这张图片：',
       iconNotImage: '这些不是图片，没有加进来：',
-      iconsFull: '图标最多存 {n} 个，请先删掉一些。', pastedName: '粘贴的图标',
-      localNoteIcons: '图标只保存在这台电脑的这个浏览器里，不会上传。'
+      cmpTitle: '图片压缩好了', cmpTitleN: '图片压缩好了（{i}/{n}）', cmpOrig: '原图', cmpNew: '压缩后', cmpInfo: '{w}×{h} 像素 · {kb} KB',
+      cmpNote: '导入手机的是压缩后的图片。看得清就点“使用”，不满意就放弃。', cmpUse: '使用', cmpDiscard: '放弃', compressing: '正在压缩图片…',
+      iconsFull: '图片图标最多存 {n} 个，请先删掉一些。', pastedName: '粘贴的图片图标',
+      localNoteIcons: '图片图标只保存在这台电脑的这个浏览器里，不会上传。'
     },
     en: {
       appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app',
@@ -80,7 +82,7 @@
       noScript: 'Write a script on the left first.',
       modeScripts: 'Scripts', modeIcons: 'Icons',
       iconAdd: '+ Add icons', iconPickHint: 'Tick several to scan them in one go',
-      dropTitle: 'Drop images here, or click to choose', dropText: 'You can also paste (Ctrl+V). PNG, JPG, WebP, SVG and GIF all work. Images are shrunk to 256 px and 20 KB at most; transparency is kept.',
+      dropTitle: 'Drop images here, or click to choose', dropText: 'You can also paste (Ctrl+V). PNG, JPG, WebP, SVG and GIF all work. Each image is shrunk and compressed to under 20 KB (longest side up to 1080 px), keeping transparency. You see the result before it is added.',
       iconHint: 'Once an icon is on the phone, tap Image → + Add image while editing a video to put it on the picture.',
       iconNamePh: 'Icon name (replaces a phone icon with the same name)', iconDelete: 'Delete icon', iconDeleteAsk: 'Delete this icon? This can’t be undone.',
       iconInfo: '{w}×{h} px · {kb} KB · {fmt}',
@@ -89,8 +91,10 @@
       whatIcon: 'Imports icon: <b>{t}</b>', whatIcons: 'Imports the <b>{n} ticked icons</b>',
       iconEmpty: 'A QR code appears here once you add an icon.', cycle: 'One round takes about {s} s.',
       iconTooMany: 'The ticked icons add up to {kb} KB, more than the {max} KB one scan can take. Untick a few.',
-      iconTooBig: 'This image would be too blurry at 20 KB. Try a simpler one: ', iconReadFail: 'Couldn’t read this image: ',
+      iconTooBig: 'This image can’t be compressed to 20 KB. Try another one: ', iconReadFail: 'Couldn’t read this image: ',
       iconNotImage: 'These aren’t images and were left out: ',
+      cmpTitle: 'Image compressed', cmpTitleN: 'Image compressed ({i}/{n})', cmpOrig: 'Original', cmpNew: 'Compressed', cmpInfo: '{w}×{h} px · {kb} KB',
+      cmpNote: 'The compressed image is what goes to your phone. Use it if it is clear enough, or discard it.', cmpUse: 'Use', cmpDiscard: 'Discard', compressing: 'Compressing…',
       iconsFull: 'You can keep up to {n} icons. Delete some first.', pastedName: 'Pasted icon',
       localNoteIcons: 'Icons are saved only in this browser on this computer and are never uploaded.'
     }
@@ -680,9 +684,9 @@
     if (rehearse) { fitPhone(); rehearseReset(true); } else setRunning(false);
   }
 
-  // ============================================================ 图标(小图片, 压缩后 ≤20K 字节、≤256 像素, 扫码进手机当图片叠加素材)
+  // ============================================================ 图片图标(压缩后 ≤20K 字节、最长边 ≤1080, 扫码进手机当图片叠加素材)
   var ICONS = 'dcnweb.icons', ICUR = 'dcnweb.iconCur', IPICK = 'dcnweb.iconPick', MODE = 'dcnweb.mode';
-  var ICON_BYTES = 20480, ICON_SIDES = [256, 224, 192, 160, 128, 96, 64], ICON_KEEP = 100;
+  var ICON_BYTES = 20480, ICON_KEEP = 100;
   function loadIcons() { try { var a = JSON.parse(localStorage.getItem(ICONS) || '[]'); return Array.isArray(a) ? a.filter(function (c) { return c && /^data:image\//.test(c.data); }) : []; } catch (e) { return []; } }
   var icons = loadIcons();
   var iconCur = localStorage.getItem(ICUR) || '';
@@ -710,38 +714,75 @@
       img.src = url;
     });
   }
-  /** 一张图 → { data, w, h, size }: 最长边先缩到 256, PNG 超 20K 就试 WebP(保留透明), 再不行逐级缩小 */
+  /**
+   * 一张图 → { data, w, h, size }。所有限制都在网页这边(手机只管收):
+   * 最长边从 1080 开始(视频本身就 1080 宽), 先试 PNG(无损, 简单图标常常够小), 再试 WebP 由高到低几档画质
+   * (浏览器不会出 WebP 且图片不透明时用 JPEG); 都超 20K 就缩小一成再试。展示证明、数据的截图更需要分辨率, 所以先降画质、后缩尺寸。
+   */
+  var ICON_MAX_SIDE = 1080, ICON_MIN_SIDE = 64, ICON_SHRINK = 0.85, ICON_QS = [0.8, 0.7, 0.6, 0.5, 0.45];
+  var webpOk = (function () { try { var c = document.createElement('canvas'); c.width = c.height = 1; return c.toDataURL('image/webp').indexOf('data:image/webp') === 0; } catch (e) { return false; } }());
+  function hasAlpha(c) {
+    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    for (var i = 3; i < d.length; i += 4) if (d[i] < 255) return true;
+    return false;
+  }
   function compressIcon(blob) {
     return loadImage(blob).then(function (img) {
-      var W = img.naturalWidth || 256, H = img.naturalHeight || 256;
-      if (/svg/i.test(blob.type) || /\.svg$/i.test(blob.name || '')) { var k0 = 256 / Math.max(W, H); W *= k0; H *= k0; }   // 矢量图按 256 画, 不糊
-      var sides = ICON_SIDES.filter(function (s) { return s <= Math.max(W, H); });
-      if (!sides.length || sides[0] !== Math.min(256, Math.max(W, H))) sides.unshift(Math.min(256, Math.max(W, H)));
-      var i = 0;
-      function tryNext() {
-        if (i >= sides.length) return Promise.reject(new Error('big'));
-        var k = sides[i++] / Math.max(W, H);
+      var W = img.naturalWidth || 512, H = img.naturalHeight || 512;
+      if (/svg/i.test(blob.type) || /\.svg$/i.test(blob.name || '')) { var k0 = 512 / Math.max(W, H); W *= k0; H *= k0; }   // 矢量图按 512 画
+      var side = Math.min(ICON_MAX_SIDE, Math.max(W, H)), alpha = null, pngBig = false;
+      function attempt() {
+        var k = side / Math.max(W, H);
         var c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
         var g = c.getContext('2d');
         g.imageSmoothingQuality = 'high';
         g.drawImage(img, 0, 0, c.width, c.height);
-        var qs = [0.9, 0.8, 0.7, 0.6, 0.5];
-        function pick(b) { return b && b.size <= ICON_BYTES ? blobToDataUrl(b).then(function (d) { return { data: d, w: c.width, h: c.height, size: b.size }; }) : null; }
-        return toBlob(c, 'image/png').then(pick).then(function (r) {
-          if (r) return r;
-          var j = 0;
-          function webp() {
-            if (j >= qs.length) return tryNext();
-            return toBlob(c, 'image/webp', qs[j++]).then(function (b) {
-              if (!b || b.type !== 'image/webp') return tryNext();   // 浏览器不支持 WebP 就只能缩小
-              return pick(b) || webp();
-            });
+        if (alpha === null) alpha = hasAlpha(c);
+        var tries = [];
+        if (!pngBig) tries.push(['image/png']);
+        var lossy = webpOk ? 'image/webp' : (alpha ? '' : 'image/jpeg');
+        if (lossy) ICON_QS.forEach(function (q) { tries.push([lossy, q]); });
+        var i = 0;
+        function next() {
+          if (i >= tries.length) {
+            if (side <= ICON_MIN_SIDE) return Promise.reject(new Error('big'));
+            side = Math.max(ICON_MIN_SIDE, Math.round(side * ICON_SHRINK));
+            return attempt();
           }
-          return webp();
-        });
+          var tr = tries[i++];
+          return toBlob(c, tr[0], tr[1]).then(function (b) {
+            if (b && tr[0] === 'image/png' && b.size > ICON_BYTES * 4) pngBig = true;   // 差得远, 缩小后也不用再试 PNG
+            if (b && b.size <= ICON_BYTES) return blobToDataUrl(b).then(function (d) { return { data: d, w: c.width, h: c.height, size: b.size, ow: img.naturalWidth, oh: img.naturalHeight }; });
+            return next();
+          });
+        }
+        return next();
       }
-      return tryNext();
+      return attempt();
+    });
+  }
+  /** 压缩结果给用户看: 原图和压缩后并排, 选"使用"返回 true, "放弃"(或按 Esc)返回 false */
+  function askUse(file, r, i, n) {
+    return new Promise(function (ok) {
+      var dlg = $('cmpDlg'), url = URL.createObjectURL(file);
+      dlg.classList.toggle('wide', r.w / r.h > 1.4);   // 宽图上下排, 每张占满宽度才看得清字
+      $('cmpTitle').textContent = n > 1 ? t('cmpTitleN', { i: i, n: n }) : t('cmpTitle');
+      $('cmpOrig').src = url;
+      $('cmpNew').src = r.data;
+      $('cmpOrigInfo').textContent = t('cmpInfo', { w: r.ow, h: r.oh, kb: kb(file.size) });
+      $('cmpNewInfo').textContent = t('cmpInfo', { w: r.w, h: r.h, kb: kb(r.size) }) + ' · ' + fmtOf(r);
+      function done(v) {
+        $('cmpYes').onclick = $('cmpNo').onclick = null; dlg.oncancel = null;
+        if (dlg.open) dlg.close();
+        URL.revokeObjectURL(url);
+        ok(v);
+      }
+      $('cmpYes').onclick = function () { done(true); };
+      $('cmpNo').onclick = function () { done(false); };
+      dlg.oncancel = function (e) { e.preventDefault(); done(false); };
+      dlg.showModal();
+      $('cmpYes').focus();
     });
   }
   /** 加几张图片(选文件 / 拖进来 / 粘贴) */
@@ -750,10 +791,15 @@
     files = all.filter(function (f) { return /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|svg|bmp|ico)$/i.test(f.name || ''); });
     var skipped = all.filter(function (f) { return files.indexOf(f) < 0; }).map(function (f) { return f.name || '?'; });
     var added = [], fails = skipped.length ? [t('iconNotImage') + skipped.join(', ')] : [], seq = Promise.resolve();
-    files.forEach(function (f) {
+    var drop = $('drop'), dropB = drop.querySelector('b');
+    if (files.length) { drop.classList.add('busy'); dropB.textContent = t('compressing'); }
+    files.forEach(function (f, idx) {
       seq = seq.then(function () {
         if (icons.length >= ICON_KEEP) { fails.push(t('iconsFull', { n: ICON_KEEP })); return; }
         return compressIcon(f).then(function (r) {
+          return askUse(f, r, idx + 1, files.length).then(function (yes) { return yes ? r : null; });
+        }).then(function (r) {
+          if (!r) return;
           var name = (f.name ? f.name.replace(/\.[a-z0-9]+$/i, '') : '') || t('pastedName');
           var c = { id: newId(), name: name.replace(/\s+/g, ' ').trim().slice(0, 40), data: r.data, w: r.w, h: r.h, size: r.size, updated: Date.now() };
           icons.unshift(c);
@@ -763,6 +809,7 @@
       });
     });
     return seq.then(function () {
+      drop.classList.remove('busy'); dropB.innerHTML = t('dropTitle');
       if (added.length) openIcon(added[added.length - 1].id);
       if (fails.length) alert(fails.filter(function (x, k) { return fails.indexOf(x) === k; }).join('\n'));
       return added;

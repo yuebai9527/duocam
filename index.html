@@ -6,7 +6,7 @@
 <title>DuoCam Narrator · 提词稿</title>
 <meta name="description" content="在电脑上写提词稿、排练，用 DuoCam Narrator 扫码导入手机。稿子只存在你的浏览器里，不会上传。">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261213c">
+<link rel="stylesheet" href="style.css?v=20261213d">
 </head>
 <body>
 <div class="app">
@@ -98,6 +98,17 @@
     <p class="fmt-hint" data-t="iconHint"></p>
   </main>
 
+  <!-- 图片压缩结果: 使用 / 放弃 -->
+  <dialog class="cmp" id="cmpDlg">
+    <h3 id="cmpTitle"></h3>
+    <div class="cmp-row">
+      <figure><div class="cmp-img"><img id="cmpOrig" alt=""></div><figcaption><b data-t="cmpOrig"></b><span id="cmpOrigInfo"></span></figcaption></figure>
+      <figure><div class="cmp-img"><img id="cmpNew" alt=""></div><figcaption><b data-t="cmpNew"></b><span id="cmpNewInfo"></span></figcaption></figure>
+    </div>
+    <p class="cmp-note" data-t="cmpNote"></p>
+    <div class="cmp-btns"><button class="btn" id="cmpNo" type="button" data-t="cmpDiscard"></button><button class="btn primary" id="cmpYes" type="button" data-t="cmpUse"></button></div>
+  </dialog>
+
   <!-- 右边: 扫码 / 排练 -->
   <section class="right">
     <div class="tabs" role="tablist">
@@ -161,8 +172,8 @@
   <div class="fstatus" id="fstatus"></div>
 </div>
 
-<script src="qrcode.js?v=20261213c"></script>
-<script src="rich.js?v=20261213c"></script>
-<script src="app.js?v=20261213c"></script>
+<script src="qrcode.js?v=20261213d"></script>
+<script src="rich.js?v=20261213d"></script>
+<script src="app.js?v=20261213d"></script>
 </body>
 </html>
