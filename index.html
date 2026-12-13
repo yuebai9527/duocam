@@ -6,7 +6,7 @@
 <title>DuoCam Narrator · 提词稿</title>
 <meta name="description" content="在电脑上写提词稿、排练，用 DuoCam Narrator 扫码导入手机。稿子只存在你的浏览器里，不会上传。">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261213q">
+<link rel="stylesheet" href="style.css?v=20261213r">
 </head>
 <body>
 <div class="app" id="app">
@@ -41,13 +41,16 @@
       <div class="list" id="iconList"></div>
     </div>
     <div class="side-foot">
-      <span id="scriptsFoot">
-        <button class="link" id="export" type="button" data-t="exportAll"></button>
-        <button class="link" id="import" type="button" data-t="importTxt"></button>
-      </span>
+      <div class="local-card" role="note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/><rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M10.2 10.5V9a1.8 1.8 0 0 1 3.6 0v1.5"/></svg>
+        <p id="localNote" data-t="localNote"></p>
+      </div>
+      <div class="foot-btns" id="scriptsFoot">
+        <button class="btn foot-btn" id="export" type="button" data-tip="exportTip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><span data-t="exportAll"></span></button>
+        <button class="btn foot-btn" id="import" type="button" data-tip="importTip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><span data-t="importTxt"></span></button>
+      </div>
       <input id="file" type="file" accept=".txt,text/plain" multiple hidden>
       <input id="iconFile" type="file" accept="image/*" multiple hidden>
-      <p class="note" id="localNote" data-t="localNote"></p>
     </div>
   </aside>
 
@@ -77,6 +80,7 @@
       </span>
       <span class="sep"></span>
       <button class="tb img-btn" id="tImg" type="button" data-tip="imgInsert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M5 18l5-5 3 3 2.5-2.5L20 18"/></svg><span data-t="imgBtn"></span></button>
+      <span class="saved" id="saved" role="status" aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="savedText"></span></span>
     </div>
     <p class="img-note" id="imgNote" role="note" hidden></p>
     <div class="text" id="text" contenteditable="true" spellcheck="false"></div>
@@ -123,6 +127,9 @@
       <button class="btn primary" id="zoomUse" type="button" hidden></button>
     </div>
   </dialog>
+
+  <!-- 编辑区和右栏之间那条线上的收起/展开把手(宽屏才有) -->
+  <button class="edge-fold" id="edgeFold" type="button" data-tip="fold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 
   <!-- 右边: 扫码 / 排练 -->
   <section class="right" id="right">
@@ -189,8 +196,8 @@
   <div class="fstatus" id="fstatus"></div>
 </div>
 
-<script src="qrcode.js?v=20261213q"></script>
-<script src="rich.js?v=20261213q"></script>
-<script src="app.js?v=20261213q"></script>
+<script src="qrcode.js?v=20261213r"></script>
+<script src="rich.js?v=20261213r"></script>
+<script src="app.js?v=20261213r"></script>
 </body>
 </html>

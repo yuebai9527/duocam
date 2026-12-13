@@ -10,17 +10,17 @@
   var T = {
     zh: {
       appTitle: 'DuoCam Narrator 提词稿', appSub: '在电脑上写稿、排练，用手机扫码导入',
-      newScript: '+ 新建提词稿', pickHint: '勾选几篇可以一次扫进手机', exportAll: '导出全部为 .txt（不含格式）', importTxt: '导入 .txt 文件',
-      localNote: '稿子只保存在这台电脑的这个浏览器里，不会上传。清除浏览器数据会丢失，请定期导出备份。',
+      newScript: '+ 新建提词稿', pickHint: '勾选几篇可以一次扫进手机', exportAll: '导出备份', importTxt: '导入稿子', exportTip: '把全部提词稿各存成一个 .txt 文件（只有文字，不含颜色、加粗和图片）', importTip: '把 .txt 文件导入成提词稿（可以一次选多个）', savedAuto: '已自动保存', savedAt: '已自动保存 {t}', savedFail: '没存上：浏览器空间满了', savedTip: '每改一个字都会立刻存进这个浏览器，不用手动保存（按 Ctrl+S 也行）', savedCtrlS: '已自动保存，不用手动保存',
+      localNote: '<b>稿子只存在这台电脑的这个浏览器里</b>，不会上传到任何地方。<b>清除浏览器数据、换电脑或换浏览器都会看不到</b>，请定期点“导出备份”。',
       titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…', untitled: '未命名',
       bullets: '项目编号', numbers: '数字编号', indent: '增加缩进（Tab）', outdent: '减少缩进（Shift+Tab）',
       bold: '加粗', yellow: '黄色', red: '红色', green: '绿色', blue: '蓝色', noColor: '去掉颜色', pause: '停顿',
       fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，剪辑视频时就会自动把这张图片加到画面左上角，点它可以改显示几秒或删除。',
       imgBtn: '图片', imgInsert: '在光标处插入图片：念到这里时，剪辑会自动把图片加进视频', imgPickTitle: '插入图片（念到这里时自动加进视频）',
       imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以改秒数。手机 App 需要 1.1.6 或更新版本。',
-      imgAutoNote1: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
-      imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
-      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
+      imgAutoNote1: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
+      imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
+      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', foldOpen: '展开右栏（扫码导入 / 排练预览）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
@@ -58,21 +58,21 @@
       cmpNote: '导入手机的是压缩后的图片。看得清就点“使用”，不满意就放弃。', cmpUse: '使用', cmpDiscard: '放弃', compressing: '正在压缩图片…',
       zoomTip: '点击看大图', zoomHelp: '滚轮放大缩小 · 拖动移动 · 双击切换适应/原始大小 · Esc 关闭', zoomClose: '关闭', zoomFit: '适应窗口',
       iconsFull: '图片最多存 {n} 张，请先删掉一些。', pastedName: '粘贴的图片',
-      localNoteIcons: '图片只保存在这台电脑的这个浏览器里，不会上传。'
+      localNoteIcons: '<b>图片只存在这台电脑的这个浏览器里</b>，不会上传到任何地方。<b>清除浏览器数据会一起删掉</b>，原图请自己留一份。'
     },
     en: {
       appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app',
-      newScript: '+ New script', pickHint: 'Tick several to scan them in one go', exportAll: 'Export all as .txt (no formatting)', importTxt: 'Import .txt files',
-      localNote: 'Scripts are saved only in this browser on this computer and are never uploaded. Clearing browser data deletes them, so export a backup now and then.',
+      newScript: '+ New script', pickHint: 'Tick several to scan them in one go', exportAll: 'Export backup', importTxt: 'Import', exportTip: 'Save every script as its own .txt file (text only, no colours, bold or images)', importTip: 'Turn .txt files into scripts (you can pick several)', savedAuto: 'Saved automatically', savedAt: 'Saved automatically {t}', savedFail: 'Not saved: browser storage is full', savedTip: 'Every change is saved in this browser right away, so there is nothing to save by hand (Ctrl+S works too)', savedCtrlS: 'Already saved automatically',
+      localNote: '<b>Scripts are kept only in this browser on this computer</b> and are never uploaded. <b>Clearing browser data, or switching computer or browser, means you won’t see them</b>, so use Export backup now and then.',
       titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say…', untitled: 'Untitled',
       bullets: 'Bulleted list', numbers: 'Numbered list', indent: 'Indent (Tab)', outdent: 'Outdent (Shift+Tab)',
       bold: 'Bold', yellow: 'Yellow', red: 'Red', green: 'Green', blue: 'Blue', noColor: 'No color', pause: 'Pause',
       fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, editing the video adds the image to the top-left of the picture automatically. Click it to change how long it shows or to delete it.',
       imgBtn: 'Image', imgInsert: 'Insert an image at the cursor: editing adds it to the video when you read this spot', imgPickTitle: 'Insert image (added to the video when you read this spot)',
       imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to change the time. Needs the phone app 1.1.6 or later.',
-      imgAutoNote1: 'This script has {n} image. When you record with it in the phone app, the moment you read it is noted, and Edit adds the image at that moment in the top-left corner of the video. You can drag it afterwards.',
-      imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted, and Edit adds the images at those moments in the top-left corner of the video. You can drag them afterwards.',
-      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
+      imgAutoNote1: 'This script has {n} image. When you record with it in the phone app, the moment you read it is noted and the image appears at that moment in the top-left corner: you see it in the preview, saved and shared videos include it (Pro), and Edit lets you drag it.',
+      imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted and the images appear at those moments in the top-left corner: you see them in the preview, saved and shared videos include them (Pro), and Edit lets you drag them.',
+      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', foldOpen: 'Show the panel (scan into app / rehearse)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
@@ -110,7 +110,7 @@
       cmpNote: 'The compressed image is what goes to your phone. Use it if it is clear enough, or discard it.', cmpUse: 'Use', cmpDiscard: 'Discard', compressing: 'Compressing…',
       zoomTip: 'Click to view large', zoomHelp: 'Scroll to zoom · drag to move · double-click for fit/actual size · Esc to close', zoomClose: 'Close', zoomFit: 'Fit to window',
       iconsFull: 'You can keep up to {n} images. Delete some first.', pastedName: 'Pasted image',
-      localNoteIcons: 'Images are saved only in this browser on this computer and are never uploaded.'
+      localNoteIcons: '<b>Images are kept only in this browser on this computer</b> and are never uploaded. <b>Clearing browser data deletes them too</b>, so keep your originals.'
     }
   };
   var LANG_KEY = 'dcnweb.lang';
@@ -151,7 +151,11 @@
   // ============================================================ 存储(只在本机浏览器)
   var KEY = 'dcnweb.scripts', CUR = 'dcnweb.cur', PICK = 'dcnweb.pick', TUNE = 'dcnweb.tune', SYNC = 'dcnweb.syncTune';
   function load() { try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function store() { localStorage.setItem(KEY, JSON.stringify(scripts)); }
+  var storeOk = true;
+  function store() {
+    try { localStorage.setItem(KEY, JSON.stringify(scripts)); storeOk = true; } catch (e) { storeOk = false; }
+    return storeOk;
+  }
   var scripts = load();
   var cur = localStorage.getItem(CUR) || '';
   var picked = (function () { try { return JSON.parse(localStorage.getItem(PICK) || '[]'); } catch (e) { return []; } }());
@@ -235,6 +239,8 @@
     relabelImages($('text'));
     renderEditState();
     renderList();
+    savedAt = 0;
+    showSaved(false);
     rebuild();
     rehearseReset();
   }
@@ -270,6 +276,7 @@
     store();
     renderEditState();
     renderList();
+    showSaved(true);
     clearTimeout(saveTimer);
     // 停手一会儿再更新二维码和排练预览; 排练预览看不见时不用跟着重排(切过去时会重排)
     saveTimer = setTimeout(function () { rebuild(); if (!$('paneRehearse').classList.contains('hidden')) rehearseReset(true); }, 350);
@@ -673,11 +680,44 @@
     try { localStorage.setItem(FOLD, on ? '1' : '0'); } catch (e) { /* 只对本次生效 */ }
     applyFold();
     if (on) { setRunning(false); clearInterval(timer); } else { setFrames(frames); if (!$('paneRehearse').classList.contains('hidden')) fitPhone(); }
-    (on ? $('unfold') : $('fold')).focus();
+    var ef = $('edgeFold');
+    if (document.activeElement === ef) ef.focus(); else (on ? $('unfold') : $('fold')).focus();
   }
   function applyFold() {
     $('app').classList.toggle('folded', folded);
     $('unfold').hidden = !folded;
+    var ef = $('edgeFold');
+    ef.classList.toggle('open', folded);
+    ef.title = t(folded ? 'foldOpen' : 'fold');
+    ef.setAttribute('aria-label', ef.title);
+    ef.setAttribute('aria-expanded', String(!folded));
+    placeEdge();
+  }
+  /** 把手放在编辑区和右栏之间那条线上, 竖直方向在右栏可见部分的中间 */
+  function placeEdge() {
+    var ef = $('edgeFold'), r = $('right').getBoundingClientRect();
+    if (!r.width || getComputedStyle(ef).display === 'none') return;
+    var top = Math.max(r.top, 0), bottom = Math.min(r.bottom, window.innerHeight);
+    ef.style.left = Math.round(r.left - ef.offsetWidth / 2) + 'px';
+    ef.style.top = Math.round((top + bottom) / 2 - ef.offsetHeight / 2) + 'px';
+  }
+  // 右上角提示"已自动保存": 每次改动后闪一下, 显示最后保存的时间
+  var savedAt = 0, savedFlash = 0;
+  function showSaved(flash) {
+    var el = $('saved'), s = find(cur);
+    el.hidden = !s;
+    if (!s) return;
+    el.classList.toggle('fail', !storeOk);
+    if (!storeOk) { $('savedText').textContent = t('savedFail'); return; }
+    if (flash) savedAt = Date.now();
+    var at = savedAt || s.updated || 0;
+    var tm = at ? new Date(at).toLocaleTimeString(lang === 'zh' ? 'zh-CN' : 'en', { hour: '2-digit', minute: '2-digit' }) : '';
+    $('savedText').textContent = flash || !tm ? t('savedAuto') : t('savedAt', { t: tm });
+    if (flash) {
+      el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+      clearTimeout(savedFlash);
+      savedFlash = setTimeout(function () { showSaved(false); }, 2500);
+    }
   }
   function renderStatus() {
     var s = !frames.length ? '' : frames.length === 1 ? th('one') : th('many', { n: frames.length, i: frameI + 1 });
@@ -1306,6 +1346,9 @@
     document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-t')); });
     document.querySelectorAll('[data-tip]').forEach(function (el) { el.title = t(el.getAttribute('data-tip')); el.setAttribute('aria-label', el.title); });
     $('lang').textContent = t('lang');
+    $('saved').title = t('savedTip');
+    applyFold();
+    showSaved(false);
     $('title').placeholder = t('titlePh');
     $('text').setAttribute('data-ph', t('textPh'));
     $('iconName').placeholder = t('iconNamePh');
@@ -1380,6 +1423,20 @@
   $('fullBtn').addEventListener('click', function () { $('full').classList.add('on'); paint(); });
   $('fclose').addEventListener('click', function () { $('full').classList.remove('on'); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('full').classList.remove('on'); closePzMenu(); } });
+  // Ctrl+S / ⌘S: 不弹浏览器的"另存网页", 告诉用户已经自动保存了
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 's' || e.key === 'S')) {
+      e.preventDefault();
+      if (mode !== 'scripts' || !find(cur)) return;
+      store();
+      showSaved(true);
+      if (storeOk) $('savedText').textContent = t('savedCtrlS');
+    }
+  });
+  $('edgeFold').addEventListener('click', function () { setFolded(!folded); });
+  window.addEventListener('resize', placeEdge);
+  window.addEventListener('scroll', placeEdge, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(placeEdge).observe($('right'));
   $('export').addEventListener('click', exportAll);
   $('import').addEventListener('click', function () { $('file').click(); });
   $('file').addEventListener('change', function (e) { importFiles(e.target.files); e.target.value = ''; });
