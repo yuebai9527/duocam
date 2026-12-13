@@ -20,7 +20,7 @@
       imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以改秒数。手机 App 需要 1.1.6 或更新版本。',
       imgAutoNote1: '稿子里有 1 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
       imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
-      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
+      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', imgRename: '改名', imgRenameSave: '保存', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
@@ -72,7 +72,7 @@
       imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to change the time. Needs the phone app 1.1.6 or later.',
       imgAutoNote1: 'This script has 1 image. When you record with it in the phone app, the moment you read it is noted, and Edit adds the image at that moment in the top-left corner of the video. You can drag it afterwards.',
       imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted, and Edit adds the images at those moments in the top-left corner of the video. You can drag them afterwards.',
-      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
+      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', imgRename: 'Rename', imgRenameSave: 'Save', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
@@ -380,6 +380,20 @@
     var vw = document.documentElement.clientWidth, mw = pzMenu.offsetWidth;
     pzMenu.style.left = Math.round(Math.max(8, Math.min(r.left, vw - mw - 8)) + window.scrollX) + 'px';
   }
+  /** 图片改名: 图片库里的名字, 当前编辑器和所有稿子里这张图的标记都跟着改 */
+  function renameIcon(c, v) {
+    v = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!v || v === c.name) return;
+    c.name = v;
+    c.updated = Date.now();
+    if (!storeIcons()) return;
+    var key = keyOf(c);
+    scripts.forEach(function (s) { if (s.id !== cur && typeof s.rich === 'string' && s.rich.indexOf('<i ' + key) >= 0) s.rich = R.renameImage(s.rich, key, v); });
+    store();
+    relabelImages($('text'));
+    renderIconList();
+    onEdit();
+  }
   /** 换图: 标记换成另一张图片, 秒数不变 */
   function setImage(g, c) {
     if (!g.isConnected) return;
@@ -432,6 +446,38 @@
     // 先关掉这个小菜单再开选图菜单, 别让这一下点击又把新菜单关了
     sw.addEventListener('click', function (ev) { ev.stopPropagation(); openImgMenu({ replace: g }); });
     pzMenu.appendChild(sw);
+    if (c) {
+      // 改名: 名字那一行变成输入框, 回车或"保存"生效, Esc 放弃
+      var rn = document.createElement('button');
+      rn.type = 'button';
+      rn.className = 'tb';
+      rn.textContent = t('imgRename');
+      rn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'imk-name';
+        inp.maxLength = 40;
+        inp.value = c.name || '';
+        inp.setAttribute('aria-label', t('imgRename'));
+        var ok = document.createElement('button');
+        ok.type = 'button';
+        ok.className = 'tb cur';
+        ok.textContent = t('imgRenameSave');
+        function commit() { var v = inp.value; closePzMenu(); renameIcon(c, v); }
+        ok.addEventListener('click', function (e2) { e2.stopPropagation(); commit(); });
+        inp.addEventListener('keydown', function (e2) {
+          if (e2.key === 'Enter') { e2.preventDefault(); commit(); }
+          else if (e2.key === 'Escape') { e2.preventDefault(); closePzMenu(); }
+        });
+        hn.replaceWith(inp);
+        head.appendChild(ok);
+        rn.disabled = true;
+        inp.focus();
+        inp.select();
+      });
+      pzMenu.appendChild(rn);
+    }
     IMG_SECS.forEach(function (n) {
       var b = document.createElement('button');
       b.type = 'button';

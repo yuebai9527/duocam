@@ -206,6 +206,13 @@
   function images(markup) {
     return parse(markup).filter(function (p) { return p.img; });
   }
+  /** 图片改名: 把稿子里这张图片(key)的标记名字都换成 name, 秒数不动 */
+  function renameImage(markup, key, name) {
+    var nm = escName(name);
+    return String(markup || '').replace(/<i ([0-9a-z]+)((?:\s+[0-9.]+)?)(?:\s+[^>]*)?>/g, function (all, k, sec) {
+      return k === key ? '<i ' + k + sec + (nm ? ' ' + nm : '') + '>' : all;
+    });
+  }
   /** 稿子里用到几张不同的图片 */
   function imageCount(markup) {
     var seen = {};
@@ -580,6 +587,7 @@
     hasFormat: hasFormat,
     images: images,
     imageCount: imageCount,
+    renameImage: renameImage,
     imageKey: imageKey,
     clampImgSec: clampImgSec,
     IMG_SEC_DEF: IMG_SEC_DEF,
