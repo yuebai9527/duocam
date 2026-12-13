@@ -6,10 +6,10 @@
 <title>DuoCam Narrator · 提词稿</title>
 <meta name="description" content="在电脑上写提词稿、排练，用 DuoCam Narrator 扫码导入手机。稿子只存在你的浏览器里，不会上传。">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261213n">
+<link rel="stylesheet" href="style.css?v=20261213o">
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <header class="top">
     <img src="icon.png" alt="">
     <div>
@@ -125,10 +125,12 @@
   </dialog>
 
   <!-- 右边: 扫码 / 排练 -->
-  <section class="right">
+  <section class="right" id="right">
+    <button class="rail" id="unfold" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/></svg><span data-t="unfold"></span></button>
     <div class="tabs" role="tablist">
       <button class="tab on" id="tabScan" type="button" role="tab" data-t="tabScan"></button>
       <button class="tab" id="tabRehearse" type="button" role="tab" data-t="tabRehearse"></button>
+      <button class="fold" id="fold" type="button" data-tip="fold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
     </div>
 
     <div class="pane" id="paneScan">
@@ -187,8 +189,8 @@
   <div class="fstatus" id="fstatus"></div>
 </div>
 
-<script src="qrcode.js?v=20261213n"></script>
-<script src="rich.js?v=20261213n"></script>
-<script src="app.js?v=20261213n"></script>
+<script src="qrcode.js?v=20261213o"></script>
+<script src="rich.js?v=20261213o"></script>
+<script src="app.js?v=20261213o"></script>
 </body>
 </html>

@@ -84,6 +84,21 @@ header.top .sub { color: var(--muted); font-size: 13px; }
 .steps { align-self: stretch; margin: 0; padding: 10px 14px 10px 32px; background: var(--panel); border-radius: var(--radius); color: var(--muted); font-size: 13px; }
 .steps li { margin: 2px 0; }
 .steps b { color: var(--text); font-weight: 600; }
+/* 右栏可以收起成一条, 编辑区变宽、二维码不再轮播 */
+.fold { flex: none; width: 36px; border-radius: 9px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.fold:hover { background: var(--panel-2); color: var(--text); }
+.fold svg, .rail svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rail { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 14px 0; border-radius: 10px; color: var(--muted); font-weight: 600; font-size: 13px; }
+.rail[hidden] { display: none; }
+.rail:hover { background: var(--panel); color: var(--text); }
+.rail span { writing-mode: vertical-rl; letter-spacing: .1em; }
+.rail svg { width: 22px; height: 22px; }
+.app.folded { grid-template-columns: 250px minmax(340px, 1fr) 56px; }
+.app.folded .right { padding: 14px 6px; }
+.app.folded .right > :not(.rail) { display: none !important; }
+/* 提示里的关键数字 */
+.hl { font-weight: 700; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.full .hl { color: #111; }
 .what { font-size: 14px; color: var(--muted); text-align: center; }
 .what b { color: var(--text); }
 .code { background: #fff; border-radius: 12px; padding: 10px; width: 100%; max-width: 440px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
@@ -138,12 +153,15 @@ header.top .sub { color: var(--muted); font-size: 13px; }
 .full .fclose { position: absolute; top: 14px; right: 18px; color: #333; font-size: 15px; padding: 8px 12px; border-radius: 8px; background: #eee; }
 
 @media (max-width: 1100px) {
-  .app { grid-template-columns: 220px 1fr; grid-template-rows: auto auto auto; height: auto; min-height: 100vh; }
+  .app, .app.folded { grid-template-columns: 220px 1fr; grid-template-rows: auto auto auto; height: auto; min-height: 100vh; }
+  .app.folded .right { padding: 8px 20px; }
+  .rail { flex-direction: row; justify-content: center; padding: 10px 0; }
+  .rail span { writing-mode: horizontal-tb; letter-spacing: 0; }
   .right { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .editor .text { min-height: 360px; }
 }
 @media (max-width: 720px) {
-  .app { grid-template-columns: 1fr; }
+  .app, .app.folded { grid-template-columns: 1fr; }
   .side { border-right: 0; border-bottom: 1px solid var(--line); }
   .list { max-height: 180px; }
   .store { display: none; }

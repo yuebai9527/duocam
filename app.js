@@ -18,9 +18,9 @@
       fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，剪辑视频时就会自动把这张图片加到画面左上角，点它可以改显示几秒或删除。',
       imgBtn: '图片', imgInsert: '在光标处插入图片：念到这里时，剪辑会自动把图片加进视频', imgPickTitle: '插入图片（念到这里时自动加进视频）',
       imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以改秒数。手机 App 需要 1.1.6 或更新版本。',
-      imgAutoNote1: '稿子里有 1 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
+      imgAutoNote1: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
       imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
-      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', imgRename: '改名', imgRenameSave: '保存', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
+      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
@@ -70,9 +70,9 @@
       fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, editing the video adds the image to the top-left of the picture automatically. Click it to change how long it shows or to delete it.',
       imgBtn: 'Image', imgInsert: 'Insert an image at the cursor: editing adds it to the video when you read this spot', imgPickTitle: 'Insert image (added to the video when you read this spot)',
       imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to change the time. Needs the phone app 1.1.6 or later.',
-      imgAutoNote1: 'This script has 1 image. When you record with it in the phone app, the moment you read it is noted, and Edit adds the image at that moment in the top-left corner of the video. You can drag it afterwards.',
+      imgAutoNote1: 'This script has {n} image. When you record with it in the phone app, the moment you read it is noted, and Edit adds the image at that moment in the top-left corner of the video. You can drag it afterwards.',
       imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted, and Edit adds the images at those moments in the top-left corner of the video. You can drag them afterwards.',
-      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', imgRename: 'Rename', imgRenameSave: 'Save', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
+      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
@@ -118,6 +118,12 @@
   function t(k, v) {
     var s = T[lang][k] || k;
     if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); });
+    return s;
+  }
+  /** 和 t 一样, 但返回 HTML: 填进去的值(关键数字)加粗高亮 */
+  function th(k, v) {
+    var s = escHtml(T[lang][k] || k);
+    if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join('<b class="hl">' + escHtml(v[n]) + '</b>'); });
     return s;
   }
   function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -180,6 +186,11 @@
     var time = fmtTime(readSeconds(s.text) + (s.rich ? R.pauseSeconds(s.rich) : 0));
     return u.cjk >= u.words ? t('stats', { n: s.text.replace(/\s/g, '').length, t: time }) : t('statsWords', { n: u.words, t: time });
   }
+  function statsHtml(s) {
+    var u = units(s.text);
+    var time = fmtTime(readSeconds(s.text) + (s.rich ? R.pauseSeconds(s.rich) : 0));
+    return u.cjk >= u.words ? th('stats', { n: s.text.replace(/\s/g, '').length, t: time }) : th('statsWords', { n: u.words, t: time });
+  }
 
   // ============================================================ 列表
   function renderList() {
@@ -235,10 +246,10 @@
     var s = find(cur);
     var m = R.fromDom($('text'));
     $('text').classList.toggle('is-empty', !R.toPlain(m) && !/<p /.test(m));
-    $('stats').textContent = s && s.text.trim() ? statsOf(s) : '';
+    $('stats').innerHTML = s && s.text.trim() ? statsHtml(s) : '';
     var nImg = R.imageCount(m);   // 稿子里有图片: 说明录制时念到的时刻会记下, 手机剪辑时自动加进画面
     $('imgNote').hidden = !nImg;
-    if (nImg) $('imgNote').textContent = nImg === 1 ? t('imgAutoNote1') : t('imgAutoNote', { n: nImg });
+    if (nImg) $('imgNote').innerHTML = th(nImg === 1 ? 'imgAutoNote1' : 'imgAutoNote', { n: nImg });
     $('del').style.visibility = s ? 'visible' : 'hidden';
     var on = false;
     try { on = document.queryCommandState('bold') && $('text').contains(document.getSelection().anchorNode); } catch (e) { on = false; }
@@ -370,7 +381,7 @@
         grid.appendChild(cell);
       });
       pzMenu.appendChild(grid);
-      var n = document.createElement('p'); n.textContent = swap ? t('imgSwapNote') : t('imgPickNote', { s: R.IMG_SEC_DEF }); pzMenu.appendChild(n);
+      var n = document.createElement('p'); n.innerHTML = swap ? th('imgSwapNote') : th('imgPickNote', { s: R.IMG_SEC_DEF }); pzMenu.appendChild(n);
     }
     var r = (swap || $('tImg')).getBoundingClientRect();
     pzMenu.style.top = Math.round(r.bottom + window.scrollY + 6) + 'px';
@@ -640,7 +651,7 @@
     $('slowBtn').style.display = list.length > 1 ? '' : 'none';
     $('fullBtn').disabled = !list.length;
     paint();
-    if (list.length > 1) timer = setInterval(next, 1000 / fps());
+    if (list.length > 1 && !folded) timer = setInterval(next, 1000 / fps());   // 右栏收起时不轮播
     renderStatus();
   }
   function next() { frameI = (frameI + 1) % frames.length; paint(); renderStatus(); }
@@ -651,15 +662,28 @@
   }
   function fps() { return mode === 'icons' || heavy ? (slow ? FPS_ICON_SLOW : FPS_ICON) : (slow ? FPS_SLOW : FPS_FAST); }
   function dur(sec) { sec = Math.max(1, Math.ceil(sec)); return sec >= 60 ? (sec % 60 ? t('min', { m: Math.floor(sec / 60), s: sec % 60 }) : t('minOnly', { m: sec / 60 })) : t('sec', { s: sec }); }
+  var FOLD = 'dcnweb.fold';
+  var folded = (function () { try { return localStorage.getItem(FOLD) === '1'; } catch (e) { return false; } }());
+  function setFolded(on) {
+    folded = on;
+    try { localStorage.setItem(FOLD, on ? '1' : '0'); } catch (e) { /* 只对本次生效 */ }
+    applyFold();
+    if (on) { setRunning(false); clearInterval(timer); } else { setFrames(frames); if (!$('paneRehearse').classList.contains('hidden')) fitPhone(); }
+    (on ? $('unfold') : $('fold')).focus();
+  }
+  function applyFold() {
+    $('app').classList.toggle('folded', folded);
+    $('unfold').hidden = !folded;
+  }
   function renderStatus() {
-    var s = !frames.length ? '' : frames.length === 1 ? t('one') : t('many', { n: frames.length, i: frameI + 1 });
+    var s = !frames.length ? '' : frames.length === 1 ? th('one') : th('many', { n: frames.length, i: frameI + 1 });
     if (frames.length > 1) {
       var round = frames.length / fps(), est = round * SCAN_ROUNDS;
-      if (mode === 'icons' || heavy) s += (lang === 'zh' ? '，' : ' ') + t('cycle', { s: Math.ceil(round) });
-      s += t(est >= 60 ? 'estimateLong' : 'estimate', { t: dur(est) });
+      if (mode === 'icons' || heavy) s += (lang === 'zh' ? '，' : ' ') + th('cycle', { s: Math.ceil(round) });
+      s += th(est >= 60 ? 'estimateLong' : 'estimate', { t: dur(est) });
     }
-    $('status').textContent = s;
-    $('fstatus').textContent = s;
+    $('status').innerHTML = s;
+    $('fstatus').innerHTML = s;
   }
 
   // ============================================================ 排练预览(和 App 提词板一样的样式和滚动)
@@ -1343,6 +1367,9 @@
     open(scripts[0] ? scripts[0].id : '');
   });
   $('lang').addEventListener('click', function () { lang = lang === 'zh' ? 'en' : 'zh'; localStorage.setItem(LANG_KEY, lang); applyLang(); });
+  // 右栏(扫码/排练)收起成窄条: 写稿时编辑区更宽, 二维码也不再闪
+  $('fold').addEventListener('click', function () { setFolded(true); });
+  $('unfold').addEventListener('click', function () { setFolded(false); });
   $('slowBtn').addEventListener('click', function () { slow = !slow; $('slowBtn').textContent = t(slow ? 'fast' : 'slow'); setFrames(frames); });
   $('fullBtn').addEventListener('click', function () { $('full').classList.add('on'); paint(); });
   $('fclose').addEventListener('click', function () { $('full').classList.remove('on'); });
@@ -1404,6 +1431,7 @@
   });
 
   initZoom();
+  applyFold();
   applyLang();
   open(find(cur) ? cur : (scripts[0] ? scripts[0].id : ''));
   setMode(mode);
