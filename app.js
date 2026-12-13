@@ -15,13 +15,17 @@
       titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…', untitled: '未命名',
       bullets: '项目编号', numbers: '数字编号', indent: '增加缩进（Tab）', outdent: '减少缩进（Shift+Tab）',
       bold: '加粗', yellow: '黄色', red: '红色', green: '绿色', blue: '蓝色', noColor: '去掉颜色', pause: '停顿',
-      fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。',
+      fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，剪辑视频时就会自动把这张图片加到画面左上角，点它可以改显示几秒或删除。',
+      imgBtn: '图片', imgInsert: '在光标处插入图片：念到这里时，剪辑会自动把图片加进视频', imgPickTitle: '插入图片（念到这里时自动加进视频）',
+      imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以改秒数。手机 App 需要 1.1.6 或更新版本。',
+      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除',
+      estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
       step1: '在左边写好或粘贴提词稿；想一次导入几篇，就在列表里勾选。',
       step2: '手机打开 DuoCam Narrator，在提词器窗口或提词稿页点<b>扫码</b>。',
       step3: '手机对准下面的二维码，收全后自动导入。',
-      whatOne: '将导入：<b>{t}</b>', whatMany: '将导入勾选的 <b>{n} 篇</b>',
+      whatOne: '将导入：<b>{t}</b>', whatMany: '将导入勾选的 <b>{n} 篇</b>', whatImgs: '，带 <b>{n} 张图片</b>', whatImg: '，带 <b>1 张图片</b>',
       fullscreen: '全屏显示二维码', close: '关闭', slow: '扫不上？放慢', fast: '恢复速度',
       empty: '写下内容后，这里会出现二维码。',
       one: '一张码，扫一下就好', many: '共 {n} 张码自动轮播，正在显示第 {i} 张，乱序扫也没关系',
@@ -39,11 +43,11 @@
       iconAdd: '+ 添加图片', iconPickHint: '勾选几个可以一次扫进手机',
       dropTitle: '把图片拖到这里，或点这里选择', dropText: '也可以直接粘贴（Ctrl+V）。PNG、JPG、WebP、SVG、GIF 都可以。程序会自动缩小、压缩到 20K 字节以内（最长边不超过 1080 像素），透明背景会保留；压缩后先给你看效果，再决定用不用。',
       iconHint: '图片导入手机后，剪辑视频时点“图片”→“+ 添加图片”就能选用，叠加在画面上。',
-      iconNamePh: '图片名称（手机上有同名的不会覆盖，会加编号另存）', iconDelete: '删除这个图片', iconDeleteAsk: '删除这个图片？删除后无法恢复。',
+      iconNamePh: '图片名称（手机上有同名的不会覆盖，会加编号另存）', iconDelete: '删除这张图片', iconDeleteAsk: '删除这张图片？删除后无法恢复。',
       iconInfo: '{w}×{h} 像素 · {kb} KB · {fmt}',
       step1Icons: '在左边添加图片；想一次导入几个，就在列表里勾选。',
       step2Icons: '手机打开 DuoCam Narrator，剪辑视频时点<b>图片</b>→<b>+ 添加图片</b>→<b>扫码导入图片</b>。',
-      whatIcon: '将导入图片：<b>{t}</b>', whatIcons: '将导入勾选的 <b>{n} 个图片</b>',
+      whatIcon: '将导入图片：<b>{t}</b>', whatIcons: '将导入勾选的 <b>{n} 张图片</b>',
       iconEmpty: '添加图片后，这里会出现二维码。', cycle: '转一圈约 {s} 秒',
       iconTooMany: '勾选的图片合计 {kb} KB，太多了，一次最多 {max} KB，请少勾几个。',
       iconTooBig: '这张图片压不到 20K 字节以内，换一张试试：', iconReadFail: '没能读取这张图片：',
@@ -51,7 +55,7 @@
       cmpTitle: '图片压缩好了', cmpTitleN: '图片压缩好了（{i}/{n}）', cmpOrig: '原图', cmpNew: '压缩后', cmpInfo: '{w}×{h} 像素 · {kb} KB',
       cmpNote: '导入手机的是压缩后的图片。看得清就点“使用”，不满意就放弃。', cmpUse: '使用', cmpDiscard: '放弃', compressing: '正在压缩图片…',
       zoomTip: '点击看大图', zoomHelp: '滚轮放大缩小 · 拖动移动 · 双击切换适应/原始大小 · Esc 关闭', zoomClose: '关闭', zoomFit: '适应窗口',
-      iconsFull: '图片最多存 {n} 个，请先删掉一些。', pastedName: '粘贴的图片',
+      iconsFull: '图片最多存 {n} 张，请先删掉一些。', pastedName: '粘贴的图片',
       localNoteIcons: '图片只保存在这台电脑的这个浏览器里，不会上传。'
     },
     en: {
@@ -61,13 +65,17 @@
       titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say…', untitled: 'Untitled',
       bullets: 'Bulleted list', numbers: 'Numbered list', indent: 'Indent (Tab)', outdent: 'Outdent (Shift+Tab)',
       bold: 'Bold', yellow: 'Yellow', red: 'Red', green: 'Green', blue: 'Blue', noColor: 'No color', pause: 'Pause',
-      fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it.',
+      fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, editing the video adds the image to the top-left of the picture automatically. Click it to change how long it shows or to delete it.',
+      imgBtn: 'Image', imgInsert: 'Insert an image at the cursor: editing adds it to the video when you read this spot', imgPickTitle: 'Insert image (added to the video when you read this spot)',
+      imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to change the time. Needs the phone app 1.1.6 or later.',
+      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted',
+      estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
       step1: 'Write or paste your script on the left. To import several at once, tick them in the list.',
       step2: 'On your phone, open DuoCam Narrator and tap <b>Scan</b> in the teleprompter or on the Scripts page.',
       step3: 'Point the phone at the code below. It imports as soon as every part is in.',
-      whatOne: 'Imports: <b>{t}</b>', whatMany: 'Imports the <b>{n} ticked scripts</b>',
+      whatOne: 'Imports: <b>{t}</b>', whatMany: 'Imports the <b>{n} ticked scripts</b>', whatImgs: ' with <b>{n} images</b>', whatImg: ' with <b>1 image</b>',
       fullscreen: 'Show code full screen', close: 'Close', slow: 'Can’t scan? Slow down', fast: 'Normal speed',
       empty: 'A QR code appears here once you write something.',
       one: 'One code: just scan it', many: '{n} codes take turns (showing {i}). Any order works.',
@@ -110,6 +118,23 @@
   }
   function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function pauseLabel(sec) { return t('pauseSec', { s: sec }); }
+  // 图片标记: 显示"名字 · 3秒"; 名字以图片库里的为准(改过名也跟着), 图片删掉了就标出来
+  var keyCache = {};
+  function keyOf(c) { if (!keyCache[c.id] || keyCache[c.id].d !== c.data) keyCache[c.id] = { d: c.data, k: R.imageKey(c.data) }; return keyCache[c.id].k; }
+  function iconByKey(k) { return icons.filter(function (c) { return keyOf(c) === k; })[0] || null; }
+  function imageLabel(p) {
+    var c = iconByKey(p.img);
+    return (c ? c.name || t('untitled') : (p.n || t('imgGone')) + t('imgMissing')) + ' · ' + pauseLabel(p.d);
+  }
+  function relabelImages(root) {
+    [].forEach.call((root || document).querySelectorAll('.ri'), function (g) {
+      var p = { img: g.getAttribute('data-k'), d: Number(g.getAttribute('data-d')), n: g.getAttribute('data-n') };
+      var c = iconByKey(p.img);
+      g.textContent = imageLabel(p);
+      g.classList.toggle('gone', !c);
+      if (c && c.name !== p.n) g.setAttribute('data-n', c.name);
+    });
+  }
 
   // ============================================================ 存储(只在本机浏览器)
   var KEY = 'dcnweb.scripts', CUR = 'dcnweb.cur', PICK = 'dcnweb.pick', TUNE = 'dcnweb.tune', SYNC = 'dcnweb.syncTune';
@@ -189,7 +214,8 @@
     cur = s.id;
     localStorage.setItem(CUR, cur);
     $('title').value = s.title;
-    R.render(markupOf(s), $('text'), { editable: true, pauseLabel: pauseLabel });
+    R.render(markupOf(s), $('text'), { editable: true, pauseLabel: pauseLabel, imageLabel: imageLabel });
+    relabelImages($('text'));
     renderEditState();
     renderList();
     rebuild();
@@ -261,6 +287,95 @@
     sel.addRange(r);
     onEdit();
   }
+  /** 光标处插入图片标记(和停顿一样是不能编辑的小块) */
+  function insertImage(c) {
+    var ed = $('text');
+    var range = savedRange || selRange();
+    if (!range) { range = document.createRange(); range.selectNodeContents(ed); range.collapse(false); }
+    var g = document.createElement('span');
+    g.className = 'ri';
+    g.contentEditable = 'false';
+    g.setAttribute('data-k', keyOf(c));
+    g.setAttribute('data-d', String(R.IMG_SEC_DEF));
+    g.setAttribute('data-n', c.name || '');
+    g.textContent = imageLabel({ img: keyOf(c), d: R.IMG_SEC_DEF, n: c.name });
+    range.deleteContents();
+    range.insertNode(g);
+    var after = document.createTextNode('​');
+    g.parentNode.insertBefore(after, g.nextSibling);
+    ed.focus();
+    var r = document.createRange();
+    r.setStart(after, 1);
+    r.collapse(true);
+    var sel = document.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+    savedRange = null;
+    onEdit();
+  }
+  // 点"图片": 弹出图片库选一张
+  var savedRange = null;
+  function openImgMenu() {
+    closePzMenu();
+    savedRange = selRange();
+    if (savedRange) savedRange = savedRange.cloneRange();
+    pzMenu = document.createElement('div');
+    pzMenu.className = 'pz-menu img-menu';
+    var h = document.createElement('b'); h.textContent = t('imgPickTitle'); pzMenu.appendChild(h);
+    if (!icons.length) {
+      var e = document.createElement('p'); e.textContent = t('imgPickEmpty'); pzMenu.appendChild(e);
+    } else {
+      var grid = document.createElement('div'); grid.className = 'img-grid';
+      icons.forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'img-pick';
+        b.title = c.name || t('untitled');
+        var th = document.createElement('span'); th.className = 'thumb';
+        var im = document.createElement('img'); im.src = c.data; im.alt = ''; th.appendChild(im);
+        var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = c.name || t('untitled');
+        b.appendChild(th); b.appendChild(nm);
+        b.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+        b.addEventListener('click', function () { closePzMenu(); insertImage(c); });
+        grid.appendChild(b);
+      });
+      pzMenu.appendChild(grid);
+      var n = document.createElement('p'); n.textContent = t('imgPickNote', { s: R.IMG_SEC_DEF }); pzMenu.appendChild(n);
+    }
+    var r = $('tImg').getBoundingClientRect();
+    pzMenu.style.top = Math.round(r.bottom + window.scrollY + 6) + 'px';
+    pzMenu.style.left = '0px';
+    document.body.appendChild(pzMenu);
+    // 量出菜单宽度再定位: 右边放不下就往左挪, 不压滚动条
+    var vw = document.documentElement.clientWidth, mw = pzMenu.offsetWidth;
+    pzMenu.style.left = Math.round(Math.max(8, Math.min(r.left, vw - mw - 8)) + window.scrollX) + 'px';
+  }
+  // 点图片标记: 改显示几秒或删除
+  var IMG_SECS = [2, 3, 5, 8, 10];
+  function editImage(g) {
+    closePzMenu();
+    pzMenu = document.createElement('div');
+    pzMenu.className = 'pz-menu';
+    IMG_SECS.forEach(function (n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tb';
+      b.textContent = n + 's';
+      if (Number(g.getAttribute('data-d')) === n) b.className += ' cur';
+      b.addEventListener('click', function () { g.setAttribute('data-d', String(n)); relabelImages($('text')); closePzMenu(); onEdit(); });
+      pzMenu.appendChild(b);
+    });
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'tb danger';
+    d.textContent = t('deletePause');
+    d.addEventListener('click', function () { g.remove(); closePzMenu(); onEdit(); });
+    pzMenu.appendChild(d);
+    var r = g.getBoundingClientRect();
+    pzMenu.style.top = Math.round(r.bottom + window.scrollY + 6) + 'px';
+    document.body.appendChild(pzMenu);
+    pzMenu.style.left = Math.round(Math.max(8, Math.min(r.left, document.documentElement.clientWidth - pzMenu.offsetWidth - 8)) + window.scrollX) + 'px';
+  }
   // 点停顿: 小菜单改秒数或删除
   var pzMenu = null;
   function closePzMenu() { if (pzMenu) { pzMenu.remove(); pzMenu = null; } }
@@ -325,13 +440,24 @@
   var FPS_FAST = 4, FPS_SLOW = 2;
   var CHUNK_ICON = 1000;   // 图标: 每张码约 23 级, 一个 20K 的图标约 30 张
   var FPS_ICON = 5, FPS_ICON_SLOW = 2.5;
-  var ICON_SCAN_MAX = 120 * 1024;   // 一次扫码的图标合计上限(App 最多收 400 段)
+  var SCAN_ROUNDS = 1.5;            // 预计扫完要转几圈(有的码一圈里没扫上, 下一圈补)
+  var heavy = false;                // 这次的码里有图片: 每张码放得多一些、轮播快一些
 
-  /** 一组稿子(+ 提词器设置) → 每张码的文字 */
+  /** 一组稿子(+ 提词器设置) → 每张码的文字; 稿子里插了图片就把这些图片一起带上(图片库里删掉了的不带) */
   function encode(list, tune) {
     var body = { l: list.map(function (s) { return s.rich ? { t: s.title, r: s.rich } : { t: s.title, x: s.text }; }) };
     if (tune) body.s = tune;
-    return encodeBody(body, CHUNK);
+    var g = scriptImages(list);
+    if (g.length) body.g = g.map(function (c) { return { n: c.name, d: c.data, w: c.w, h: c.h }; });
+    heavy = g.length > 0;
+    return encodeBody(body, heavy ? CHUNK_ICON : CHUNK);
+  }
+  function scriptImages(list) {
+    var out = [];
+    list.forEach(function (s) {
+      if (s.rich) R.images(s.rich).forEach(function (p) { var c = iconByKey(p.img); if (c && out.indexOf(c) < 0) out.push(c); });
+    });
+    return out;
   }
   /** 一组图标 → 每张码的文字(图标数据大, 每张码放得多一些、轮播快一些) */
   function encodeIcons(list) {
@@ -364,8 +490,9 @@
     var list = scanList();
     var seq = ++buildSeq;
     var ticked = picked.length && list.length && list[0].id !== cur || list.length > 1;
-    $('what').innerHTML = !list.length ? '' : ticked && list.length > 1 ? t('whatMany', { n: list.length }) : t('whatOne', { t: escHtml(titleOf(list[0])) });
-    if (!list.length) { setFrames([]); return; }
+    var nImg = scriptImages(list).length;
+    $('what').innerHTML = !list.length ? '' : (ticked && list.length > 1 ? t('whatMany', { n: list.length }) : t('whatOne', { t: escHtml(titleOf(list[0])) })) + (nImg ? t(nImg === 1 ? 'whatImg' : 'whatImgs', { n: nImg }) : '');
+    if (!list.length) { heavy = false; setFrames([]); return; }
     encode(list, tuneForScan()).then(function (out) { if (seq === buildSeq) setFrames(out); });
   }
   function makeQr(str) { var q = qrcode(0, 'M'); q.addData(str, 'Alphanumeric'); q.make(); return q; }
@@ -399,10 +526,15 @@
     draw($('canvas'), qrs[frameI], 4);
     if ($('full').classList.contains('on')) draw($('fcanvas'), qrs[frameI], 6);
   }
-  function fps() { return mode === 'icons' ? (slow ? FPS_ICON_SLOW : FPS_ICON) : (slow ? FPS_SLOW : FPS_FAST); }
+  function fps() { return mode === 'icons' || heavy ? (slow ? FPS_ICON_SLOW : FPS_ICON) : (slow ? FPS_SLOW : FPS_FAST); }
+  function dur(sec) { sec = Math.max(1, Math.ceil(sec)); return sec >= 60 ? (sec % 60 ? t('min', { m: Math.floor(sec / 60), s: sec % 60 }) : t('minOnly', { m: sec / 60 })) : t('sec', { s: sec }); }
   function renderStatus() {
     var s = !frames.length ? '' : frames.length === 1 ? t('one') : t('many', { n: frames.length, i: frameI + 1 });
-    if (frames.length > 1 && mode === 'icons') s += (lang === 'zh' ? '，' : ' ') + t('cycle', { s: Math.ceil(frames.length / fps()) });
+    if (frames.length > 1) {
+      var round = frames.length / fps(), est = round * SCAN_ROUNDS;
+      if (mode === 'icons' || heavy) s += (lang === 'zh' ? '，' : ' ') + t('cycle', { s: Math.ceil(round) });
+      s += t(est >= 60 ? 'estimateLong' : 'estimate', { t: dur(est) });
+    }
     $('status').textContent = s;
     $('fstatus').textContent = s;
   }
@@ -459,8 +591,9 @@
     var frac = keepPos && rh.max ? rh.offset / rh.max : 0;
     setRunning(false);
     placePrompter();
-    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel });
+    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel, imageLabel: function (p) { var c = iconByKey(p.img); return c ? c.name : (p.n || t('imgGone')) + t('imgMissing'); } });
     else $('pText').textContent = t('noScript');
+    [].forEach.call($('pText').querySelectorAll('.ri'), function (g) { g.classList.toggle('gone', !iconByKey(g.getAttribute('data-k'))); });
     var lh = lineH(), fade = lh * FADE_LINES;
     rh.max = Math.max(0, $('pText').scrollHeight - fade - lh);
     var secs = s ? readSeconds(s.text) / (tune.sp / 10) : 0;
@@ -956,8 +1089,6 @@
     var list = iconScanList();
     var seq = ++buildSeq;
     $('what').innerHTML = !list.length ? '' : list.length > 1 ? t('whatIcons', { n: list.length }) : t('whatIcon', { t: escHtml(list[0].name || t('untitled')) });
-    var total = list.reduce(function (a, c) { return a + (c.size || 0); }, 0);
-    if (total > ICON_SCAN_MAX) { emptyMsg = t('iconTooMany', { kb: kb(total), max: kb(ICON_SCAN_MAX) }); setFrames([]); return; }
     if (!list.length) { setFrames([]); return; }
     encodeIcons(list).then(function (out) { if (seq === buildSeq) setFrames(out); });
   }
@@ -980,6 +1111,7 @@
     $('step1').setAttribute('data-t', ic ? 'step1Icons' : 'step1');
     $('step2').setAttribute('data-t', ic ? 'step2Icons' : 'step2');
     $('localNote').setAttribute('data-t', ic ? 'localNoteIcons' : 'localNote');
+    if (!ic) relabelImages($('text'));   // 图片页里删了图或改了名: 稿子里的标记马上跟着变
     ['step1', 'step2', 'localNote'].forEach(function (k) { $(k).innerHTML = t($(k).getAttribute('data-t')); });
     frameI = 0;
     if (ic) { closePzMenu(); openIcon(findIcon(iconCur) ? iconCur : (icons[0] ? icons[0].id : '')); } else rebuild();
@@ -1024,6 +1156,7 @@
     $('slowBtn').textContent = t(slow ? 'fast' : 'slow');
     // 停顿标签跟着语言
     [].forEach.call(document.querySelectorAll('.rz'), function (z) { z.textContent = pauseLabel(z.getAttribute('data-s')); });
+    relabelImages($('text'));
     renderList();
     renderEditState();
     renderStatus();
@@ -1049,7 +1182,9 @@
   });
   $('text').addEventListener('click', function (e) {
     var z = e.target.closest && e.target.closest('.rz');
-    if (z) { e.stopPropagation(); editPause(z); }
+    if (z) { e.stopPropagation(); editPause(z); return; }
+    var g = e.target.closest && e.target.closest('.ri');
+    if (g) { e.stopPropagation(); editImage(g); }
   });
   document.addEventListener('click', function (e) { if (pzMenu && !pzMenu.contains(e.target)) closePzMenu(); });
   document.addEventListener('selectionchange', renderEditState);
@@ -1058,10 +1193,11 @@
   [].forEach.call(document.querySelectorAll('.tb.color'), function (b) {
     b.addEventListener('click', function () { var c = b.getAttribute('data-color'); exec('foreColor', c ? R.COLORS[c] : TEXT_COLOR); });
   });
+  $('tImg').addEventListener('click', function (e) { e.stopPropagation(); if (pzMenu && pzMenu.classList.contains('img-menu')) closePzMenu(); else openImgMenu(); });
   [].forEach.call(document.querySelectorAll('.tb.pz'), function (b) {
     b.addEventListener('click', function () { insertPause(Number(b.getAttribute('data-sec'))); });
   });
-  var listOpts = { editable: true, pauseLabel: pauseLabel };
+  var listOpts = { editable: true, pauseLabel: pauseLabel, imageLabel: imageLabel };
   R.bindListKeys($('text'), onEdit, listOpts);
   [].forEach.call(document.querySelectorAll('.tb.lst'), function (b) {
     b.addEventListener('click', function () { R.toggleList($('text'), b.getAttribute('data-list'), listOpts); onEdit(); });

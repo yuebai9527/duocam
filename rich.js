@@ -10,6 +10,8 @@
  *   <b>重点</b>              加粗
  *   <c r>强调</c>            颜色: y 黄 / r 红 / g 绿 / u 蓝
  *   <p 2>                    停顿 2 秒(0.5 ~ 10 秒), 提词滚到这里停住再继续
+ *   <i KEY 3 名字>           图片标记: 提词滚到这里时(念到这里)记下时间, 剪辑时自动把这张图片加进视频, 显示 3 秒(0.5 ~ 30 秒)。
+ *                            KEY 是图片内容的指纹(imageKey), 名字只用来显示(里面的 > 写成 &gt;)
  *   <l b> / <l n>            放在行首: 这一行是项目编号(•) / 数字编号(1. 2. 3.); <l b2> / <l n2> 是缩进一级(◦ / a. b. c.)
  *   换行就是换行; 空行分段。文字里的 & 和 < 写成 &amp; 和 &lt;
  * 加粗和颜色可以套在一起: <c r><b>很重要</b></c>
@@ -23,18 +25,44 @@
   var COLOR_KEYS = ['y', 'r', 'g', 'u'];
   var PAUSE_MIN = 0.5;
   var PAUSE_MAX = 10;
+  var IMG_SEC_MIN = 0.5, IMG_SEC_MAX = 30, IMG_SEC_DEF = 3;
   var BOLD_WEIGHT = 700;
   var LIST_RE = /^([bn])(2)?$/;      // 列表: b 项目 / n 数字, 后面跟 2 是第二级
   var MARK_A = '';             // 改列表时临时标出光标位置(私用区字符, 稿子里不会有)
   var MARK_B = '';
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
-  function unesc(s) { return s.replace(/&lt;/g, '<').replace(/&amp;/g, '&'); }
+  function unesc(s) { return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+  function escName(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[\r\n]+/g, ' ').trim(); }
 
   function clampPause(n) {
     n = Math.round(Number(n) * 2) / 2;
     if (!(n > 0)) n = 1;
     return Math.max(PAUSE_MIN, Math.min(PAUSE_MAX, n));
+  }
+
+  function clampImgSec(n) {
+    n = Math.round(Number(n) * 2) / 2;
+    if (!(n > 0)) n = IMG_SEC_DEF;
+    return Math.max(IMG_SEC_MIN, Math.min(IMG_SEC_MAX, n));
+  }
+
+  /** 图片内容的指纹(两路 FNV-1a 32 位, 36 进制): 网页和手机对同一张图算出来一样, 用来在标记里认图 */
+  function imageKey(data) {
+    var a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
+    data = String(data || '');
+    for (var i = 0; i < data.length; i++) {
+      var c = data.charCodeAt(i);
+      a = Math.imul(a ^ c, 0x01000193) >>> 0;
+      b = Math.imul(b ^ c, 0x01000193 ^ 0x2f) >>> 0;
+    }
+    return a.toString(36) + b.toString(36);
+  }
+
+  function parseImg(arg) {
+    var m = /^([0-9a-z]+)(?:\s+([0-9.]+))?(?:\s+([\s\S]*))?$/.exec(arg);
+    if (!m) return null;
+    return { img: m[1], d: clampImgSec(m[2]), n: unesc((m[3] || '').trim()) };
   }
 
   function normList(arg) {
@@ -49,7 +77,7 @@
   function parse(markup) {
     var out = [];
     var bold = 0, colors = [];
-    var re = /<(\/?)(b|c|p|l)(?:\s+([^>]*))?>/g;
+    var re = /<(\/?)(b|c|p|l|i)(?:\s+([^>]*))?>/g;
     var last = 0, m;
     markup = String(markup || '');
     function push(text) {
@@ -70,6 +98,7 @@
         else colors.push(COLORS[arg] ? arg : '');
       } else if (tag === 'p' && !close) out.push({ pause: clampPause(arg) });
       else if (tag === 'l' && !close) out.push({ list: normList(arg) });
+      else if (tag === 'i' && !close) { var im = parseImg(arg); if (im) out.push(im); }
     }
     push(markup.slice(last));
     return out;
@@ -99,6 +128,12 @@
         s += '<l ' + normList(p.list) + '>';
         return;
       }
+      if (p.img) {
+        setFmt(false, '');
+        var nm = escName(p.n);
+        s += '<i ' + p.img + ' ' + clampImgSec(p.d) + (nm ? ' ' + nm : '') + '>';
+        return;
+      }
       if (!p.text) return;
       // 换行不带格式(编辑器里一行的格式不会延续到下一行)
       p.text.split('\n').forEach(function (line, i) {
@@ -125,7 +160,7 @@
     var out = [cur];
     parse(markup).forEach(function (p) {
       if (p.list) { cur.list = p.list; return; }
-      if (p.pause) { cur.parts.push(p); return; }
+      if (p.pause || p.img) { cur.parts.push(p); return; }
       p.text.split('\n').forEach(function (t, i) {
         if (i) { cur = { list: '', parts: [] }; out.push(cur); }
         if (t) cur.parts.push({ text: t, b: p.b, c: p.c });
@@ -134,7 +169,7 @@
     var n1 = 0, n2 = 0;
     out.forEach(function (l) {
       l.mark = '';
-      var blank = !l.parts.some(function (p) { return p.pause || /\S/.test(p.text.replace(/[]/g, '')); });
+      var blank = !l.parts.some(function (p) { return p.pause || p.img || /\S/.test(p.text.replace(/[]/g, '')); });
       if (!l.list) {
         if (!blank) { n1 = 0; n2 = 0; }
         return;
@@ -164,7 +199,12 @@
 
   /** 有没有任何格式(没有的话就不用存 rich, 当纯文字稿) */
   function hasFormat(markup) {
-    return parse(markup).some(function (p) { return p.pause || p.b || p.c || p.list; });
+    return parse(markup).some(function (p) { return p.pause || p.img || p.b || p.c || p.list; });
+  }
+
+  /** 稿子里的图片标记, 按出现顺序: [{ img: KEY, d: 秒, n: 名字 }] */
+  function images(markup) {
+    return parse(markup).filter(function (p) { return p.img; });
   }
 
   /** 稿子 → 标记: 有 rich 用 rich, 没有就把纯文字转义 */
@@ -213,6 +253,17 @@
           host.appendChild(z);
           return;
         }
+        if (p.img) {
+          var g = doc.createElement('span');
+          g.className = 'ri';
+          g.setAttribute('data-k', p.img);
+          g.setAttribute('data-d', String(p.d));
+          g.setAttribute('data-n', p.n || '');
+          g.textContent = opts.imageLabel ? opts.imageLabel(p) : (p.n || '?');
+          if (opts.editable) g.contentEditable = 'false';
+          host.appendChild(g);
+          return;
+        }
         var node;
         if (p.b || p.c) {
           node = doc.createElement('span');
@@ -227,7 +278,7 @@
       });
       if (line.list && !filled && opts.editable) host.appendChild(doc.createElement('br'));
       // 编辑器里最后一行是空的普通行(例如列表后面回车退出): 放一个 <br> 占住这一行, 光标才停得进去
-      var visible = line.parts.some(function (p) { return p.pause || p.text.replace(/[\uE000\uE001]/g, ''); });
+      var visible = line.parts.some(function (p) { return p.pause || p.img || p.text.replace(/[\uE000\uE001]/g, ''); });
       if (opts.editable && !line.list && !visible && i > 0 && i === ls.length - 1) {
         host.appendChild(doc.createElement('br'));
         return;
@@ -266,7 +317,7 @@
     var parts = [];
     var atStart = true;   // 输出停在一行的开头
     function nl() { parts.push({ text: '\n', b: false, c: '' }); atStart = true; }
-    function hasContent(el) { return (el.textContent || '').replace(/[​\s]/g, '') !== '' || !!el.querySelector('.rz'); }
+    function hasContent(el) { return (el.textContent || '').replace(/[​\s]/g, '') !== '' || !!el.querySelector('.rz, .ri'); }
     function walk(node) {
       if (node.nodeType === 3) {
         var s = node.nodeValue.replace(/ /g, ' ').replace(/​/g, '');
@@ -279,6 +330,11 @@
       if (node.nodeType !== 1) return;
       if (node.classList.contains('rz')) {
         parts.push({ pause: clampPause(node.getAttribute('data-s')) });
+        atStart = false;
+        return;
+      }
+      if (node.classList.contains('ri')) {
+        if (node.getAttribute('data-k')) parts.push({ img: node.getAttribute('data-k'), d: clampImgSec(node.getAttribute('data-d')), n: node.getAttribute('data-n') || '' });
         atStart = false;
         return;
       }
@@ -309,7 +365,7 @@
     var parts = [];
     parse(markup).forEach(function (p) {
       if (left <= 0) return;
-      if (p.pause || p.list) { parts.push(p); return; }
+      if (p.pause || p.list || p.img) { parts.push(p); return; }
       var s = p.text.slice(0, left);
       left -= s.length;
       parts.push({ text: s, b: p.b, c: p.c });
@@ -342,7 +398,7 @@
   /** 空的列表行补一个 <br>(不然没有高度, 光标进不去) */
   function fillEmptyItems(root) {
     [].forEach.call(root.querySelectorAll('.rl'), function (it) {
-      if (!it.textContent.replace(/​/g, '') && !it.querySelector('br, .rz')) it.appendChild(root.ownerDocument.createElement('br'));
+      if (!it.textContent.replace(/​/g, '') && !it.querySelector('br, .rz, .ri')) it.appendChild(root.ownerDocument.createElement('br'));
     });
   }
 
@@ -451,7 +507,7 @@
       var pre = doc.createRange();
       pre.selectNodeContents(it);
       pre.setEnd(r.startContainer, r.startOffset);
-      return !pre.toString().replace(/​/g, '') && !pre.cloneContents().querySelector('.rz');
+      return !pre.toString().replace(/​/g, '') && !pre.cloneContents().querySelector('.rz, .ri');
     }
     function enter() {
       if (!itemAtCaret(root)) return false;
@@ -516,6 +572,10 @@
     toPlain: toPlain,
     pauseSeconds: pauseSeconds,
     hasFormat: hasFormat,
+    images: images,
+    imageKey: imageKey,
+    clampImgSec: clampImgSec,
+    IMG_SEC_DEF: IMG_SEC_DEF,
     ofScript: ofScript,
     render: render,
     fromDom: fromDom,
