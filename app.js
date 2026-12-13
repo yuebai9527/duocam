@@ -136,6 +136,8 @@
       var c = iconByKey(p.img);
       g.textContent = imageLabel(p);
       g.classList.toggle('gone', !c);
+      g.classList.toggle('has-th', !!c);   // 小缩略图, 一眼认出是哪张
+      if (c) g.style.setProperty('--ri-img', 'url("' + c.data + '")'); else g.style.removeProperty('--ri-img');
       if (c && c.name !== p.n) g.setAttribute('data-n', c.name);
     });
   }
@@ -306,6 +308,8 @@
     g.setAttribute('data-d', String(R.IMG_SEC_DEF));
     g.setAttribute('data-n', c.name || '');
     g.textContent = imageLabel({ img: keyOf(c), d: R.IMG_SEC_DEF, n: c.name });
+    g.className = 'ri has-th';
+    g.style.setProperty('--ri-img', 'url("' + c.data + '")');
     range.deleteContents();
     range.insertNode(g);
     var after = document.createTextNode('​');
