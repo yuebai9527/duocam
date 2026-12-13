@@ -271,7 +271,8 @@
     renderEditState();
     renderList();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { rebuild(); rehearseReset(true); }, 350);
+    // 停手一会儿再更新二维码和排练预览; 排练预览看不见时不用跟着重排(切过去时会重排)
+    saveTimer = setTimeout(function () { rebuild(); if (!$('paneRehearse').classList.contains('hidden')) rehearseReset(true); }, 350);
   }
   function exec(cmd, arg) {
     $('text').focus();
@@ -640,7 +641,7 @@
   }
   function setFrames(list) {
     frames = list;
-    qrs = list.map(makeQr);
+    qrs = new Array(list.length);   // 二维码用到哪张才生成哪张(一张几十毫秒, 一次全生成长稿子会卡住打字)
     if (frameI >= list.length) frameI = 0;
     clearInterval(timer);
     $('canvas').style.display = list.length ? '' : 'none';
@@ -654,11 +655,14 @@
     if (list.length > 1 && !folded) timer = setInterval(next, 1000 / fps());   // 右栏收起时不轮播
     renderStatus();
   }
+  function qrAt(i) { return qrs[i] || (qrs[i] = makeQr(frames[i])); }
+  /** 二维码看得见吗: 右栏收起、在排练页时都看不见(全屏扫码时看得见) */
+  function codeShown() { return $('full').classList.contains('on') || (!folded && !$('paneScan').classList.contains('hidden')); }
   function next() { frameI = (frameI + 1) % frames.length; paint(); renderStatus(); }
   function paint() {
-    if (!qrs.length) return;
-    draw($('canvas'), qrs[frameI], 4);
-    if ($('full').classList.contains('on')) draw($('fcanvas'), qrs[frameI], 6);
+    if (!frames.length || !codeShown()) return;
+    draw($('canvas'), qrAt(frameI), 4);
+    if ($('full').classList.contains('on')) draw($('fcanvas'), qrAt(frameI), 6);
   }
   function fps() { return mode === 'icons' || heavy ? (slow ? FPS_ICON_SLOW : FPS_ICON) : (slow ? FPS_SLOW : FPS_FAST); }
   function dur(sec) { sec = Math.max(1, Math.ceil(sec)); return sec >= 60 ? (sec % 60 ? t('min', { m: Math.floor(sec / 60), s: sec % 60 }) : t('minOnly', { m: sec / 60 })) : t('sec', { s: sec }); }
@@ -963,7 +967,7 @@
     $('tabRehearse').classList.toggle('on', rehearse);
     $('paneScan').classList.toggle('hidden', rehearse);
     $('paneRehearse').classList.toggle('hidden', !rehearse);
-    if (rehearse) { fitPhone(); rehearseReset(true); } else setRunning(false);
+    if (rehearse) { fitPhone(); rehearseReset(true); } else { setRunning(false); paint(); }
   }
 
   // ============================================================ 图片(压缩后 ≤20K 字节、最长边 ≤1080, 扫码进手机当图片叠加素材)
