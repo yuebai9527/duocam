@@ -20,7 +20,7 @@
       imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以改秒数。手机 App 需要 1.1.6 或更新版本。',
       imgAutoNote1: '稿子里有 1 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
       imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，打开剪辑时图片会自动加到那一刻的画面左上角，之后可以拖动调整。',
-      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图',
+      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
@@ -72,7 +72,7 @@
       imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to change the time. Needs the phone app 1.1.6 or later.',
       imgAutoNote1: 'This script has 1 image. When you record with it in the phone app, the moment you read it is noted, and Edit adds the image at that moment in the top-left corner of the video. You can drag it afterwards.',
       imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted, and Edit adds the images at those moments in the top-left corner of the video. You can drag them afterwards.',
-      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large',
+      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
@@ -322,20 +322,26 @@
   }
   // 点"图片": 弹出图片库选一张
   var savedRange = null;
-  function openImgMenu() {
+  /** 选图菜单: 插入新图片; opts.replace 是图片标记时改成"换图"(秒数不变, 当前那张标出来) */
+  function openImgMenu(opts) {
+    var swap = opts && opts.replace || null;
     closePzMenu();
-    savedRange = selRange();
-    if (savedRange) savedRange = savedRange.cloneRange();
+    if (!swap) {
+      savedRange = selRange();
+      if (savedRange) savedRange = savedRange.cloneRange();
+    }
+    var curKey = swap ? swap.getAttribute('data-k') : '';
+    function use(c) { closePzMenu(); if (swap) setImage(swap, c); else insertImage(c); }
     pzMenu = document.createElement('div');
     pzMenu.className = 'pz-menu img-menu';
-    var h = document.createElement('b'); h.textContent = t('imgPickTitle'); pzMenu.appendChild(h);
+    var h = document.createElement('b'); h.textContent = t(swap ? 'imgSwapTitle' : 'imgPickTitle'); pzMenu.appendChild(h);
     if (!icons.length) {
       var e = document.createElement('p'); e.textContent = t('imgPickEmpty'); pzMenu.appendChild(e);
     } else {
       var grid = document.createElement('div'); grid.className = 'img-grid';
       icons.forEach(function (c) {
         var cell = document.createElement('div');
-        cell.className = 'img-cell';
+        cell.className = 'img-cell' + (curKey && keyOf(c) === curKey ? ' cur' : '');
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'img-pick';
@@ -345,7 +351,7 @@
         var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = c.name || t('untitled');
         b.appendChild(th); b.appendChild(nm);
         b.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
-        b.addEventListener('click', function () { closePzMenu(); insertImage(c); });
+        b.addEventListener('click', function () { use(c); });
         // 右上角放大镜: 先看清楚再插(菜单不关)
         var z = document.createElement('button');
         z.type = 'button';
@@ -354,20 +360,29 @@
         z.setAttribute('aria-label', t('imgView') + ' · ' + (c.name || t('untitled')));
         z.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></svg>';
         z.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
-        z.addEventListener('click', function (ev) { ev.stopPropagation(); zoomView(c.data, c.name || t('untitled')); });
+        // 看清楚了可以在大图里直接用这张
+        z.addEventListener('click', function (ev) { ev.stopPropagation(); zoomView(c.data, c.name || t('untitled'), { label: t(swap ? 'imgUseSwap' : 'imgUseInsert'), run: function () { use(c); } }); });
         cell.appendChild(b); cell.appendChild(z);
         grid.appendChild(cell);
       });
       pzMenu.appendChild(grid);
-      var n = document.createElement('p'); n.textContent = t('imgPickNote', { s: R.IMG_SEC_DEF }); pzMenu.appendChild(n);
+      var n = document.createElement('p'); n.textContent = swap ? t('imgSwapNote') : t('imgPickNote', { s: R.IMG_SEC_DEF }); pzMenu.appendChild(n);
     }
-    var r = $('tImg').getBoundingClientRect();
+    var r = (swap || $('tImg')).getBoundingClientRect();
     pzMenu.style.top = Math.round(r.bottom + window.scrollY + 6) + 'px';
     pzMenu.style.left = '0px';
     document.body.appendChild(pzMenu);
     // 量出菜单宽度再定位: 右边放不下就往左挪, 不压滚动条
     var vw = document.documentElement.clientWidth, mw = pzMenu.offsetWidth;
     pzMenu.style.left = Math.round(Math.max(8, Math.min(r.left, vw - mw - 8)) + window.scrollX) + 'px';
+  }
+  /** 换图: 标记换成另一张图片, 秒数不变 */
+  function setImage(g, c) {
+    if (!g.isConnected) return;
+    g.setAttribute('data-k', keyOf(c));
+    g.setAttribute('data-n', c.name || '');
+    relabelImages($('text'));
+    onEdit();
   }
   // 点图片标记: 改显示几秒或删除
   var IMG_SECS = [2, 3, 5, 8, 10];
@@ -381,9 +396,16 @@
       v.type = 'button';
       v.className = 'tb';
       v.textContent = t('imgView');
-      v.addEventListener('click', function () { closePzMenu(); zoomView(c.data, c.name || t('untitled')); });
+      v.addEventListener('click', function () { closePzMenu(); zoomView(c.data, c.name || t('untitled'), { label: t('imgSwap'), run: function () { openImgMenu({ replace: g }); } }); });
       pzMenu.appendChild(v);
     }
+    var sw = document.createElement('button');
+    sw.type = 'button';
+    sw.className = 'tb';
+    sw.textContent = t('imgSwap');
+    // 先关掉这个小菜单再开选图菜单, 别让这一下点击又把新菜单关了
+    sw.addEventListener('click', function (ev) { ev.stopPropagation(); openImgMenu({ replace: g }); });
+    pzMenu.appendChild(sw);
     IMG_SECS.forEach(function (n) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -982,8 +1004,13 @@
   // ------------------------------------------------------------ 看大图: 滚轮缩放, 拖动移动
   var ZOOM_MAX = 8, ZOOM_STEP = 1.0015, ZOOM_PAD = 24;   // 最大放大(相对原始像素); 滚轮每单位缩放; 适应窗口时四周留边
   var zm = { s: 1, x: 0, y: 0, fit: 1, w: 0, h: 0, drag: null };
-  function zoomView(src, name) {
+  /** 看大图; action { label, run } 时多一个主按钮(选图时"插入这张"/"换成这张") */
+  var zoomAction = null;
+  function zoomView(src, name, action) {
     var dlg = $('zoomDlg'), img = $('zoomImg');
+    zoomAction = action || null;
+    $('zoomUse').hidden = !action;
+    if (action) $('zoomUse').textContent = action.label;
     $('zoomName').textContent = name || '';
     img.onload = function () {
       zm.w = img.naturalWidth; zm.h = img.naturalHeight;
@@ -991,7 +1018,7 @@
     };
     img.src = src;
     if (!dlg.open) dlg.showModal();
-    $('zoomClose').focus();
+    (action ? $('zoomUse') : $('zoomClose')).focus();
   }
   function zoomStage() { var r = $('zoomStage').getBoundingClientRect(); return { w: r.width, h: r.height, l: r.left, t: r.top }; }
   function zoomFit() {
@@ -1052,6 +1079,8 @@
       zoomTo(Math.abs(zm.s - 1) < 0.01 ? zm.fit : 1, e.clientX - st.l, e.clientY - st.t);
     });
     $('zoomClose').addEventListener('click', function () { dlg.close(); });
+    $('zoomUse').addEventListener('click', function () { var a = zoomAction; dlg.close(); if (a) a.run(); });
+    dlg.addEventListener('close', function () { zoomAction = null; });
     $('zoomFitBtn').addEventListener('click', zoomFit);
     window.addEventListener('resize', function () { if (dlg.open) zoomFit(); });
     $('iconBigBox').addEventListener('click', function () { var c = findIcon(iconCur); if (c) zoomView(c.data, c.name || t('untitled')); });
