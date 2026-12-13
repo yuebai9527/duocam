@@ -389,8 +389,30 @@
   function editImage(g) {
     closePzMenu();
     pzMenu = document.createElement('div');
-    pzMenu.className = 'pz-menu';
+    pzMenu.className = 'pz-menu img-mark-menu';
     var c = iconByKey(g.getAttribute('data-k'));
+    // 上面是这张图的缩略图和名字(点缩略图看大图), 下面一排操作按钮
+    var head = document.createElement('div');
+    head.className = 'imk-head';
+    if (c) {
+      var th = document.createElement('button');
+      th.type = 'button';
+      th.className = 'imk-thumb';
+      th.title = t('imgView');
+      th.setAttribute('aria-label', t('imgView') + ' · ' + (c.name || t('untitled')));
+      var im = document.createElement('img'); im.src = c.data; im.alt = ''; th.appendChild(im);
+      th.addEventListener('click', function () { closePzMenu(); zoomView(c.data, c.name || t('untitled'), { label: t('imgSwap'), run: function () { openImgMenu({ replace: g }); } }); });
+      head.appendChild(th);
+    }
+    var hn = document.createElement('b');
+    hn.textContent = c ? c.name || t('untitled') : (g.getAttribute('data-n') || '') + t('imgMissing');
+    if (!c) hn.className = 'gone';
+    head.appendChild(hn);
+    var outer = pzMenu;
+    outer.appendChild(head);
+    pzMenu = document.createElement('div');
+    pzMenu.className = 'imk-btns';
+    outer.appendChild(pzMenu);
     if (c) {
       var v = document.createElement('button');
       v.type = 'button';
@@ -421,6 +443,7 @@
     d.textContent = t('deletePause');
     d.addEventListener('click', function () { g.remove(); closePzMenu(); onEdit(); });
     pzMenu.appendChild(d);
+    pzMenu = outer;
     var r = g.getBoundingClientRect();
     pzMenu.style.top = Math.round(r.bottom + window.scrollY + 6) + 'px';
     document.body.appendChild(pzMenu);
