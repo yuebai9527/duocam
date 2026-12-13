@@ -1334,6 +1334,8 @@
     e.preventDefault();
     document.execCommand('insertText', false, txt);
   });
+  // 图片和停顿标记可以拖到别处(鼠标按住拖; 触屏按住一会儿再拖)
+  R.dragMarkers($('text'), { scroller: $('text'), onMoved: function () { closePzMenu(); onEdit(); } });
   $('text').addEventListener('click', function (e) {
     var z = e.target.closest && e.target.closest('.rz');
     if (z) { e.stopPropagation(); editPause(z); return; }

@@ -572,8 +572,159 @@
     });
   }
 
+  // ===================================================================== 拖动标记换位置(编辑器里)
+  /**
+   * 编辑器里的图片标记(.ri)和停顿标记(.rz)可以拖到别处: 鼠标按住一挪就拖; 手指要先按住一会儿(holdMs)再拖,
+   * 免得和上下滑动稿子冲突。拖的时候标记跟着手指走, 放下的位置有一条竖线; 靠近上下边会自动滚。
+   * opts: { scroller: 会滚动的那个元素, holdMs, onMoved() }
+   */
+  function dragMarkers(ed, opts) {
+    opts = opts || {};
+    var doc = ed.ownerDocument, win = doc.defaultView;
+    var HOLD = opts.holdMs || 380, SLOP = 6, EDGE = 48, STEP = 10;
+    var d = null, eatClickUntil = 0;
+    function chipOf(t) { var c = t && t.closest ? t.closest('.ri, .rz') : null; return c && ed.contains(c) ? c : null; }
+    function scroller() { return opts.scroller || ed; }
+
+    /** (x,y) 处能放的位置: 不在被拖的标记里, 落在别的标记上就放在它前面或后面 */
+    function dropRange(x, y) {
+      var r = null;
+      if (doc.caretRangeFromPoint) r = doc.caretRangeFromPoint(x, y);
+      else if (doc.caretPositionFromPoint) { var p = doc.caretPositionFromPoint(x, y); if (p) { r = doc.createRange(); r.setStart(p.offsetNode, p.offset); } }
+      if (!r || !ed.contains(r.startContainer)) return null;
+      var hit = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode;
+      var other = hit && hit.closest ? hit.closest('.ri, .rz') : null;
+      if (other === d.g) return null;
+      if (other && ed.contains(other)) {
+        var b = other.getBoundingClientRect();
+        r = doc.createRange();
+        if (x < b.left + b.width / 2) r.setStartBefore(other); else r.setStartAfter(other);
+      }
+      r.collapse(true);
+      return r;
+    }
+    function caretBox(r) {
+      var b = r.getBoundingClientRect();
+      if (b.height) return b;
+      // 落在两个元素之间时量不出位置: 临时放一个空字符量一下
+      var m = doc.createElement('span');
+      m.textContent = '\u200b';
+      r.insertNode(m);
+      b = m.getBoundingClientRect();
+      m.parentNode.removeChild(m);
+      return b;
+    }
+    function place(x, y) {
+      d.x = x; d.y = y;
+      d.ghost.style.transform = 'translate(' + Math.round(x - d.dx) + 'px,' + Math.round(y - d.dy) + 'px)';
+      var r = dropRange(x, y);
+      d.range = r;
+      if (!r) { d.line.style.display = 'none'; return; }
+      var b = caretBox(r.cloneRange());
+      d.range = dropRange(x, y);   // 量位置时插过又删了一个节点, 重新取一次
+      d.line.style.display = 'block';
+      d.line.style.left = Math.round(b.left - 1) + 'px';
+      d.line.style.top = Math.round(b.top) + 'px';
+      d.line.style.height = Math.max(14, Math.round(b.height)) + 'px';
+    }
+    function tick() {
+      if (!d || !d.on) return;
+      var sc = scroller(), b = sc.getBoundingClientRect();
+      var top = Math.max(b.top, 0), bottom = Math.min(b.bottom, win.innerHeight);
+      var dy = d.y < top + EDGE ? -STEP : d.y > bottom - EDGE ? STEP : 0;
+      if (dy) { var before = sc.scrollTop; sc.scrollTop += dy; if (sc.scrollTop !== before) place(d.x, d.y); }
+      d.raf = win.requestAnimationFrame(tick);
+    }
+    function begin() {
+      var g = d.g, b = g.getBoundingClientRect();
+      d.on = true;
+      d.dx = d.x0 - b.left; d.dy = d.y0 - b.top;
+      if (d.touch) { d.dx = b.width / 2; d.dy = b.height + 30; }   // 手指会挡住: 拖着的标记放在手指上方
+      d.ghost = g.cloneNode(true);
+      d.ghost.className += ' ri-ghost';
+      d.ghost.style.cssText += ';position:fixed;left:0;top:0;margin:0;z-index:9999;pointer-events:none;font-size:' + win.getComputedStyle(g).fontSize + ';';
+      d.line = doc.createElement('i');
+      d.line.className = 'ri-drop';
+      d.line.style.cssText = 'position:fixed;width:3px;border-radius:2px;z-index:9998;pointer-events:none;display:none;';
+      doc.body.appendChild(d.ghost);
+      doc.body.appendChild(d.line);
+      g.classList.add('ri-dragging');
+      if (win.getSelection) { try { win.getSelection().removeAllRanges(); } catch (e) { /* 没有选区 */ } }
+      place(d.x0, d.y0);
+      d.raf = win.requestAnimationFrame(tick);
+    }
+    function end(drop) {
+      if (!d) return;
+      clearTimeout(d.timer);
+      var was = d;
+      d = null;
+      if (!was.on) return;
+      win.cancelAnimationFrame(was.raf);
+      was.ghost.remove();
+      was.line.remove();
+      was.g.classList.remove('ri-dragging');
+      eatClickUntil = Date.now() + 400;
+      if (!drop || !was.range) return;
+      var g = was.g, z = g.nextSibling;
+      var zw = z && z.nodeType === 3 && z.nodeValue === '\u200b' ? z : null;   // 插入时跟在后面的光标占位, 一起搬走
+      was.range.insertNode(g);
+      if (zw) g.parentNode.insertBefore(zw, g.nextSibling);
+      if (opts.onMoved) opts.onMoved(g);
+    }
+
+    // 鼠标: 按住挪动就拖
+    ed.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      var g = chipOf(e.target);
+      if (!g) return;
+      e.preventDefault();   // 不让浏览器选中文字或拖出原生的拖放
+      d = { g: g, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
+    });
+    win.addEventListener('pointermove', function (e) {
+      if (!d || d.touch || e.pointerId !== d.id) return;
+      if (!d.on && Math.abs(e.clientX - d.x0) + Math.abs(e.clientY - d.y0) > SLOP) begin();
+      if (d && d.on) place(e.clientX, e.clientY);
+    });
+    win.addEventListener('pointerup', function (e) { if (d && !d.touch && e.pointerId === d.id) end(true); });
+    win.addEventListener('pointercancel', function (e) { if (d && !d.touch && e.pointerId === d.id) end(false); });
+    win.addEventListener('keydown', function (e) { if (d && d.on && e.key === 'Escape') end(false); });
+
+    // 手指: 按住一会儿再拖; 没到时间就挪动了是在滑动稿子
+    ed.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { end(false); return; }
+      var g = chipOf(e.target);
+      if (!g) return;
+      var t0 = e.touches[0];
+      d = { g: g, x0: t0.clientX, y0: t0.clientY, x: t0.clientX, y: t0.clientY, on: false, touch: true };
+      d.timer = setTimeout(function () { if (d && !d.on) begin(); }, HOLD);
+    }, { passive: true });
+    ed.addEventListener('touchmove', function (e) {
+      if (!d || !d.touch) return;
+      var t0 = e.touches[0];
+      if (!d.on) {
+        if (Math.abs(t0.clientX - d.x0) + Math.abs(t0.clientY - d.y0) > SLOP) end(false);
+        return;
+      }
+      if (e.cancelable) e.preventDefault();   // 拖着的时候不滚动页面
+      place(t0.clientX, t0.clientY);
+    }, { passive: false });
+    ed.addEventListener('touchend', function (e) {
+      if (!d || !d.touch) return;
+      if (d.on && e.cancelable) e.preventDefault();
+      end(true);
+    });
+    ed.addEventListener('touchcancel', function () { end(false); });
+    // 长按标记不要弹出系统菜单; 拖完松手的那一下不算点(不弹改秒数的菜单)
+    ed.addEventListener('contextmenu', function (e) { if (chipOf(e.target)) e.preventDefault(); });
+    ed.addEventListener('click', function (e) {
+      if (Date.now() < eatClickUntil && chipOf(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    return { dragging: function () { return !!(d && d.on); } };
+  }
+
   var api = {
     truncate: truncate,
+    dragMarkers: dragMarkers,
     COLORS: COLORS,
     COLOR_KEYS: COLOR_KEYS,
     PAUSE_MIN: PAUSE_MIN,
