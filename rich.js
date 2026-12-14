@@ -25,7 +25,7 @@
   var COLOR_KEYS = ['y', 'r', 'g', 'u'];
   var PAUSE_MIN = 0.5;
   var PAUSE_MAX = 10;
-  var IMG_SEC_MIN = 0.5, IMG_SEC_MAX = 30, IMG_SEC_DEF = 3;
+  var IMG_SEC_MIN = 0.5, IMG_SEC_MAX = 30, IMG_SEC_DEF = 8;   // 稿子里的图片默认显示 8 秒(陛下 12-14 定)
   var BOLD_WEIGHT = 700;
   var LIST_RE = /^([bn])(2)?$/;      // 列表: b 项目 / n 数字, 后面跟 2 是第二级
   var MARK_A = '';             // 改列表时临时标出光标位置(私用区字符, 稿子里不会有)
