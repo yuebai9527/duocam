@@ -15,12 +15,12 @@
       titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…（截图可以直接 Ctrl+V 粘贴进来）', untitled: '未命名',
       bullets: '项目编号', numbers: '数字编号', indent: '增加缩进（Tab）', outdent: '减少缩进（Shift+Tab）',
       bold: '加粗', yellow: '黄色', red: '红色', green: '绿色', blue: '蓝色', noColor: '去掉颜色', pause: '停顿',
-      fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，剪辑视频时就会自动把这张图片加到画面左上角，点它可以改显示几秒或删除。截图按 Ctrl+V 直接粘贴，或把图片文件拖进来，就插在光标（或松手）的位置，同时存进“图片”页。',
+      fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，这张图片就会出现在画面左上角，点它可以改显示几秒或删除。截图按 Ctrl+V 直接粘贴，或把图片文件拖进来，就插在光标（或松手）的位置，同时存进“图片”页。',
       imgBtn: '图片', imgInsert: '在光标处插入图片：念到这里时，图片会加进视频。截图也可以直接按 Ctrl+V 粘贴，或把图片文件拖进来', imgPickTitle: '插入图片（念到这里时自动加进视频）',
       imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以改秒数。手机 App 需要 1.1.6 或更新版本。',
       imgAutoNote1: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
       imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
-      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', foldOpen: '展开右栏（扫码导入 / 排练预览）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
+      imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', foldOpen: '展开右栏（扫码导入 / 排练预览）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgRenamedNum: '这个名字已有别的图片在用，改成了“{name}”。', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
@@ -67,12 +67,12 @@
       titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say… (paste screenshots straight in with Ctrl+V)', untitled: 'Untitled',
       bullets: 'Bulleted list', numbers: 'Numbered list', indent: 'Indent (Tab)', outdent: 'Outdent (Shift+Tab)',
       bold: 'Bold', yellow: 'Yellow', red: 'Red', green: 'Green', blue: 'Blue', noColor: 'No color', pause: 'Pause',
-      fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, editing the video adds the image to the top-left of the picture automatically. Click it to change how long it shows or to delete it. Paste a screenshot with Ctrl+V or drag an image file in, and it goes where the cursor is (or where you drop it) and is also kept on the Images tab.',
+      fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, the image appears in the top-left of the video. Click it to change how long it shows or to delete it. Paste a screenshot with Ctrl+V or drag an image file in, and it goes where the cursor is (or where you drop it) and is also kept on the Images tab.',
       imgBtn: 'Image', imgInsert: 'Insert an image at the cursor: it is added to the video when you read this spot. You can also paste a screenshot with Ctrl+V or drag an image file in', imgPickTitle: 'Insert image (added to the video when you read this spot)',
       imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to change the time. Needs the phone app 1.1.6 or later.',
       imgAutoNote1: 'This script has {n} image. When you record with it in the phone app, the moment you read it is noted and the image appears at that moment in the top-left corner: you see it in the preview, saved and shared videos include it (Pro), and Edit lets you drag it.',
       imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted and the images appear at those moments in the top-left corner: you see them in the preview, saved and shared videos include them (Pro), and Edit lets you drag them.',
-      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', foldOpen: 'Show the panel (scan into app / rehearse)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
+      imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', foldOpen: 'Show the panel (scan into app / rehearse)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgRenamedNum: 'That name is taken by another image, so it is now "{name}".', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
@@ -404,6 +404,9 @@
   function renameIcon(c, v) {
     v = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     if (!v || v === c.name) return;
+    var base = v, k = 2;
+    while (icons.some(function (o) { return o !== c && o.name === v; })) v = base + ' (' + (k++) + ')';
+    if (v !== base) toast(t('imgRenamedNum', { name: v }));
     c.name = v;
     c.updated = Date.now();
     if (!storeIcons()) return;
@@ -702,6 +705,13 @@
     ef.style.left = Math.round(r.left - ef.offsetWidth / 2) + 'px';
     ef.style.top = Math.round((top + bottom) / 2 - ef.offsetHeight / 2) + 'px';
   }
+  var toastT = 0;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 4000);
+  }
   // 右上角提示"已自动保存": 每次改动后闪一下, 显示最后保存的时间
   var savedAt = 0, savedFlash = 0;
   function showSaved(flash) {
@@ -713,7 +723,7 @@
     if (flash) savedAt = Date.now();
     var at = savedAt || s.updated || 0;
     var tm = at ? new Date(at).toLocaleTimeString(lang === 'zh' ? 'zh-CN' : 'en', { hour: '2-digit', minute: '2-digit' }) : '';
-    $('savedText').textContent = flash || !tm ? t('savedAuto') : t('savedAt', { t: tm });
+    $('savedText').textContent = tm ? t('savedAt', { t: tm }) : t('savedAuto');
     if (flash) {
       el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
       clearTimeout(savedFlash);
@@ -1415,7 +1425,7 @@
     var files = imageFiles(e.dataTransfer);
     if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
     e.preventDefault();   // 不让浏览器打开这个文件
-    if (!files.length) { alert(t('iconNotImage') + Array.prototype.map.call(e.dataTransfer.files, function (f) { return f.name; }).join(', ')); return; }
+    if (!files.length) { toast(t('iconNotImage') + Array.prototype.map.call(e.dataTransfer.files, function (f) { return f.name; }).join(', ')); return; }
     var r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
     if (r && r.startContainer.parentNode && r.startContainer.parentNode.closest && r.startContainer.parentNode.closest('.ri, .rz')) r = null;
     putImageFiles(files, r && $('text').contains(r.startContainer) ? r : selRange());
