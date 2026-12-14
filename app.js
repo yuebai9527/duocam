@@ -12,11 +12,11 @@
       appTitle: 'DuoCam Narrator 提词稿', appSub: '在电脑上写稿、排练，用手机扫码导入',
       newScript: '+ 新建提词稿', pickHint: '勾选几篇可以一次扫进手机', exportAll: '导出备份', importTxt: '导入稿子', exportTip: '把全部提词稿各存成一个 .txt 文件（只有文字，不含颜色、加粗和图片）', importTip: '把 .txt 文件导入成提词稿（可以一次选多个）', savedAuto: '已自动保存', savedAt: '已自动保存 {t}', savedFail: '没存上：浏览器空间满了', savedTip: '每改一个字都会立刻存进这个浏览器，不用手动保存（按 Ctrl+S 也行）', savedCtrlS: '已自动保存，不用手动保存',
       localNote: '<b>稿子只存在这台电脑的这个浏览器里</b>，不会上传到任何地方。<b>清除浏览器数据、换电脑或换浏览器都会看不到</b>，请定期点“导出备份”。',
-      titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…', untitled: '未命名',
+      titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…（截图可以直接 Ctrl+V 粘贴进来）', untitled: '未命名',
       bullets: '项目编号', numbers: '数字编号', indent: '增加缩进（Tab）', outdent: '减少缩进（Shift+Tab）',
       bold: '加粗', yellow: '黄色', red: '红色', green: '绿色', blue: '蓝色', noColor: '去掉颜色', pause: '停顿',
-      fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，剪辑视频时就会自动把这张图片加到画面左上角，点它可以改显示几秒或删除。',
-      imgBtn: '图片', imgInsert: '在光标处插入图片：念到这里时，剪辑会自动把图片加进视频', imgPickTitle: '插入图片（念到这里时自动加进视频）',
+      fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，剪辑视频时就会自动把这张图片加到画面左上角，点它可以改显示几秒或删除。截图按 Ctrl+V 直接粘贴，或把图片文件拖进来，就插在光标（或松手）的位置，同时存进“图片”页。',
+      imgBtn: '图片', imgInsert: '在光标处插入图片：念到这里时，图片会加进视频。截图也可以直接按 Ctrl+V 粘贴，或把图片文件拖进来', imgPickTitle: '插入图片（念到这里时自动加进视频）',
       imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以改秒数。手机 App 需要 1.1.6 或更新版本。',
       imgAutoNote1: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
       imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
@@ -57,18 +57,18 @@
       cmpTitle: '图片压缩好了', cmpTitleN: '图片压缩好了（{i}/{n}）', cmpOrig: '原图', cmpNew: '压缩后', cmpInfo: '{w}×{h} 像素 · {kb} KB',
       cmpNote: '导入手机的是压缩后的图片。看得清就点“使用”，不满意就放弃。', cmpUse: '使用', cmpDiscard: '放弃', compressing: '正在压缩图片…',
       zoomTip: '点击看大图', zoomHelp: '滚轮放大缩小 · 拖动移动 · 双击切换适应/原始大小 · Esc 关闭', zoomClose: '关闭', zoomFit: '适应窗口',
-      iconsFull: '图片最多存 {n} 张，请先删掉一些。', pastedName: '粘贴的图片',
+      iconsFull: '图片最多存 {n} 张，请先删掉一些。', pastedName: '粘贴的图片', shotName: '截图 {t}',
       localNoteIcons: '<b>图片只存在这台电脑的这个浏览器里</b>，不会上传到任何地方。<b>清除浏览器数据会一起删掉</b>，原图请自己留一份。'
     },
     en: {
       appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app',
       newScript: '+ New script', pickHint: 'Tick several to scan them in one go', exportAll: 'Export backup', importTxt: 'Import', exportTip: 'Save every script as its own .txt file (text only, no colours, bold or images)', importTip: 'Turn .txt files into scripts (you can pick several)', savedAuto: 'Saved automatically', savedAt: 'Saved automatically {t}', savedFail: 'Not saved: browser storage is full', savedTip: 'Every change is saved in this browser right away, so there is nothing to save by hand (Ctrl+S works too)', savedCtrlS: 'Already saved automatically',
       localNote: '<b>Scripts are kept only in this browser on this computer</b> and are never uploaded. <b>Clearing browser data, or switching computer or browser, means you won’t see them</b>, so use Export backup now and then.',
-      titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say…', untitled: 'Untitled',
+      titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say… (paste screenshots straight in with Ctrl+V)', untitled: 'Untitled',
       bullets: 'Bulleted list', numbers: 'Numbered list', indent: 'Indent (Tab)', outdent: 'Outdent (Shift+Tab)',
       bold: 'Bold', yellow: 'Yellow', red: 'Red', green: 'Green', blue: 'Blue', noColor: 'No color', pause: 'Pause',
-      fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, editing the video adds the image to the top-left of the picture automatically. Click it to change how long it shows or to delete it.',
-      imgBtn: 'Image', imgInsert: 'Insert an image at the cursor: editing adds it to the video when you read this spot', imgPickTitle: 'Insert image (added to the video when you read this spot)',
+      fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, editing the video adds the image to the top-left of the picture automatically. Click it to change how long it shows or to delete it. Paste a screenshot with Ctrl+V or drag an image file in, and it goes where the cursor is (or where you drop it) and is also kept on the Images tab.',
+      imgBtn: 'Image', imgInsert: 'Insert an image at the cursor: it is added to the video when you read this spot. You can also paste a screenshot with Ctrl+V or drag an image file in', imgPickTitle: 'Insert image (added to the video when you read this spot)',
       imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to change the time. Needs the phone app 1.1.6 or later.',
       imgAutoNote1: 'This script has {n} image. When you record with it in the phone app, the moment you read it is noted and the image appears at that moment in the top-left corner: you see it in the preview, saved and shared videos include it (Pro), and Edit lets you drag it.',
       imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted and the images appear at those moments in the top-left corner: you see them in the preview, saved and shared videos include them (Pro), and Edit lets you drag them.',
@@ -109,7 +109,7 @@
       cmpTitle: 'Image compressed', cmpTitleN: 'Image compressed ({i}/{n})', cmpOrig: 'Original', cmpNew: 'Compressed', cmpInfo: '{w}×{h} px · {kb} KB',
       cmpNote: 'The compressed image is what goes to your phone. Use it if it is clear enough, or discard it.', cmpUse: 'Use', cmpDiscard: 'Discard', compressing: 'Compressing…',
       zoomTip: 'Click to view large', zoomHelp: 'Scroll to zoom · drag to move · double-click for fit/actual size · Esc to close', zoomClose: 'Close', zoomFit: 'Fit to window',
-      iconsFull: 'You can keep up to {n} images. Delete some first.', pastedName: 'Pasted image',
+      iconsFull: 'You can keep up to {n} images. Delete some first.', pastedName: 'Pasted image', shotName: 'Screenshot {t}',
       localNoteIcons: '<b>Images are kept only in this browser on this computer</b> and are never uploaded. <b>Clearing browser data deletes them too</b>, so keep your originals.'
     }
   };
@@ -1113,7 +1113,8 @@
     });
   }
   /** 加几张图片(选文件 / 拖进来 / 粘贴) */
-  function addIconFiles(files) {
+  function addIconFiles(files, opts) {
+    opts = opts || {};
     var all = Array.prototype.slice.call(files || []);
     files = all.filter(function (f) { return /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|svg|bmp|ico)$/i.test(f.name || ''); });
     var skipped = all.filter(function (f) { return files.indexOf(f) < 0; }).map(function (f) { return f.name || '?'; });
@@ -1123,11 +1124,15 @@
     files.forEach(function (f, idx) {
       seq = seq.then(function () {
         if (icons.length >= ICON_KEEP) { fails.push(t('iconsFull', { n: ICON_KEEP })); return; }
+        var same = null;
         return compressIcon(f).then(function (r) {
+          same = icons.filter(function (x) { return x.data === r.data; })[0];   // 同一张图已经在图片库里: 不再问, 直接用那张
+          if (same) return null;
           return askUse(f, r, idx + 1, files.length).then(function (yes) { return yes ? r : null; });
         }).then(function (r) {
+          if (same) { added.push(same); return; }
           if (!r) return;
-          var name = (f.name ? f.name.replace(/\.[a-z0-9]+$/i, '') : '') || t('pastedName');
+          var name = (opts.name && opts.name(f)) || (f.name ? f.name.replace(/\.[a-z0-9]+$/i, '') : '') || t('pastedName');
           var c = { id: newId(), name: name.replace(/\s+/g, ' ').trim().slice(0, 40), data: r.data, w: r.w, h: r.h, size: r.size, updated: Date.now() };
           icons.unshift(c);
           if (!storeIcons()) { icons.shift(); return; }
@@ -1137,7 +1142,7 @@
     });
     return seq.then(function () {
       drop.classList.remove('busy'); dropB.innerHTML = t('dropTitle');
-      if (added.length) openIcon(added[added.length - 1].id);
+      if (added.length && !opts.keep) openIcon(added[added.length - 1].id);
       if (fails.length) alert(fails.filter(function (x, k) { return fails.indexOf(x) === k; }).join('\n'));
       return added;
     });
@@ -1376,7 +1381,53 @@
   });
   $('title').addEventListener('input', onEdit);
   $('text').addEventListener('input', onEdit);
+  // 截图直接粘贴 / 图片文件拖进来: 压缩存进图片库, 在光标(或松手的位置)插入图片标记
+  function imageFiles(dt) { return dt ? Array.prototype.filter.call(dt.files || [], function (f) { return /^image\//.test(f.type); }) : []; }
+  function shotName(f) {
+    // 剪贴板里的截图都叫 image.png 之类, 换成"截图 01:30"; 拖进来的文件用原文件名
+    if (f.name && !/^image\.\w+$/i.test(f.name)) return '';
+    return t('shotName', { t: new Date().toLocaleTimeString(lang === 'zh' ? 'zh-CN' : 'en', { hour: '2-digit', minute: '2-digit', hour12: false }) });
+  }
+  var pasting = false;
+  function putImageFiles(files, range) {
+    if (pasting || !find(cur)) return;
+    pasting = true;
+    var ed = $('text');
+    ed.classList.add('busy');
+    addIconFiles(files, { keep: true, name: shotName }).then(function (added) {
+      ed.classList.remove('busy');
+      pasting = false;
+      if (!added.length) return;
+      savedRange = range;
+      added.forEach(function (c) { insertImage(c); });
+      renderIconList();
+    }, function () { ed.classList.remove('busy'); pasting = false; });
+  }
+  $('text').addEventListener('dragover', function (e) {
+    if (!e.dataTransfer || [].indexOf.call(e.dataTransfer.types || [], 'Files') < 0) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    $('text').classList.add('drop-over');
+  });
+  $('text').addEventListener('dragleave', function (e) { if (!$('text').contains(e.relatedTarget)) $('text').classList.remove('drop-over'); });
+  $('text').addEventListener('drop', function (e) {
+    $('text').classList.remove('drop-over');
+    var files = imageFiles(e.dataTransfer);
+    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    e.preventDefault();   // 不让浏览器打开这个文件
+    if (!files.length) { alert(t('iconNotImage') + Array.prototype.map.call(e.dataTransfer.files, function (f) { return f.name; }).join(', ')); return; }
+    var r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+    if (r && r.startContainer.parentNode && r.startContainer.parentNode.closest && r.startContainer.parentNode.closest('.ri, .rz')) r = null;
+    putImageFiles(files, r && $('text').contains(r.startContainer) ? r : selRange());
+  });
   $('text').addEventListener('paste', function (e) {
+    var shots = imageFiles(e.clipboardData);
+    if (shots.length) {
+      e.preventDefault();
+      var r = selRange();
+      putImageFiles(shots, r ? r.cloneRange() : null);
+      return;
+    }
     var txt = e.clipboardData && e.clipboardData.getData('text/plain');
     if (txt == null) return;
     e.preventDefault();

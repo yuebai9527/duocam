@@ -325,3 +325,6 @@ html:has(.zoom[open]) { overflow: hidden; }   /* 看大图时页面不滚, 也�
 /* 排练预览是手机画面, 两种模式下都和 App 一样(深色提词板) */
 .phone { --accent-2: #ffd93b; --text: #f4f5f8; --ri-ink: #8cc8ff; }
 :root[data-theme="light"] .code { box-shadow: 0 0 0 1px var(--line); }
+/* 截图粘贴 / 图片拖进编辑区 */
+.text.busy { cursor: progress; }
+.text.drop-over { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(25, 195, 125, .25); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
