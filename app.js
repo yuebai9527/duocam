@@ -14,7 +14,7 @@
   // ============================================================ 文案
   var T = {
     zh: {
-      appTitle: 'DuoCam Narrator 提词稿', appSub: '在电脑上写稿、排练，用手机扫码导入', webVer: '网页版本 {v}，发布于 {b}（北京时间）',
+      appTitle: 'DuoCam Narrator 提词稿', appSub: '在电脑上写稿、排练，用手机扫码导入', webVer: '网页版本 {v}，发布于 {b}（北京时间）', newVer: '网页有新版本（发布于 {b}）。稿子已自动保存，刷新后就是新版。', newVerGo: '刷新', newVerLater: '稍后',
       newScript: '+ 新建提词稿', pickHint: '勾选几篇可以一次扫进手机', exportAll: '导出备份', importTxt: '导入稿子', exportTip: '把全部提词稿各存成一个 .txt 文件（只有文字，不含颜色、加粗和图片）', importTip: '把 .txt 文件导入成提词稿（可以一次选多个）', savedAuto: '已自动保存', savedAt: '已自动保存 {t}', savedFail: '没存上：浏览器空间满了', savedTip: '每改一个字都会立刻存进这个浏览器，不用手动保存（按 Ctrl+S 也行）', savedCtrlS: '已自动保存，不用手动保存',
       localNote: '<b>稿子只存在这台电脑的这个浏览器里</b>，不会上传到任何地方。<b>清除浏览器数据、换电脑或换浏览器都会看不到</b>，请定期点“导出备份”。',
       titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…（截图可以直接 Ctrl+V 粘贴进来）', untitled: '未命名',
@@ -69,7 +69,7 @@
       localNoteIcons: '<b>图片只存在这台电脑的这个浏览器里</b>，不会上传到任何地方。<b>清除浏览器数据会一起删掉</b>，原图请自己留一份。'
     },
     en: {
-      appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app', webVer: 'Web version {v}, published {b} (Beijing time)',
+      appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app', webVer: 'Web version {v}, published {b} (Beijing time)', newVer: 'A new version of this page is out (published {b}). Your scripts are saved; refresh to get it.', newVerGo: 'Refresh', newVerLater: 'Later',
       newScript: '+ New script', pickHint: 'Tick several to scan them in one go', exportAll: 'Export backup', importTxt: 'Import', exportTip: 'Save every script as its own .txt file (text only, no colours, bold or images)', importTip: 'Turn .txt files into scripts (you can pick several)', savedAuto: 'Saved automatically', savedAt: 'Saved automatically {t}', savedFail: 'Not saved: browser storage is full', savedTip: 'Every change is saved in this browser right away, so there is nothing to save by hand (Ctrl+S works too)', savedCtrlS: 'Already saved automatically',
       localNote: '<b>Scripts are kept only in this browser on this computer</b> and are never uploaded. <b>Clearing browser data, or switching computer or browser, means you won’t see them</b>, so use Export backup now and then.',
       titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say… (paste screenshots straight in with Ctrl+V)', untitled: 'Untitled',
@@ -611,7 +611,7 @@
     pzMenu.style.left = Math.round(Math.max(8, Math.min(r.left, document.documentElement.clientWidth - pzMenu.offsetWidth - 8)) + window.scrollX) + 'px';
   }
   // ===================================================================== 图片位置(1.1.8)
-  // 在手机外形的预览里摆图片: 拖动改位置, 拖四角改大小, 可以铺满; 显示秒数可以自己填(0.5~30 秒)。
+  // 在手机外形的预览里摆图片: 拖动改位置, 拖四角改大小, 可以铺满; 显示秒数可以自己填(最少 0.5 秒, 不设上限)。
   // 存进标记: <i KEY 秒 @中心x,中心y,宽 名字> / @f 铺满(都是画面比例), 手机按同样的算法摆放(dcn-overlay planCues)。
   var PLACE_RATIOS = [[9, 16], [3, 4], [1, 1], [4, 3], [16, 9]];
   var PLACE_NEW_MAX = 0.5, PLACE_ICON_MAX = 0.25, PLACE_ICON_PX = 300, PLACE_MARGIN = 0.04, PLACE_MIN_SHORT = 0.1;
@@ -1830,6 +1830,31 @@
   initZoom();
   applyFold();
   applyLang();
+  // 网页有新版本时提示刷新(陛下 12-17 定): 每 5 分钟、以及切回这个标签页时, 取一次线上 index.html 对比发布号
+  var verAsked = '';
+  function fmtBuild(b) { return /^\d{14}$/.test(b) ? b.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1-$2-$3 $4:$5:$6') : b; }
+  function checkNewVer() {
+    if (!/^\d{14}$/.test(WEB_BUILD) || !window.fetch || document.hidden) return;
+    fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+      var m = /app\.js\?v=(\d{14})/.exec(html || ''), nv = m && m[1];
+      if (!nv || nv <= WEB_BUILD || nv === verAsked) return;
+      verAsked = nv;
+      var bar = $('newVer');
+      if (!bar) {
+        bar = document.createElement('div'); bar.id = 'newVer'; bar.className = 'new-ver'; bar.setAttribute('role', 'status');
+        bar.innerHTML = '<span></span><div class="nv-btns"><button type="button" class="tb cur"></button><button type="button" class="tb"></button></div>';
+        bar.querySelector('.cur').addEventListener('click', function () { onEdit(); location.reload(); });
+        bar.querySelector('.tb:not(.cur)').addEventListener('click', function () { bar.hidden = true; });
+        document.body.appendChild(bar);
+      }
+      bar.querySelector('span').textContent = t('newVer', { b: fmtBuild(nv) });
+      bar.querySelector('.cur').textContent = t('newVerGo');
+      bar.querySelector('.tb:not(.cur)').textContent = t('newVerLater');
+      bar.hidden = false;
+    }).catch(function () { /* 断网等: 下次再看 */ });
+  }
+  setInterval(checkNewVer, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkNewVer(); });
   open(find(cur) ? cur : (scripts[0] ? scripts[0].id : ''));
   setMode(mode);
   // 自测用

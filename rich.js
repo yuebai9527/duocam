@@ -10,7 +10,7 @@
  *   <b>重点</b>              加粗
  *   <c r>强调</c>            颜色: y 黄 / r 红 / g 绿 / u 蓝
  *   <p 2>                    停顿 2 秒(0.5 ~ 10 秒), 提词滚到这里停住再继续
- *   <i KEY 3 名字>           图片标记: 提词滚到这里时(念到这里)记下时间, 剪辑时自动把这张图片加进视频, 显示 3 秒(0.5 ~ 30 秒)。
+ *   <i KEY 3 名字>           图片标记: 提词滚到这里时(念到这里)记下时间, 剪辑时自动把这张图片加进视频, 显示 3 秒(最少 0.5 秒, 不设上限)。
  *                            KEY 是图片内容的指纹(imageKey), 名字只用来显示(里面的 > 写成 &gt;)
  *   <i KEY 3 @0.3,0.2,0.4 名字>  图片标记带位置(1.1.8, 电脑端设): 图片中心在画面的 (30%, 20%), 宽占画面宽的 40%(高按图片比例);
  *   <i KEY 3 @f 名字>        铺满画面。没有 @ 这一项就是默认位置(画面左上角)
@@ -29,7 +29,7 @@
   var COLOR_KEYS = ['y', 'r', 'g', 'u'];
   var PAUSE_MIN = 0.5;
   var PAUSE_MAX = 10;
-  var IMG_SEC_MIN = 0.5, IMG_SEC_MAX = 30, IMG_SEC_DEF = 8;   // 稿子里的图片默认显示 8 秒(陛下 12-14 定)
+  var IMG_SEC_MIN = 0.5, IMG_SEC_MAX = 86400, IMG_SEC_DEF = 8;   // 陛下 12-17 定: 不设上限(86400 只防乱填的天文数字), 比录像长就显示到结尾; 默认 8 秒(陛下 12-14 定)
   var BOLD_WEIGHT = 700;
   var LIST_RE = /^([bn])(2)?$/;      // 列表: b 项目 / n 数字, 后面跟 2 是第二级
   var MARK_A = '';             // 改列表时临时标出光标位置(私用区字符, 稿子里不会有)
@@ -47,7 +47,7 @@
 
   function clampImgSec(n) {
     n = Math.round(Number(n) * 2) / 2;
-    if (!(n > 0)) n = IMG_SEC_DEF;
+    if (!(n > 0) || !isFinite(n)) n = n === Infinity ? IMG_SEC_MAX : IMG_SEC_DEF;
     return Math.max(IMG_SEC_MIN, Math.min(IMG_SEC_MAX, n));
   }
 

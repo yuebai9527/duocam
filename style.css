@@ -347,6 +347,10 @@ html:has(.zoom[open]) { overflow: hidden; }   /* 看大图时页面不滚, 也�
 .saved[hidden] { display: none; }
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: min(560px, calc(100vw - 32px)); padding: 10px 16px; border-radius: 10px; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0, 0, 0, .3); font-size: 14px; z-index: 100; }
 .toast[hidden] { display: none; }
+.new-ver { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 120; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 12px 10px 16px; border-radius: 12px; background: var(--panel-2); color: var(--text); border: 1px solid var(--accent); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); font-size: 14px; line-height: 1.45; }
+.new-ver span { flex: 1 1 260px; min-width: 0; }
+.new-ver .nv-btns { display: flex; gap: 8px; margin-left: auto; }
+.new-ver[hidden] { display: none; }
 .place-row[hidden], .place-seg .tb[hidden] { display: none; }
 .saved svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .saved.flash { animation: saved-flash 1.2s ease-out; }
