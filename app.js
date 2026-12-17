@@ -4,12 +4,15 @@
   'use strict';
 
   var R = window.DcnRich;
+  // 网页版本: 配套的 App 版本 + 这次发布号(取自 index.html 里 app.js 的 ?v=, 每次发布都会改), 显示在顶栏, 一看就知道新版生效没有
+  var WEB_APP_VER = '1.1.8';
+  var WEB_BUILD = ((document.currentScript && document.currentScript.src || '').match(/[?&]v=([^&#]+)/) || [])[1] || 'dev';
   function $(id) { return document.getElementById(id); }
 
   // ============================================================ 文案
   var T = {
     zh: {
-      appTitle: 'DuoCam Narrator 提词稿', appSub: '在电脑上写稿、排练，用手机扫码导入',
+      appTitle: 'DuoCam Narrator 提词稿', appSub: '在电脑上写稿、排练，用手机扫码导入', webVer: '网页版本 {v}（发布号 {b}）',
       newScript: '+ 新建提词稿', pickHint: '勾选几篇可以一次扫进手机', exportAll: '导出备份', importTxt: '导入稿子', exportTip: '把全部提词稿各存成一个 .txt 文件（只有文字，不含颜色、加粗和图片）', importTip: '把 .txt 文件导入成提词稿（可以一次选多个）', savedAuto: '已自动保存', savedAt: '已自动保存 {t}', savedFail: '没存上：浏览器空间满了', savedTip: '每改一个字都会立刻存进这个浏览器，不用手动保存（按 Ctrl+S 也行）', savedCtrlS: '已自动保存，不用手动保存',
       localNote: '<b>稿子只存在这台电脑的这个浏览器里</b>，不会上传到任何地方。<b>清除浏览器数据、换电脑或换浏览器都会看不到</b>，请定期点“导出备份”。',
       titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…（截图可以直接 Ctrl+V 粘贴进来）', untitled: '未命名',
@@ -21,6 +24,10 @@
       imgAutoNote1: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
       imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
       imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', foldOpen: '展开右栏（扫码导入 / 排练预览）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgRenamedNum: '这个名字已有别的图片在用，改成了“{name}”。', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
+      vidBtn: '视频', vidInsert: '在光标处插入一段视频：念到这里时，这段视频叠在画面上播放（原声压低保留）。视频本身不随二维码传，手机上第一次用到这篇稿子时从相册选一次。手机 App 需要 1.1.8 或更新版本。',
+      vidTag: '视频', vidUnnamed: '视频', vidPlace: '位置', vidWin: '小窗', vidRename: '改名', vidInserted: '已插入视频“{name}”。视频不随二维码传：手机上第一次用到这篇稿子时，从相册里选这段视频（需要 App 1.1.8 或更新版本）。', vidBad: '读不出这个视频，换一个试试。', vidMenuNote: '念到这里时这段视频从头播到尾，叠在画面上，原声压低保留。手机上第一次用到这篇稿子时，要从相册里选这段视频。', placeVidTitle: '视频“{name}”的位置和大小', placeVidNote: '默认铺满画面。点“小窗”后可以拖动改位置、拖四个角改大小。录完在手机剪辑页里还能再调。',
+      imgPlace: '位置和时长', placeTitle: '“{name}”的位置、大小和显示时长', placeFrameHint: '视频画面', placeRatio: '预览画幅', placeWhere: '位置', placeFill: '铺满画面', placeDefault: '默认（左上角）', placeSize: '大小', placeSec: '显示', placeSecUnit: '秒', placeOk: '保存', placeCancel: '取消',
+      placeNote: '拖动图片改位置，拖四个角改大小。位置和大小按画面比例记，录成别的画幅也会放在差不多的地方；录完在手机剪辑页里还能再调。手机 App 需要 1.1.8 或更新版本才会按这里摆放；旧版本仍放在左上角，标记名字前会多出一串数字。', placeNoteDef: '现在是默认位置（画面左上角）。拖一下图片就改成你定的位置。', placeNoteFill: '铺满：图片盖住整个画面，按画面比例居中裁掉多出的部分。', imgPosTag: '已定位', imgPosFillTag: '铺满',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
@@ -61,7 +68,7 @@
       localNoteIcons: '<b>图片只存在这台电脑的这个浏览器里</b>，不会上传到任何地方。<b>清除浏览器数据会一起删掉</b>，原图请自己留一份。'
     },
     en: {
-      appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app',
+      appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app', webVer: 'Web version {v} (build {b})',
       newScript: '+ New script', pickHint: 'Tick several to scan them in one go', exportAll: 'Export backup', importTxt: 'Import', exportTip: 'Save every script as its own .txt file (text only, no colours, bold or images)', importTip: 'Turn .txt files into scripts (you can pick several)', savedAuto: 'Saved automatically', savedAt: 'Saved automatically {t}', savedFail: 'Not saved: browser storage is full', savedTip: 'Every change is saved in this browser right away, so there is nothing to save by hand (Ctrl+S works too)', savedCtrlS: 'Already saved automatically',
       localNote: '<b>Scripts are kept only in this browser on this computer</b> and are never uploaded. <b>Clearing browser data, or switching computer or browser, means you won’t see them</b>, so use Export backup now and then.',
       titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say… (paste screenshots straight in with Ctrl+V)', untitled: 'Untitled',
@@ -73,6 +80,10 @@
       imgAutoNote1: 'This script has {n} image. When you record with it in the phone app, the moment you read it is noted and the image appears at that moment in the top-left corner: you see it in the preview, saved and shared videos include it (Pro), and Edit lets you drag it.',
       imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted and the images appear at those moments in the top-left corner: you see them in the preview, saved and shared videos include them (Pro), and Edit lets you drag them.',
       imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', foldOpen: 'Show the panel (scan into app / rehearse)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgRenamedNum: 'That name is taken by another image, so it is now "{name}".', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
+      vidBtn: 'Video', vidInsert: 'Insert a video at the cursor: when you read this spot, the video plays over the picture with its own sound turned down. The video itself doesn’t travel in the QR code; pick it from the album on the phone the first time you use this script. Needs the phone app 1.1.8 or later.',
+      vidTag: 'video', vidUnnamed: 'Video', vidPlace: 'Place', vidWin: 'Small window', vidRename: 'Rename', vidInserted: 'Inserted video "{name}". The video doesn’t travel in the QR code: the first time you use this script on the phone, pick this video from the album (needs app 1.1.8 or later).', vidBad: 'That video couldn’t be read. Try another one.', vidMenuNote: 'When you read this spot, this video plays to its end over the picture, with its own sound turned down. Pick it from the album on the phone the first time you use this script.', placeVidTitle: 'Place and size for video "{name}"', placeVidNote: 'Full screen by default. Choose "Small window" to drag it around and resize it from a corner. You can still adjust it in the phone editor.',
+      imgPlace: 'Place & time', placeTitle: 'Place, size and time for "{name}"', placeFrameHint: 'Video', placeRatio: 'Preview shape', placeWhere: 'Place', placeFill: 'Full screen', placeDefault: 'Default (top left)', placeSize: 'Size', placeSec: 'Show for', placeSecUnit: 's', placeOk: 'Save', placeCancel: 'Cancel',
+      placeNote: 'Drag the image to move it; drag a corner to resize. Place and size are kept as a share of the picture, so other video shapes put it in about the same spot. You can still adjust it in the phone editor. Needs the phone app 1.1.8 or later; older versions keep it at the top left and show some numbers before its name.', placeNoteDef: 'This is the default place (top left of the picture). Drag the image to set your own.', placeNoteFill: 'Full screen: the image covers the whole picture, trimmed evenly to fit its shape.', imgPosTag: 'placed', imgPosFillTag: 'full screen',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
@@ -132,13 +143,128 @@
   var keyCache = {};
   function keyOf(c) { if (!keyCache[c.id] || keyCache[c.id].d !== c.data) keyCache[c.id] = { d: c.data, k: R.imageKey(c.data) }; return keyCache[c.id].k; }
   function iconByKey(k) { return icons.filter(function (c) { return keyOf(c) === k; })[0] || null; }
+  // ===================================================================== 视频标记(1.1.8)
+  // 视频本身不进稿子也不随二维码传: 只在这台电脑上记名字、尺寸和一张小缩略图(摆位置时用), 手机上从相册选一次
+  var VIDS = 'dcnweb.videos';
+  function loadVids() { try { var o = JSON.parse(localStorage.getItem(VIDS) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function saveVid(id, v) {
+    var o = loadVids(); o[id] = v;
+    try { localStorage.setItem(VIDS, JSON.stringify(o)); } catch (e) { delete v.thumb; try { localStorage.setItem(VIDS, JSON.stringify(o)); } catch (e2) { /* 存不下就不要缩略图 */ } }
+  }
+  function videoLabel(p) {
+    var win = p.pos && !p.pos.f;
+    return (p.n || t('vidUnnamed')) + ' · ' + t('vidTag') + (win ? ' · ' + t('vidWin') : '');
+  }
+  function relabelVideos(root) {
+    var vs = loadVids();
+    [].forEach.call((root || document).querySelectorAll('.rv'), function (g) {
+      var p = { vid: g.getAttribute('data-v'), n: g.getAttribute('data-n'), pos: R.parsePos(g.getAttribute('data-pos')) };
+      g.textContent = videoLabel(p);
+      var v = vs[p.vid];
+      g.classList.toggle('has-th', !!(v && v.thumb));
+      if (v && v.thumb) g.style.setProperty('--ri-img', 'url("' + v.thumb + '")'); else g.style.removeProperty('--ri-img');
+    });
+  }
+  /** 读视频文件的尺寸、时长和第 0.5 秒的小缩略图(不上传, 只在本机) */
+  function probeVideo(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), v = document.createElement('video');
+      var done = function (x, err) { URL.revokeObjectURL(url); if (err) reject(err); else resolve(x); };
+      v.muted = true; v.preload = 'auto';
+      v.onerror = function () { done(null, new Error('bad video')); };
+      v.onloadedmetadata = function () {
+        if (!v.videoWidth || !v.videoHeight) { done(null, new Error('bad video')); return; }
+        v.currentTime = Math.min(0.5, (v.duration || 1) / 2);
+      };
+      v.onseeked = function () {
+        var k = Math.min(1, 240 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(v.videoWidth * k)); c.height = Math.max(1, Math.round(v.videoHeight * k));
+        var thumb = '';
+        try { c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); thumb = c.toDataURL('image/jpeg', 0.7); } catch (e) { thumb = ''; }
+        done({ w: v.videoWidth, h: v.videoHeight, dur: Math.round((v.duration || 0) * 1000), thumb: thumb });
+      };
+      v.src = url;
+    });
+  }
+  function insertVideoFile(file) {
+    var range = savedRange || selRange();
+    probeVideo(file).then(function (info) {
+      var id = R.newVid();
+      var name = String(file.name || '').replace(/\.[^.]+$/, '').replace(/\s+/g, ' ').trim().slice(0, 40) || t('vidUnnamed');
+      saveVid(id, { name: name, w: info.w, h: info.h, dur: info.dur, thumb: info.thumb, at: Date.now() });
+      var ed = $('text');
+      if (!range || !ed.contains(range.startContainer)) { range = document.createRange(); range.selectNodeContents(ed); range.collapse(false); }
+      var g = document.createElement('span');
+      g.className = 'rv';
+      g.contentEditable = 'false';
+      g.setAttribute('data-v', id);
+      g.setAttribute('data-n', name);
+      range.deleteContents();
+      range.insertNode(g);
+      var after = document.createTextNode('\u200b');
+      g.parentNode.insertBefore(after, g.nextSibling);
+      relabelVideos(ed);
+      ed.focus();
+      var r = document.createRange(); r.setStart(after, 1); r.collapse(true);
+      var sel = document.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      savedRange = null;
+      onEdit();
+      toast(t('vidInserted', { name: name }));
+    }).catch(function () { toast(t('vidBad')); });
+  }
+  /** 点视频标记: 位置、改名、删除 */
+  function editVideo(g) {
+    closePzMenu();
+    var id = g.getAttribute('data-v'), v = loadVids()[id] || null;
+    var outer = document.createElement('div');
+    outer.className = 'pz-menu img-mark-menu';
+    var head = document.createElement('div');
+    head.className = 'imk-head';
+    if (v && v.thumb) { var th = document.createElement('span'); th.className = 'imk-thumb'; var im = document.createElement('img'); im.src = v.thumb; im.alt = ''; th.appendChild(im); head.appendChild(th); }
+    var hn = document.createElement('b');
+    hn.textContent = g.getAttribute('data-n') || t('vidUnnamed');
+    head.appendChild(hn);
+    outer.appendChild(head);
+    var note = document.createElement('p'); note.className = 'imk-note'; note.textContent = t('vidMenuNote'); outer.appendChild(note);
+    var btns = document.createElement('div');
+    btns.className = 'imk-btns';
+    outer.appendChild(btns);
+    var add = function (label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tb' + (cls ? ' ' + cls : ''); b.textContent = label; b.addEventListener('click', function (ev) { ev.stopPropagation(); fn(); }); btns.appendChild(b); return b; };
+    add(t('vidPlace'), '', function () {
+      closePzMenu();
+      openPlace(g, { data: v && v.thumb || '', w: v ? v.w : 9, h: v ? v.h : 16, name: g.getAttribute('data-n') || t('vidUnnamed') }, true);
+    });
+    add(t('vidRename'), '', function () {
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.className = 'imk-name'; inp.maxLength = 40; inp.value = g.getAttribute('data-n') || '';
+      var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'tb cur'; ok.textContent = t('imgRenameSave');
+      var commit = function () {
+        var nv = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+        closePzMenu();
+        if (!nv) return;
+        g.setAttribute('data-n', nv);
+        var o = loadVids(); if (o[id]) { o[id].name = nv; saveVid(id, o[id]); }
+        relabelVideos($('text')); onEdit();
+      };
+      ok.addEventListener('click', function (e2) { e2.stopPropagation(); commit(); });
+      inp.addEventListener('keydown', function (e2) { if (e2.key === 'Enter') { e2.preventDefault(); commit(); } else if (e2.key === 'Escape') { e2.preventDefault(); closePzMenu(); } });
+      hn.replaceWith(inp); head.appendChild(ok); inp.focus(); inp.select();
+    });
+    add(t('deletePause'), 'danger', function () { g.remove(); closePzMenu(); onEdit(); });
+    pzMenu = outer;
+    var r = g.getBoundingClientRect();
+    pzMenu.style.top = Math.round(r.bottom + window.scrollY + 6) + 'px';
+    document.body.appendChild(pzMenu);
+    pzMenu.style.left = Math.round(Math.max(8, Math.min(r.left, document.documentElement.clientWidth - pzMenu.offsetWidth - 8)) + window.scrollX) + 'px';
+  }
+
   function imageLabel(p) {
     var c = iconByKey(p.img);
-    return (c ? c.name || t('untitled') : (p.n || t('imgGone')) + t('imgMissing')) + ' · ' + pauseLabel(p.d);
+    return (c ? c.name || t('untitled') : (p.n || t('imgGone')) + t('imgMissing')) + ' · ' + pauseLabel(p.d) + (p.pos ? ' · ' + t(p.pos.f ? 'imgPosFillTag' : 'imgPosTag') : '');
   }
   function relabelImages(root) {
     [].forEach.call((root || document).querySelectorAll('.ri'), function (g) {
-      var p = { img: g.getAttribute('data-k'), d: Number(g.getAttribute('data-d')), n: g.getAttribute('data-n') };
+      var p = { img: g.getAttribute('data-k'), d: Number(g.getAttribute('data-d')), n: g.getAttribute('data-n'), pos: R.parsePos(g.getAttribute('data-pos')) };
       var c = iconByKey(p.img);
       g.textContent = imageLabel(p);
       g.classList.toggle('gone', !c);
@@ -235,7 +361,8 @@
     cur = s.id;
     localStorage.setItem(CUR, cur);
     $('title').value = s.title;
-    R.render(markupOf(s), $('text'), { editable: true, pauseLabel: pauseLabel, imageLabel: imageLabel });
+    R.render(markupOf(s), $('text'), { editable: true, pauseLabel: pauseLabel, imageLabel: imageLabel, videoLabel: videoLabel });
+    relabelVideos($('text'));
     relabelImages($('text'));
     renderEditState();
     renderList();
@@ -501,6 +628,14 @@
       });
       pzMenu.appendChild(rn);
     }
+    if (c) {
+      var pb = document.createElement('button');
+      pb.type = 'button';
+      pb.className = 'tb';
+      pb.textContent = t('imgPlace');
+      pb.addEventListener('click', function (ev) { ev.stopPropagation(); closePzMenu(); openPlace(g, c); });
+      pzMenu.appendChild(pb);
+    }
     IMG_SECS.forEach(function (n) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -522,6 +657,156 @@
     document.body.appendChild(pzMenu);
     pzMenu.style.left = Math.round(Math.max(8, Math.min(r.left, document.documentElement.clientWidth - pzMenu.offsetWidth - 8)) + window.scrollX) + 'px';
   }
+  // ===================================================================== 图片位置(1.1.8)
+  // 在手机外形的预览里摆图片: 拖动改位置, 拖四角改大小, 可以铺满; 显示秒数可以自己填(0.5~30 秒)。
+  // 存进标记: <i KEY 秒 @中心x,中心y,宽 名字> / @f 铺满(都是画面比例), 手机按同样的算法摆放(dcn-overlay planCues)。
+  var PLACE_RATIOS = [[9, 16], [3, 4], [1, 1], [4, 3], [16, 9]];
+  var PLACE_NEW_MAX = 0.5, PLACE_ICON_MAX = 0.25, PLACE_ICON_PX = 300, PLACE_MARGIN = 0.04, PLACE_MIN_SHORT = 0.1;
+  var pl = { g: null, c: null, ratio: 0, pos: null, sec: 8, drag: null, video: false };
+  function plFrame() { var r = PLACE_RATIOS[pl.ratio]; return { w: r[0], h: r[1] }; }
+  /** 图片宽为 w(画面宽的比例)时的高(画面高的比例) */
+  function plH(w) { var f = plFrame(); return w * (f.w / f.h) / (pl.c.w / pl.c.h); }
+  function plMaxW() { return Math.min(1, 1 / Math.max(1e-6, plH(1))); }
+  function plMinW() { var f = plFrame(), k = plH(1) * f.h / f.w; return Math.min(plMaxW(), PLACE_MIN_SHORT / Math.min(1, k)); }
+  /** 现在实际摆在哪: [x, y, w, h](和手机上的算法一样) */
+  function plBox() {
+    if ((pl.pos && pl.pos.f) || (pl.video && !pl.pos)) return [0, 0, 1, 1];   // 视频默认铺满
+    var w, h;
+    if (pl.pos) {
+      w = Math.max(plMinW(), Math.min(pl.pos.w, plMaxW())); h = plH(w);
+      return [Math.max(0, Math.min(1 - w, pl.pos.x - w / 2)), Math.max(0, Math.min(1 - h, pl.pos.y - h / 2)), w, h];
+    }
+    var max = Math.max(pl.c.w, pl.c.h) <= PLACE_ICON_PX ? PLACE_ICON_MAX : PLACE_NEW_MAX, f = plFrame();
+    w = Math.min(max, max / Math.max(1e-6, plH(1))); h = plH(w);
+    return [Math.min(PLACE_MARGIN, 1 - w), Math.min(PLACE_MARGIN * f.w / f.h, 1 - h), w, h];
+  }
+  function plFromBox(b) { pl.pos = { x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, w: b[2] }; }
+  function openPlace(g, c, video) {
+    pl.g = g; pl.c = c; pl.video = !!video;
+    pl.pos = R.parsePos(g.getAttribute('data-pos'));
+    if (pl.video && pl.pos && pl.pos.f) pl.pos = null;
+    pl.sec = R.clampImgSec(g.getAttribute('data-d'));
+    $('placeTitle').textContent = t(video ? 'placeVidTitle' : 'placeTitle', { name: c.name || t('untitled') });
+    $('placeSecRow').hidden = pl.video;
+    $('placeDefault').hidden = pl.video;
+    $('placeFill').textContent = t(pl.video ? 'vidWin' : 'placeFill');
+    $('placeImgEl').src = c.data;
+    $('placeSecN').value = String(pl.sec);
+    var dlg = $('placeDlg');
+    if (!dlg.open) dlg.showModal();
+    plRender();
+    $('placeOk').focus();
+  }
+  function plRender() {
+    if (!pl.c) return;
+    var f = plFrame(), st = $('placeStage').getBoundingClientRect();
+    // 手机外形按舞台大小摆: 高优先, 横画幅时宽优先
+    var maxW = Math.max(120, st.width - 24), maxH = Math.max(160, st.height - 24);
+    var k = Math.min(maxW / f.w, maxH / f.h);
+    var fr = $('placeFrame');
+    fr.style.width = Math.round(f.w * k) + 'px'; fr.style.height = Math.round(f.h * k) + 'px';
+    var b = plBox(), el = $('placeImg');
+    el.style.left = b[0] * 100 + '%'; el.style.top = b[1] * 100 + '%';
+    el.style.width = b[2] * 100 + '%'; el.style.height = b[3] * 100 + '%';
+    var full = !!(pl.pos && pl.pos.f) || (pl.video && !pl.pos);
+    el.classList.toggle('fill', full);
+    // 视频: 按钮是"小窗"(按下 = 不铺满); 图片: 按钮是"铺满画面"
+    var on = pl.video ? !full : full;
+    $('placeFill').setAttribute('aria-pressed', String(on));
+    $('placeFill').classList.toggle('cur', on);
+    $('placeDefault').classList.toggle('cur', !pl.pos);
+    var r = $('placeSizeR');
+    r.disabled = full;
+    r.min = String(Math.round(plMinW() * 100)); r.max = String(Math.round(plMaxW() * 100));
+    r.value = String(Math.round(b[2] * 100));
+    $('placeSizeV').textContent = Math.round(b[2] * 100) + '%';
+    [].forEach.call($('placeRatios').children, function (x, i) { x.classList.toggle('cur', i === pl.ratio); });
+    [].forEach.call($('placeSecs').children, function (x) { x.classList.toggle('cur', Number(x.getAttribute('data-s')) === pl.sec); });
+    $('placeNote').textContent = pl.video ? t('placeVidNote') : (pl.pos ? (pl.pos.f ? t('placeNoteFill') + ' ' : '') : t('placeNoteDef') + ' ') + t('placeNote');
+  }
+  function plSave() {
+    var g = pl.g;
+    if (g && g.isConnected) {
+      if (!pl.video) {
+        var n = Number($('placeSecN').value);
+        if (n > 0) pl.sec = R.clampImgSec(n);
+        g.setAttribute('data-d', String(pl.sec));
+      }
+      var s = R.posStr(pl.video && pl.pos && pl.pos.f ? null : pl.pos);
+      if (s) g.setAttribute('data-pos', s); else g.removeAttribute('data-pos');
+      relabelImages($('text'));
+      relabelVideos($('text'));
+      onEdit();
+    }
+    $('placeDlg').close();
+  }
+  function bindPlace() {
+    PLACE_RATIOS.forEach(function (r, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tb'; b.textContent = r[0] + ':' + r[1];
+      b.addEventListener('click', function () { pl.ratio = i; plRender(); });
+      $('placeRatios').appendChild(b);
+    });
+    IMG_SECS.forEach(function (n) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tb'; b.textContent = n + 's'; b.setAttribute('data-s', String(n));
+      b.addEventListener('click', function () { pl.sec = n; $('placeSecN').value = String(n); plRender(); });
+      $('placeSecs').appendChild(b);
+    });
+    $('placeSecN').addEventListener('input', function () { var n = Number(this.value); if (n > 0) { pl.sec = R.clampImgSec(n); plRender(); } });
+    $('placeSecN').addEventListener('change', function () { this.value = String(pl.sec); });
+    $('placeSecN').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); plSave(); } });
+    $('placeFill').addEventListener('click', function () {
+      if (pl.video) pl.pos = pl.pos ? null : { x: 0.5, y: 0.5, w: 0.5 };   // 视频: 铺满(默认) ⇄ 画面中间的小窗
+      else pl.pos = pl.pos && pl.pos.f ? null : { f: true };
+      plRender();
+    });
+    $('placeDefault').addEventListener('click', function () { pl.pos = null; plRender(); });
+    $('placeSizeR').addEventListener('input', function () {
+      if (pl.pos && pl.pos.f) return;
+      var b = plBox(), w = Number(this.value) / 100;
+      var cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
+      pl.pos = { x: cx, y: cy, w: w };
+      plFromBox(plBox());
+      plRender();
+    });
+    $('placeOk').addEventListener('click', plSave);
+    $('placeCancel').addEventListener('click', function () { $('placeDlg').close(); });
+    $('placeDlg').addEventListener('close', function () { pl.g = null; pl.drag = null; });
+    window.addEventListener('resize', function () { if ($('placeDlg').open) plRender(); });
+    var el = $('placeImg');
+    el.addEventListener('pointerdown', function (e) {
+      if (!pl.c || (pl.pos && pl.pos.f) || (pl.video && !pl.pos)) return;
+      e.preventDefault();
+      var fr = $('placeFrame').getBoundingClientRect();
+      pl.drag = { c: e.target.getAttribute('data-c') || '', x0: e.clientX, y0: e.clientY, b: plBox(), fw: fr.width, fh: fr.height };
+      el.setPointerCapture(e.pointerId);
+      el.classList.add('dragging');
+    });
+    el.addEventListener('pointermove', function (e) {
+      var d = pl.drag;
+      if (!d) return;
+      var dx = (e.clientX - d.x0) / d.fw, dy = (e.clientY - d.y0) / d.fh, b = d.b.slice();
+      if (!d.c) {
+        b[0] = Math.max(0, Math.min(1 - b[2], b[0] + dx));
+        b[1] = Math.max(0, Math.min(1 - b[3], b[1] + dy));
+      } else {
+        // 拖角: 对角不动, 按横向拖动量改宽(保持图片比例)
+        var west = d.c.indexOf('w') >= 0, north = d.c.indexOf('n') >= 0;
+        var ax = west ? b[0] + b[2] : b[0], ay = north ? b[1] + b[3] : b[1];
+        var w = b[2] + (west ? -dx : dx);
+        var roomW = west ? ax : 1 - ax, roomH = north ? ay : 1 - ay;
+        w = Math.max(plMinW(), Math.min(w, plMaxW(), roomW));
+        if (plH(w) > roomH) w = Math.max(plMinW(), roomH / Math.max(1e-6, plH(1)));
+        var h = plH(w);
+        b = [west ? ax - w : ax, north ? ay - h : ay, w, h];
+      }
+      plFromBox(b);
+      plRender();
+    });
+    function end() { pl.drag = null; el.classList.remove('dragging'); }
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+
   // 点停顿: 小菜单改秒数或删除
   var pzMenu = null;
   function closePzMenu() { if (pzMenu) { pzMenu.remove(); pzMenu = null; } }
@@ -793,7 +1078,7 @@
     var frac = keepPos && rh.max ? rh.offset / rh.max : 0;
     setRunning(false);
     placePrompter();
-    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel, imageLabel: function (p) { var c = iconByKey(p.img); return c ? c.name : (p.n || t('imgGone')) + t('imgMissing'); } });
+    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel, imageLabel: function (p) { var c = iconByKey(p.img); return c ? c.name : (p.n || t('imgGone')) + t('imgMissing'); }, videoLabel: function (p) { return p.n || t('vidUnnamed'); } });
     else $('pText').textContent = t('noScript');
     [].forEach.call($('pText').querySelectorAll('.ri'), function (g) { g.classList.toggle('gone', !iconByKey(g.getAttribute('data-k'))); });
     var lh = lineH(), fade = lh * FADE_LINES;
@@ -1362,6 +1647,8 @@
     document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-t')); });
     document.querySelectorAll('[data-tip]').forEach(function (el) { el.title = t(el.getAttribute('data-tip')); el.setAttribute('aria-label', el.title); });
     $('lang').textContent = t('lang');
+    $('webVer').textContent = 'v' + WEB_APP_VER + ' · ' + WEB_BUILD;
+    $('webVer').title = t('webVer', { v: WEB_APP_VER, b: WEB_BUILD });
     $('saved').title = t('savedTip');
     applyFold();
     showSaved(false);
@@ -1427,7 +1714,7 @@
     e.preventDefault();   // 不让浏览器打开这个文件
     if (!files.length) { toast(t('iconNotImage') + Array.prototype.map.call(e.dataTransfer.files, function (f) { return f.name; }).join(', ')); return; }
     var r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
-    if (r && r.startContainer.parentNode && r.startContainer.parentNode.closest && r.startContainer.parentNode.closest('.ri, .rz')) r = null;
+    if (r && r.startContainer.parentNode && r.startContainer.parentNode.closest && r.startContainer.parentNode.closest('.ri, .rv, .rz')) r = null;
     putImageFiles(files, r && $('text').contains(r.startContainer) ? r : selRange());
   });
   $('text').addEventListener('paste', function (e) {
@@ -1449,7 +1736,9 @@
     var z = e.target.closest && e.target.closest('.rz');
     if (z) { e.stopPropagation(); editPause(z); return; }
     var g = e.target.closest && e.target.closest('.ri');
-    if (g) { e.stopPropagation(); editImage(g); }
+    if (g) { e.stopPropagation(); editImage(g); return; }
+    var vg = e.target.closest && e.target.closest('.rv');
+    if (vg) { e.stopPropagation(); editVideo(vg); }
   });
   document.addEventListener('click', function (e) { if (pzMenu && !pzMenu.contains(e.target) && !$('zoomDlg').contains(e.target)) closePzMenu(); });
   document.addEventListener('selectionchange', renderEditState);
@@ -1458,6 +1747,8 @@
   [].forEach.call(document.querySelectorAll('.tb.color'), function (b) {
     b.addEventListener('click', function () { var c = b.getAttribute('data-color'); exec('foreColor', c ? R.COLORS[c] : textColor()); });
   });
+  $('tVid').addEventListener('click', function (e) { e.stopPropagation(); closePzMenu(); savedRange = selRange(); $('vidFile').click(); });
+  $('vidFile').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) insertVideoFile(f); });
   $('tImg').addEventListener('click', function (e) { e.stopPropagation(); if (pzMenu && pzMenu.classList.contains('img-menu')) closePzMenu(); else openImgMenu(); });
   [].forEach.call(document.querySelectorAll('.tb.pz'), function (b) {
     b.addEventListener('click', function () { insertPause(Number(b.getAttribute('data-sec'))); });
@@ -1491,7 +1782,8 @@
     });
     // 稿子里"去掉颜色"留下的正文色是按旧模式写的: 换模式后按存好的稿子重画一遍
     if (was && was !== (dark ? 'dark' : 'light') && find(cur) && mode === 'scripts') {
-      R.render(markupOf(find(cur)), $('text'), { editable: true, pauseLabel: pauseLabel, imageLabel: imageLabel });
+      R.render(markupOf(find(cur)), $('text'), { editable: true, pauseLabel: pauseLabel, imageLabel: imageLabel, videoLabel: videoLabel });
+      relabelVideos($('text'));
       relabelImages($('text'));
       renderEditState();
     }
@@ -1536,6 +1828,7 @@
   $('tabRehearse').addEventListener('click', function () { showTab(true); });
   $('playBtn').addEventListener('click', playToggle);
   bindPrompterGestures();
+  bindPlace();
   $('restartBtn').addEventListener('click', function () { rh.offset = 0; rh.elapsed = 0; setRunning(false); });
   $('prevBtn').addEventListener('click', function () { jump(-1); });
   $('nextBtn').addEventListener('click', function () { jump(1); });

@@ -6,7 +6,7 @@
 <title>DuoCam Narrator · 提词稿</title>
 <meta name="description" content="在电脑上写提词稿、排练，用 DuoCam Narrator 扫码导入手机。稿子只存在你的浏览器里，不会上传。">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261214d">
+<link rel="stylesheet" href="style.css?v=20261217b">
 <script>
   // 先定昼夜, 免得页面先白后黑地闪一下
   (function () { var m = 'auto'; try { m = localStorage.getItem('dcnweb.theme') || 'auto'; } catch (e) {}
@@ -19,7 +19,7 @@
   <header class="top">
     <img src="icon.png" alt="">
     <div>
-      <h1 data-t="appTitle"></h1>
+      <h1><span data-t="appTitle"></span> <span class="ver" id="webVer"></span></h1>
       <div class="sub" data-t="appSub"></div>
     </div>
     <div class="spacer"></div>
@@ -91,6 +91,8 @@
       </span>
       <span class="sep"></span>
       <button class="tb img-btn" id="tImg" type="button" data-tip="imgInsert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M5 18l5-5 3 3 2.5-2.5L20 18"/></svg><span data-t="imgBtn"></span></button>
+      <button class="tb img-btn" id="tVid" type="button" data-tip="vidInsert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="13" height="13" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg><span data-t="vidBtn"></span></button>
+      <input type="file" id="vidFile" accept="video/*" hidden>
       <span class="saved" id="saved" role="status" aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="savedText"></span></span>
     </div>
     <p class="img-note" id="imgNote" role="note" hidden></p>
@@ -136,6 +138,32 @@
       <button class="btn" id="zoomFitBtn" type="button" data-t="zoomFit"></button>
       <button class="btn" id="zoomClose" type="button" data-t="zoomClose"></button>
       <button class="btn primary" id="zoomUse" type="button" hidden></button>
+    </div>
+  </dialog>
+
+  <!-- 图片标记: 在手机预览里设位置、大小和显示秒数(1.1.8) -->
+  <dialog class="place" id="placeDlg" aria-labelledby="placeTitle">
+    <h2 id="placeTitle"></h2>
+    <div class="place-body">
+      <div class="place-stage" id="placeStage">
+        <div class="place-phone" id="placePhone">
+          <div class="place-frame" id="placeFrame">
+            <span class="place-hint" data-t="placeFrameHint"></span>
+            <div class="place-img" id="placeImg"><img id="placeImgEl" alt="" draggable="false"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="place-side">
+        <div class="place-row"><span class="place-lbl" data-t="placeRatio"></span><div class="place-seg" id="placeRatios"></div></div>
+        <div class="place-row"><span class="place-lbl" data-t="placeWhere"></span>
+          <div class="place-seg"><button class="tb" type="button" id="placeFill" aria-pressed="false" data-t="placeFill"></button><button class="tb" type="button" id="placeDefault" data-t="placeDefault"></button></div></div>
+        <div class="place-row"><span class="place-lbl" data-t="placeSize"></span><input type="range" id="placeSizeR" min="5" max="100" step="1"><b class="place-val" id="placeSizeV"></b></div>
+        <div class="place-row" id="placeSecRow"><span class="place-lbl" data-t="placeSec"></span>
+          <div class="place-seg" id="placeSecs"></div>
+          <label class="place-num"><input type="number" id="placeSecN" min="0.5" max="30" step="0.5" inputmode="decimal"><span data-t="placeSecUnit"></span></label></div>
+        <p class="place-note" id="placeNote"></p>
+        <div class="place-btns"><button class="btn" id="placeCancel" type="button" data-t="placeCancel"></button><button class="btn primary" id="placeOk" type="button" data-t="placeOk"></button></div>
+      </div>
     </div>
   </dialog>
 
@@ -207,8 +235,8 @@
   <div class="fstatus" id="fstatus"></div>
 </div>
 
-<script src="qrcode.js?v=20261214d"></script>
-<script src="rich.js?v=20261214d"></script>
-<script src="app.js?v=20261214d"></script>
+<script src="qrcode.js?v=20261217b"></script>
+<script src="rich.js?v=20261217b"></script>
+<script src="app.js?v=20261217b"></script>
 </body>
 </html>

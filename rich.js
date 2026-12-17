@@ -12,6 +12,10 @@
  *   <p 2>                    停顿 2 秒(0.5 ~ 10 秒), 提词滚到这里停住再继续
  *   <i KEY 3 名字>           图片标记: 提词滚到这里时(念到这里)记下时间, 剪辑时自动把这张图片加进视频, 显示 3 秒(0.5 ~ 30 秒)。
  *                            KEY 是图片内容的指纹(imageKey), 名字只用来显示(里面的 > 写成 &gt;)
+ *   <i KEY 3 @0.3,0.2,0.4 名字>  图片标记带位置(1.1.8, 电脑端设): 图片中心在画面的 (30%, 20%), 宽占画面宽的 40%(高按图片比例);
+ *   <i KEY 3 @f 名字>        铺满画面。没有 @ 这一项就是默认位置(画面左上角)
+ *   <v ID @0.5,0.5,0.6 名字> 视频片段标记(1.1.8): 念到这里时把这段视频叠进画面(原声压低保留), 位置写法同图片(可省略 = 铺满)。
+ *                            视频本身不进稿子(扫码传不了这么大), ID 是网页或手机随机起的编号, 手机上第一次用到时从相册选一次, 按 ID 记住
  *   <l b> / <l n>            放在行首: 这一行是项目编号(•) / 数字编号(1. 2. 3.); <l b2> / <l n2> 是缩进一级(◦ / a. b. c.)
  *   换行就是换行; 空行分段。文字里的 & 和 < 写成 &amp; 和 &lt;
  * 加粗和颜色可以套在一起: <c r><b>很重要</b></c>
@@ -59,10 +63,47 @@
     return a.toString(36) + b.toString(36);
   }
 
-  function parseImg(arg) {
-    var m = /^([0-9a-z]+)(?:\s+([0-9.]+))?(?:\s+([\s\S]*))?$/.exec(arg);
+  var POS_RE = /^@(f|[0-9.]+,[0-9.]+,[0-9.]+)$/;
+  /** 图片位置: '@f' → { f: true }; '@cx,cy,w' → { x, y, w }(都是画面比例); 写错了返回 null(默认位置) */
+  function parsePos(s) {
+    var m = POS_RE.exec(String(s || '').trim());
     if (!m) return null;
-    return { img: m[1], d: clampImgSec(m[2]), n: unesc((m[3] || '').trim()) };
+    if (m[1] === 'f') return { f: true };
+    var v = m[1].split(',').map(Number);
+    if (!v.every(function (n) { return n >= 0 && n <= 1; }) || !(v[2] > 0)) return null;
+    return { x: v[0], y: v[1], w: v[2] };
+  }
+  function posStr(pos) {
+    if (!pos) return '';
+    if (pos.f) return '@f';
+    var r = function (n) { return String(Math.round(Math.max(0, Math.min(1, Number(n) || 0)) * 1000) / 1000); };
+    return pos.w > 0 ? '@' + r(pos.x) + ',' + r(pos.y) + ',' + r(pos.w) : '';
+  }
+
+  function parseImg(arg) {
+    var m = /^([0-9a-z]+)(?:\s+([0-9.]+))?(?:\s+(@\S+))?(?:\s+([\s\S]*))?$/.exec(arg);
+    if (!m) return null;
+    var pos = parsePos(m[3]);
+    var n = (m[3] && !pos ? m[3] + ' ' : '') + (m[4] || '');
+    var p = { img: m[1], d: clampImgSec(m[2]), n: unesc(n.trim()) };
+    if (pos) p.pos = pos;
+    return p;
+  }
+
+  /** 视频标记: 'ID [@位置] [名字]' → { vid, n, pos } */
+  function parseVid(arg) {
+    var m = /^([0-9a-z]{4,24})(?:\s+(@\S+))?(?:\s+([\s\S]*))?$/.exec(arg);
+    if (!m) return null;
+    var pos = parsePos(m[2]);
+    var p = { vid: m[1], n: unesc(((m[2] && !pos ? m[2] + ' ' : '') + (m[3] || '')).trim()) };
+    if (pos) p.pos = pos;
+    return p;
+  }
+  /** 新视频标记的编号: 8 位小写字母数字 */
+  function newVid() {
+    var s = '';
+    while (s.length < 8) s += Math.floor(Math.random() * 36).toString(36);
+    return s;
   }
 
   function normList(arg) {
@@ -77,7 +118,7 @@
   function parse(markup) {
     var out = [];
     var bold = 0, colors = [];
-    var re = /<(\/?)(b|c|p|l|i)(?:\s+([^>]*))?>/g;
+    var re = /<(\/?)(b|c|p|l|i|v)(?:\s+([^>]*))?>/g;
     var last = 0, m;
     markup = String(markup || '');
     function push(text) {
@@ -99,6 +140,7 @@
       } else if (tag === 'p' && !close) out.push({ pause: clampPause(arg) });
       else if (tag === 'l' && !close) out.push({ list: normList(arg) });
       else if (tag === 'i' && !close) { var im = parseImg(arg); if (im) out.push(im); }
+      else if (tag === 'v' && !close) { var vm = parseVid(arg); if (vm) out.push(vm); }
     }
     push(markup.slice(last));
     return out;
@@ -131,7 +173,14 @@
       if (p.img) {
         setFmt(false, '');
         var nm = escName(p.n);
-        s += '<i ' + p.img + ' ' + clampImgSec(p.d) + (nm ? ' ' + nm : '') + '>';
+        var ps = posStr(p.pos);
+        s += '<i ' + p.img + ' ' + clampImgSec(p.d) + (ps ? ' ' + ps : '') + (nm ? ' ' + nm : '') + '>';
+        return;
+      }
+      if (p.vid) {
+        setFmt(false, '');
+        var vn = escName(p.n), vp = posStr(p.pos);
+        s += '<v ' + p.vid + (vp ? ' ' + vp : '') + (vn ? ' ' + vn : '') + '>';
         return;
       }
       if (!p.text) return;
@@ -160,7 +209,7 @@
     var out = [cur];
     parse(markup).forEach(function (p) {
       if (p.list) { cur.list = p.list; return; }
-      if (p.pause || p.img) { cur.parts.push(p); return; }
+      if (p.pause || p.img || p.vid) { cur.parts.push(p); return; }
       p.text.split('\n').forEach(function (t, i) {
         if (i) { cur = { list: '', parts: [] }; out.push(cur); }
         if (t) cur.parts.push({ text: t, b: p.b, c: p.c });
@@ -169,7 +218,7 @@
     var n1 = 0, n2 = 0;
     out.forEach(function (l) {
       l.mark = '';
-      var blank = !l.parts.some(function (p) { return p.pause || p.img || /\S/.test(p.text.replace(/[]/g, '')); });
+      var blank = !l.parts.some(function (p) { return p.pause || p.img || p.vid || /\S/.test(p.text.replace(/[]/g, '')); });
       if (!l.list) {
         if (!blank) { n1 = 0; n2 = 0; }
         return;
@@ -199,18 +248,23 @@
 
   /** 有没有任何格式(没有的话就不用存 rich, 当纯文字稿) */
   function hasFormat(markup) {
-    return parse(markup).some(function (p) { return p.pause || p.img || p.b || p.c || p.list; });
+    return parse(markup).some(function (p) { return p.pause || p.img || p.vid || p.b || p.c || p.list; });
   }
 
   /** 稿子里的图片标记, 按出现顺序: [{ img: KEY, d: 秒, n: 名字 }] */
   function images(markup) {
     return parse(markup).filter(function (p) { return p.img; });
   }
+  /** 稿子里的视频标记, 按出现顺序: [{ vid, n, pos }] */
+  function videos(markup) {
+    return parse(markup).filter(function (p) { return p.vid; });
+  }
   /** 图片改名: 把稿子里这张图片(key)的标记名字都换成 name, 秒数不动 */
   function renameImage(markup, key, name) {
     var nm = escName(name);
-    return String(markup || '').replace(/<i ([0-9a-z]+)((?:\s+[0-9.]+)?)(?:\s+[^>]*)?>/g, function (all, k, sec) {
-      return k === key ? '<i ' + k + sec + (nm ? ' ' + nm : '') + '>' : all;
+    return String(markup || '').replace(/<i ([0-9a-z]+)((?:\s+[0-9.]+)?)((?:\s+@\S+)?)(?:\s+[^>]*)?>/g, function (all, k, sec, pos) {
+      if (pos && !parsePos(pos)) pos = '';
+      return k === key ? '<i ' + k + sec + pos + (nm ? ' ' + nm : '') + '>' : all;
     });
   }
   /** 稿子里用到几张不同的图片 */
@@ -272,9 +326,21 @@
           g.setAttribute('data-k', p.img);
           g.setAttribute('data-d', String(p.d));
           g.setAttribute('data-n', p.n || '');
+          if (p.pos) g.setAttribute('data-pos', posStr(p.pos));
           g.textContent = opts.imageLabel ? opts.imageLabel(p) : (p.n || '?');
           if (opts.editable) g.contentEditable = 'false';
           host.appendChild(g);
+          return;
+        }
+        if (p.vid) {
+          var vg = doc.createElement('span');
+          vg.className = 'rv';
+          vg.setAttribute('data-v', p.vid);
+          vg.setAttribute('data-n', p.n || '');
+          if (p.pos) vg.setAttribute('data-pos', posStr(p.pos));
+          vg.textContent = opts.videoLabel ? opts.videoLabel(p) : (p.n || '?');
+          if (opts.editable) vg.contentEditable = 'false';
+          host.appendChild(vg);
           return;
         }
         var node;
@@ -291,7 +357,7 @@
       });
       if (line.list && !filled && opts.editable) host.appendChild(doc.createElement('br'));
       // 编辑器里最后一行是空的普通行(例如列表后面回车退出): 放一个 <br> 占住这一行, 光标才停得进去
-      var visible = line.parts.some(function (p) { return p.pause || p.img || p.text.replace(/[\uE000\uE001]/g, ''); });
+      var visible = line.parts.some(function (p) { return p.pause || p.img || p.vid || p.text.replace(/[\uE000\uE001]/g, ''); });
       if (opts.editable && !line.list && !visible && i > 0 && i === ls.length - 1) {
         host.appendChild(doc.createElement('br'));
         return;
@@ -330,7 +396,7 @@
     var parts = [];
     var atStart = true;   // 输出停在一行的开头
     function nl() { parts.push({ text: '\n', b: false, c: '' }); atStart = true; }
-    function hasContent(el) { return (el.textContent || '').replace(/[​\s]/g, '') !== '' || !!el.querySelector('.rz, .ri'); }
+    function hasContent(el) { return (el.textContent || '').replace(/[​\s]/g, '') !== '' || !!el.querySelector('.rz, .ri, .rv'); }
     function walk(node) {
       if (node.nodeType === 3) {
         var s = node.nodeValue.replace(/ /g, ' ').replace(/​/g, '');
@@ -347,7 +413,22 @@
         return;
       }
       if (node.classList.contains('ri')) {
-        if (node.getAttribute('data-k')) parts.push({ img: node.getAttribute('data-k'), d: clampImgSec(node.getAttribute('data-d')), n: node.getAttribute('data-n') || '' });
+        if (node.getAttribute('data-k')) {
+          var ip = { img: node.getAttribute('data-k'), d: clampImgSec(node.getAttribute('data-d')), n: node.getAttribute('data-n') || '' };
+          var pp = parsePos(node.getAttribute('data-pos'));
+          if (pp) ip.pos = pp;
+          parts.push(ip);
+        }
+        atStart = false;
+        return;
+      }
+      if (node.classList.contains('rv')) {
+        if (node.getAttribute('data-v')) {
+          var vp2 = { vid: node.getAttribute('data-v'), n: node.getAttribute('data-n') || '' };
+          var vpp = parsePos(node.getAttribute('data-pos'));
+          if (vpp) vp2.pos = vpp;
+          parts.push(vp2);
+        }
         atStart = false;
         return;
       }
@@ -378,7 +459,7 @@
     var parts = [];
     parse(markup).forEach(function (p) {
       if (left <= 0) return;
-      if (p.pause || p.list || p.img) { parts.push(p); return; }
+      if (p.pause || p.list || p.img || p.vid) { parts.push(p); return; }
       var s = p.text.slice(0, left);
       left -= s.length;
       parts.push({ text: s, b: p.b, c: p.c });
@@ -411,7 +492,7 @@
   /** 空的列表行补一个 <br>(不然没有高度, 光标进不去) */
   function fillEmptyItems(root) {
     [].forEach.call(root.querySelectorAll('.rl'), function (it) {
-      if (!it.textContent.replace(/​/g, '') && !it.querySelector('br, .rz, .ri')) it.appendChild(root.ownerDocument.createElement('br'));
+      if (!it.textContent.replace(/​/g, '') && !it.querySelector('br, .rz, .ri, .rv')) it.appendChild(root.ownerDocument.createElement('br'));
     });
   }
 
@@ -520,7 +601,7 @@
       var pre = doc.createRange();
       pre.selectNodeContents(it);
       pre.setEnd(r.startContainer, r.startOffset);
-      return !pre.toString().replace(/​/g, '') && !pre.cloneContents().querySelector('.rz, .ri');
+      return !pre.toString().replace(/​/g, '') && !pre.cloneContents().querySelector('.rz, .ri, .rv');
     }
     function enter() {
       if (!itemAtCaret(root)) return false;
@@ -583,7 +664,7 @@
     var doc = ed.ownerDocument, win = doc.defaultView;
     var HOLD = opts.holdMs || 380, SLOP = 6, EDGE = 48, STEP = 10;
     var d = null, eatClickUntil = 0;
-    function chipOf(t) { var c = t && t.closest ? t.closest('.ri, .rz') : null; return c && ed.contains(c) ? c : null; }
+    function chipOf(t) { var c = t && t.closest ? t.closest('.ri, .rv, .rz') : null; return c && ed.contains(c) ? c : null; }
     function scroller() { return opts.scroller || ed; }
 
     /** (x,y) 处能放的位置: 不在被拖的标记里, 落在别的标记上就放在它前面或后面 */
@@ -593,7 +674,7 @@
       else if (doc.caretPositionFromPoint) { var p = doc.caretPositionFromPoint(x, y); if (p) { r = doc.createRange(); r.setStart(p.offsetNode, p.offset); } }
       if (!r || !ed.contains(r.startContainer)) return null;
       var hit = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode;
-      var other = hit && hit.closest ? hit.closest('.ri, .rz') : null;
+      var other = hit && hit.closest ? hit.closest('.ri, .rv, .rz') : null;
       if (other === d.g) return null;
       if (other && ed.contains(other)) {
         var b = other.getBoundingClientRect();
@@ -741,6 +822,10 @@
     renameImage: renameImage,
     imageKey: imageKey,
     clampImgSec: clampImgSec,
+    parsePos: parsePos,
+    videos: videos,
+    newVid: newVid,
+    posStr: posStr,
     IMG_SEC_DEF: IMG_SEC_DEF,
     ofScript: ofScript,
     render: render,
