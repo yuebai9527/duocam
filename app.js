@@ -7,12 +7,14 @@
   // 网页版本: 配套的 App 版本 + 这次发布号(取自 index.html 里 app.js 的 ?v=, 每次发布都会改), 显示在顶栏, 一看就知道新版生效没有
   var WEB_APP_VER = '1.1.8';
   var WEB_BUILD = ((document.currentScript && document.currentScript.src || '').match(/[?&]v=([^&#]+)/) || [])[1] || 'dev';
+  // 发布号是发布那一刻(北京时间)精确到秒: 20261217203015 → 2026-12-17 20:30:15
+  var WEB_BUILD_TXT = /^\d{14}$/.test(WEB_BUILD) ? WEB_BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1-$2-$3 $4:$5:$6') : WEB_BUILD;
   function $(id) { return document.getElementById(id); }
 
   // ============================================================ 文案
   var T = {
     zh: {
-      appTitle: 'DuoCam Narrator 提词稿', appSub: '在电脑上写稿、排练，用手机扫码导入', webVer: '网页版本 {v}（发布号 {b}）',
+      appTitle: 'DuoCam Narrator 提词稿', appSub: '在电脑上写稿、排练，用手机扫码导入', webVer: '网页版本 {v}，发布于 {b}（北京时间）',
       newScript: '+ 新建提词稿', pickHint: '勾选几篇可以一次扫进手机', exportAll: '导出备份', importTxt: '导入稿子', exportTip: '把全部提词稿各存成一个 .txt 文件（只有文字，不含颜色、加粗和图片）', importTip: '把 .txt 文件导入成提词稿（可以一次选多个）', savedAuto: '已自动保存', savedAt: '已自动保存 {t}', savedFail: '没存上：浏览器空间满了', savedTip: '每改一个字都会立刻存进这个浏览器，不用手动保存（按 Ctrl+S 也行）', savedCtrlS: '已自动保存，不用手动保存',
       localNote: '<b>稿子只存在这台电脑的这个浏览器里</b>，不会上传到任何地方。<b>清除浏览器数据、换电脑或换浏览器都会看不到</b>，请定期点“导出备份”。',
       titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…（截图可以直接 Ctrl+V 粘贴进来）', untitled: '未命名',
@@ -24,8 +26,7 @@
       imgAutoNote1: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
       imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
       imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', foldOpen: '展开右栏（扫码导入 / 排练预览）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgRenamedNum: '这个名字已有别的图片在用，改成了“{name}”。', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
-      vidBtn: '视频', vidInsert: '在光标处插入一段视频：念到这里时，这段视频叠在画面上播放（原声压低保留）。视频本身不随二维码传，手机上第一次用到这篇稿子时从相册选一次。手机 App 需要 1.1.8 或更新版本。',
-      vidTag: '视频', vidUnnamed: '视频', vidPlace: '位置', vidWin: '小窗', vidRename: '改名', vidInserted: '已插入视频“{name}”。视频不随二维码传：手机上第一次用到这篇稿子时，从相册里选这段视频（需要 App 1.1.8 或更新版本）。', vidBad: '读不出这个视频，换一个试试。', vidMenuNote: '念到这里时这段视频从头播到尾，叠在画面上，原声压低保留。手机上第一次用到这篇稿子时，要从相册里选这段视频。', placeVidTitle: '视频“{name}”的位置和大小', placeVidNote: '默认铺满画面。点“小窗”后可以拖动改位置、拖四个角改大小。录完在手机剪辑页里还能再调。',
+      vidTag: '视频', vidUnnamed: '视频', vidPlace: '位置', vidWin: '小窗', vidRename: '改名', vidMenuNote: '念到这里时这段视频从头播到尾，叠在画面上，原声压低保留。手机上第一次用到这篇稿子时，要从相册里选这段视频。', placeVidTitle: '视频“{name}”的位置和大小', placeVidNote: '默认铺满画面。点“小窗”后可以拖动改位置、拖四个角改大小。录完在手机剪辑页里还能再调。',
       imgPlace: '位置和时长', placeTitle: '“{name}”的位置、大小和显示时长', placeFrameHint: '视频画面', placeRatio: '预览画幅', placeWhere: '位置', placeFill: '铺满画面', placeDefault: '默认（左上角）', placeSize: '大小', placeSec: '显示', placeSecUnit: '秒', placeOk: '保存', placeCancel: '取消',
       placeNote: '拖动图片改位置，拖四个角改大小。位置和大小按画面比例记，录成别的画幅也会放在差不多的地方；录完在手机剪辑页里还能再调。手机 App 需要 1.1.8 或更新版本才会按这里摆放；旧版本仍放在左上角，标记名字前会多出一串数字。', placeNoteDef: '现在是默认位置（画面左上角）。拖一下图片就改成你定的位置。', placeNoteFill: '铺满：图片盖住整个画面，按画面比例居中裁掉多出的部分。', imgPosTag: '已定位', imgPosFillTag: '铺满',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
@@ -68,7 +69,7 @@
       localNoteIcons: '<b>图片只存在这台电脑的这个浏览器里</b>，不会上传到任何地方。<b>清除浏览器数据会一起删掉</b>，原图请自己留一份。'
     },
     en: {
-      appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app', webVer: 'Web version {v} (build {b})',
+      appTitle: 'DuoCam Narrator Scripts', appSub: 'Write and rehearse on your computer, scan into the app', webVer: 'Web version {v}, published {b} (Beijing time)',
       newScript: '+ New script', pickHint: 'Tick several to scan them in one go', exportAll: 'Export backup', importTxt: 'Import', exportTip: 'Save every script as its own .txt file (text only, no colours, bold or images)', importTip: 'Turn .txt files into scripts (you can pick several)', savedAuto: 'Saved automatically', savedAt: 'Saved automatically {t}', savedFail: 'Not saved: browser storage is full', savedTip: 'Every change is saved in this browser right away, so there is nothing to save by hand (Ctrl+S works too)', savedCtrlS: 'Already saved automatically',
       localNote: '<b>Scripts are kept only in this browser on this computer</b> and are never uploaded. <b>Clearing browser data, or switching computer or browser, means you won’t see them</b>, so use Export backup now and then.',
       titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say… (paste screenshots straight in with Ctrl+V)', untitled: 'Untitled',
@@ -80,8 +81,7 @@
       imgAutoNote1: 'This script has {n} image. When you record with it in the phone app, the moment you read it is noted and the image appears at that moment in the top-left corner: you see it in the preview, saved and shared videos include it (Pro), and Edit lets you drag it.',
       imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted and the images appear at those moments in the top-left corner: you see them in the preview, saved and shared videos include them (Pro), and Edit lets you drag them.',
       imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', foldOpen: 'Show the panel (scan into app / rehearse)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgRenamedNum: 'That name is taken by another image, so it is now "{name}".', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
-      vidBtn: 'Video', vidInsert: 'Insert a video at the cursor: when you read this spot, the video plays over the picture with its own sound turned down. The video itself doesn’t travel in the QR code; pick it from the album on the phone the first time you use this script. Needs the phone app 1.1.8 or later.',
-      vidTag: 'video', vidUnnamed: 'Video', vidPlace: 'Place', vidWin: 'Small window', vidRename: 'Rename', vidInserted: 'Inserted video "{name}". The video doesn’t travel in the QR code: the first time you use this script on the phone, pick this video from the album (needs app 1.1.8 or later).', vidBad: 'That video couldn’t be read. Try another one.', vidMenuNote: 'When you read this spot, this video plays to its end over the picture, with its own sound turned down. Pick it from the album on the phone the first time you use this script.', placeVidTitle: 'Place and size for video "{name}"', placeVidNote: 'Full screen by default. Choose "Small window" to drag it around and resize it from a corner. You can still adjust it in the phone editor.',
+      vidTag: 'video', vidUnnamed: 'Video', vidPlace: 'Place', vidWin: 'Small window', vidRename: 'Rename', vidMenuNote: 'When you read this spot, this video plays to its end over the picture, with its own sound turned down. Pick it from the album on the phone the first time you use this script.', placeVidTitle: 'Place and size for video "{name}"', placeVidNote: 'Full screen by default. Choose "Small window" to drag it around and resize it from a corner. You can still adjust it in the phone editor.',
       imgPlace: 'Place & time', placeTitle: 'Place, size and time for "{name}"', placeFrameHint: 'Video', placeRatio: 'Preview shape', placeWhere: 'Place', placeFill: 'Full screen', placeDefault: 'Default (top left)', placeSize: 'Size', placeSec: 'Show for', placeSecUnit: 's', placeOk: 'Save', placeCancel: 'Cancel',
       placeNote: 'Drag the image to move it; drag a corner to resize. Place and size are kept as a share of the picture, so other video shapes put it in about the same spot. You can still adjust it in the phone editor. Needs the phone app 1.1.8 or later; older versions keep it at the top left and show some numbers before its name.', placeNoteDef: 'This is the default place (top left of the picture). Drag the image to set your own.', placeNoteFill: 'Full screen: the image covers the whole picture, trimmed evenly to fit its shape.', imgPosTag: 'placed', imgPosFillTag: 'full screen',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
@@ -164,53 +164,6 @@
       g.classList.toggle('has-th', !!(v && v.thumb));
       if (v && v.thumb) g.style.setProperty('--ri-img', 'url("' + v.thumb + '")'); else g.style.removeProperty('--ri-img');
     });
-  }
-  /** 读视频文件的尺寸、时长和第 0.5 秒的小缩略图(不上传, 只在本机) */
-  function probeVideo(file) {
-    return new Promise(function (resolve, reject) {
-      var url = URL.createObjectURL(file), v = document.createElement('video');
-      var done = function (x, err) { URL.revokeObjectURL(url); if (err) reject(err); else resolve(x); };
-      v.muted = true; v.preload = 'auto';
-      v.onerror = function () { done(null, new Error('bad video')); };
-      v.onloadedmetadata = function () {
-        if (!v.videoWidth || !v.videoHeight) { done(null, new Error('bad video')); return; }
-        v.currentTime = Math.min(0.5, (v.duration || 1) / 2);
-      };
-      v.onseeked = function () {
-        var k = Math.min(1, 240 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(v.videoWidth * k)); c.height = Math.max(1, Math.round(v.videoHeight * k));
-        var thumb = '';
-        try { c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); thumb = c.toDataURL('image/jpeg', 0.7); } catch (e) { thumb = ''; }
-        done({ w: v.videoWidth, h: v.videoHeight, dur: Math.round((v.duration || 0) * 1000), thumb: thumb });
-      };
-      v.src = url;
-    });
-  }
-  function insertVideoFile(file) {
-    var range = savedRange || selRange();
-    probeVideo(file).then(function (info) {
-      var id = R.newVid();
-      var name = String(file.name || '').replace(/\.[^.]+$/, '').replace(/\s+/g, ' ').trim().slice(0, 40) || t('vidUnnamed');
-      saveVid(id, { name: name, w: info.w, h: info.h, dur: info.dur, thumb: info.thumb, at: Date.now() });
-      var ed = $('text');
-      if (!range || !ed.contains(range.startContainer)) { range = document.createRange(); range.selectNodeContents(ed); range.collapse(false); }
-      var g = document.createElement('span');
-      g.className = 'rv';
-      g.contentEditable = 'false';
-      g.setAttribute('data-v', id);
-      g.setAttribute('data-n', name);
-      range.deleteContents();
-      range.insertNode(g);
-      var after = document.createTextNode('\u200b');
-      g.parentNode.insertBefore(after, g.nextSibling);
-      relabelVideos(ed);
-      ed.focus();
-      var r = document.createRange(); r.setStart(after, 1); r.collapse(true);
-      var sel = document.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      savedRange = null;
-      onEdit();
-      toast(t('vidInserted', { name: name }));
-    }).catch(function () { toast(t('vidBad')); });
   }
   /** 点视频标记: 位置、改名、删除 */
   function editVideo(g) {
@@ -1647,8 +1600,8 @@
     document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-t')); });
     document.querySelectorAll('[data-tip]').forEach(function (el) { el.title = t(el.getAttribute('data-tip')); el.setAttribute('aria-label', el.title); });
     $('lang').textContent = t('lang');
-    $('webVer').textContent = 'v' + WEB_APP_VER + ' · ' + WEB_BUILD;
-    $('webVer').title = t('webVer', { v: WEB_APP_VER, b: WEB_BUILD });
+    $('webVer').textContent = 'v' + WEB_APP_VER + ' · ' + WEB_BUILD_TXT;
+    $('webVer').title = t('webVer', { v: WEB_APP_VER, b: WEB_BUILD_TXT });
     $('saved').title = t('savedTip');
     applyFold();
     showSaved(false);
@@ -1747,8 +1700,6 @@
   [].forEach.call(document.querySelectorAll('.tb.color'), function (b) {
     b.addEventListener('click', function () { var c = b.getAttribute('data-color'); exec('foreColor', c ? R.COLORS[c] : textColor()); });
   });
-  $('tVid').addEventListener('click', function (e) { e.stopPropagation(); closePzMenu(); savedRange = selRange(); $('vidFile').click(); });
-  $('vidFile').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) insertVideoFile(f); });
   $('tImg').addEventListener('click', function (e) { e.stopPropagation(); if (pzMenu && pzMenu.classList.contains('img-menu')) closePzMenu(); else openImgMenu(); });
   [].forEach.call(document.querySelectorAll('.tb.pz'), function (b) {
     b.addEventListener('click', function () { insertPause(Number(b.getAttribute('data-sec'))); });
