@@ -27,7 +27,14 @@ header.top img { width: 32px; height: 32px; border-radius: 8px; }
 header.top h1 { font-size: 17px; margin: 0; font-weight: 650; }
 header.top .sub { color: var(--muted); font-size: 13px; }
 header.top .ver { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11.5px; font-weight: 500; vertical-align: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) { header.top .ver { display: inline-block; margin: 2px 0 0; white-space: normal; } }
+/* 窄屏: 图标+标题占满第一行(标题不从词中间断开), 主题和语言按钮换到第二行靠右; 版本号单独一行、不从中间断开 */
+@media (max-width: 560px) {
+  header.top { flex-wrap: wrap; row-gap: 6px; }
+  header.top > img + div { flex: 1 1 calc(100% - 44px); min-width: 0; }
+  header.top .spacer { display: none; }
+  header.top .theme { margin-left: auto; }
+  header.top .ver { display: table; margin: 3px 0 0; }
+}
 .spacer { flex: 1; }
 .store { display: flex; gap: 8px; }
 .store a { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-size: 13px; padding: 5px 11px 5px 9px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
@@ -282,6 +289,7 @@ html:has(.zoom[open]) { overflow: hidden; }   /* 看大图时页面不滚, 也�
 .place-img.fill { cursor: default; outline-color: transparent; }
 .place-img img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .place-img.fill img { object-fit: cover; }
+.place-img.noimg { background: rgba(150, 110, 255, .35); }
 .place-img i { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
 .place-img.fill i { display: none; }
 .place-img i[data-c="nw"] { left: -8px; top: -8px; cursor: nwse-resize; }

@@ -46,8 +46,10 @@
   }
 
   function clampImgSec(n) {
-    n = Math.round(Number(n) * 2) / 2;
-    if (!(n > 0) || !isFinite(n)) n = n === Infinity ? IMG_SEC_MAX : IMG_SEC_DEF;
+    var raw = Number(n);
+    n = Math.round(raw * 2) / 2;
+    // 填得太小(如 0.2 秒)取最短 0.5 秒, 不悄悄换成默认 8 秒
+    if (!(n > 0) || !isFinite(n)) n = n === Infinity ? IMG_SEC_MAX : (raw > 0 ? IMG_SEC_MIN : IMG_SEC_DEF);
     return Math.max(IMG_SEC_MIN, Math.min(IMG_SEC_MAX, n));
   }
 

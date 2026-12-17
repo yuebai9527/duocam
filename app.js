@@ -20,13 +20,13 @@
       titlePh: '标题（手机上同名的稿子会被替换）', textPh: '把要说的话写在这里…（截图可以直接 Ctrl+V 粘贴进来）', untitled: '未命名',
       bullets: '项目编号', numbers: '数字编号', indent: '增加缩进（Tab）', outdent: '减少缩进（Shift+Tab）',
       bold: '加粗', yellow: '黄色', red: '红色', green: '绿色', blue: '蓝色', noColor: '去掉颜色', pause: '停顿',
-      fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，这张图片就会出现在画面左上角，点它可以改显示几秒或删除。截图按 Ctrl+V 直接粘贴，或把图片文件拖进来，就插在光标（或松手）的位置，同时存进“图片”页。',
+      fmtHint: '选中文字后点加粗或颜色；列表行回车接着编号，空行回车结束列表。停顿插在光标处，提词滚到那里会停几秒，点停顿可以改秒数或删除。图片也插在光标处：录制时念到这里，这张图片就会出现在画面上（默认左上角），点它可以设位置、大小、显示几秒或删除。截图按 Ctrl+V 直接粘贴，或把图片文件拖进来，就插在光标（或松手）的位置，同时存进“图片”页。',
       imgBtn: '图片', imgInsert: '在光标处插入图片：念到这里时，图片会加进视频。截图也可以直接按 Ctrl+V 粘贴，或把图片文件拖进来', imgPickTitle: '插入图片（念到这里时自动加进视频）',
-      imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以改秒数。手机 App 需要 1.1.6 或更新版本。',
-      imgAutoNote1: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
-      imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，图片会出现在那一刻的画面左上角：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
+      imgPickEmpty: '还没有图片。先切到左上角的“图片”，把图片加进来。', imgPickNote: '默认显示 {s} 秒，放在画面左上角；插入后点它可以设位置、大小和秒数。手机 App 需要 1.1.6 或更新版本（按设好的位置摆放需要 1.1.8）。',
+      imgAutoNote1: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，图片会在那一刻出现在画面上（没设位置就在左上角）：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
+      imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，图片会在那一刻出现在画面上（没设位置就在左上角）：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
       imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', foldOpen: '展开右栏（扫码导入 / 排练预览）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgRenamedNum: '这个名字已有别的图片在用，改成了“{name}”。', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
-      vidTag: '视频', vidUnnamed: '视频', vidPlace: '位置', vidRename: '改名', vidMenuNote: '念到这里时这段视频从头播到尾，叠在画面上，原声压低保留。手机上第一次用到这篇稿子时，要从相册里选这段视频。', placeVidTitle: '视频“{name}”的位置和大小', placeVidNote: '默认放在画面正中，宽度占一半。拖动改位置，拖四个角改大小，也可以铺满画面。录完在手机剪辑页里还能再调。',
+      vidTag: '视频', vidUnnamed: '视频', vidPlace: '位置', vidRename: '改名', vidMenuNote: '念到这里时这段视频从头播到尾，叠在画面上，原声压低保留。手机上第一次用到这篇稿子时，要从相册里选这段视频。', placeVidTitle: '视频“{name}”的位置和大小', placeVidNote: '默认放在画面正中，宽度占一半。拖动改位置，拖四个角改大小，也可以铺满画面。录完在手机剪辑页里还能再调。', placeVidNoteFill: '铺满：视频盖住整个画面。录完在手机剪辑页里还能再调。',
       imgPlace: '位置和时长', placeTitle: '“{name}”的位置、大小和显示时长', placeFrameHint: '视频画面', placeRatio: '预览画幅', placeWhere: '位置', placeFill: '铺满画面', placeDefault: '默认（左上角）', placeSize: '大小', placeSec: '显示', placeSecUnit: '秒', placeOk: '保存', placeCancel: '取消',
       placeNote: '拖动图片改位置，拖四个角改大小。位置和大小按画面比例记，录成别的画幅也会放在差不多的地方；录完在手机剪辑页里还能再调。手机 App 需要 1.1.8 或更新版本才会按这里摆放；旧版本仍放在左上角，标记名字前会多出一串数字。', placeNoteDef: '现在是默认位置（画面左上角）。拖一下图片就改成你定的位置。', placeNoteFill: '铺满：图片盖住整个画面，按画面比例居中裁掉多出的部分。', imgPosTag: '已定位', imgPosFillTag: '铺满',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
@@ -52,11 +52,11 @@
       modeScripts: '提词稿', modeIcons: '图片',
       iconAdd: '+ 添加图片', iconPickHint: '勾选几个可以一次扫进手机',
       dropTitle: '把图片拖到这里，或点这里选择', dropText: '也可以直接粘贴（Ctrl+V）。PNG、JPG、WebP、SVG、GIF 都可以。程序会自动缩小、压缩到 20K 字节以内（最长边不超过 1080 像素），透明背景会保留；压缩后先给你看效果，再决定用不用。',
-      iconHint: '图片导入手机后，剪辑视频时点“图片”→“+ 添加图片”就能选用，叠加在画面上。',
+      iconHint: '图片导入手机后，剪辑视频时点“媒体”→“+ 添加”就能选用，叠加在画面上。',
       iconNamePh: '图片名称（手机上有同名的不会覆盖，会加编号另存）', iconDelete: '删除这张图片', iconDeleteAsk: '删除这张图片？删除后无法恢复。',
       iconInfo: '{w}×{h} 像素 · {kb} KB · {fmt}',
       step1Icons: '在左边添加图片；想一次导入几个，就在列表里勾选。',
-      step2Icons: '手机打开 DuoCam Narrator，剪辑视频时点<b>图片</b>→<b>+ 添加图片</b>→<b>扫码导入图片</b>。',
+      step2Icons: '手机打开 DuoCam Narrator，剪辑视频时点<b>媒体</b>→<b>+ 添加</b>→<b>扫码导入图片</b>。',
       whatIcon: '将导入图片：<b>{t}</b>', whatIcons: '将导入勾选的 <b>{n} 张图片</b>',
       iconEmpty: '添加图片后，这里会出现二维码。', cycle: '转一圈约 {s} 秒',
       iconTooMany: '勾选的图片合计 {kb} KB，太多了，一次最多 {max} KB，请少勾几个。',
@@ -75,13 +75,13 @@
       titlePh: 'Title (replaces a phone script with the same title)', textPh: 'Write what you want to say… (paste screenshots straight in with Ctrl+V)', untitled: 'Untitled',
       bullets: 'Bulleted list', numbers: 'Numbered list', indent: 'Indent (Tab)', outdent: 'Outdent (Shift+Tab)',
       bold: 'Bold', yellow: 'Yellow', red: 'Red', green: 'Green', blue: 'Blue', noColor: 'No color', pause: 'Pause',
-      fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, the image appears in the top-left of the video. Click it to change how long it shows or to delete it. Paste a screenshot with Ctrl+V or drag an image file in, and it goes where the cursor is (or where you drop it) and is also kept on the Images tab.',
+      fmtHint: 'Select text, then tap Bold or a color. In a list, Enter starts the next item; Enter on an empty item ends the list. A pause goes where the cursor is: the teleprompter stops there for a few seconds. Click a pause to change or delete it. An image also goes where the cursor is: when you read that spot while recording, the image appears in the video (top left by default). Click it to set its place, size and time, or to delete it. Paste a screenshot with Ctrl+V or drag an image file in, and it goes where the cursor is (or where you drop it) and is also kept on the Images tab.',
       imgBtn: 'Image', imgInsert: 'Insert an image at the cursor: it is added to the video when you read this spot. You can also paste a screenshot with Ctrl+V or drag an image file in', imgPickTitle: 'Insert image (added to the video when you read this spot)',
-      imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to change the time. Needs the phone app 1.1.6 or later.',
-      imgAutoNote1: 'This script has {n} image. When you record with it in the phone app, the moment you read it is noted and the image appears at that moment in the top-left corner: you see it in the preview, saved and shared videos include it (Pro), and Edit lets you drag it.',
-      imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted and the images appear at those moments in the top-left corner: you see them in the preview, saved and shared videos include them (Pro), and Edit lets you drag them.',
+      imgPickEmpty: 'No images yet. Switch to Images at the top left and add some first.', imgPickNote: 'Shows for {s} s at the top left of the picture; click it after inserting to set its place, size and time. Needs the phone app 1.1.6 or later (1.1.8 for the place you set).',
+      imgAutoNote1: 'This script has {n} image. When you record with it in the phone app, the moment you read it is noted and the image appears at that moment (top left unless you set a place): you see it in the preview, saved and shared videos include it (Pro), and Edit lets you drag it.',
+      imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted and the images appear at those moments (top left unless you set a place): you see them in the preview, saved and shared videos include them (Pro), and Edit lets you drag them.',
       imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', foldOpen: 'Show the panel (scan into app / rehearse)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgRenamedNum: 'That name is taken by another image, so it is now "{name}".', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
-      vidTag: 'video', vidUnnamed: 'Video', vidPlace: 'Place', vidRename: 'Rename', vidMenuNote: 'When you read this spot, this video plays to its end over the picture, with its own sound turned down. Pick it from the album on the phone the first time you use this script.', placeVidTitle: 'Place and size for video "{name}"', placeVidNote: 'By default it sits in the middle at half the width. Drag it to move it, drag a corner to resize it, or fill the frame. You can still adjust it in the phone editor.',
+      vidTag: 'video', vidUnnamed: 'Video', vidPlace: 'Place', vidRename: 'Rename', vidMenuNote: 'When you read this spot, this video plays to its end over the picture, with its own sound turned down. Pick it from the album on the phone the first time you use this script.', placeVidTitle: 'Place and size for video "{name}"', placeVidNote: 'By default it sits in the middle at half the width. Drag it to move it, drag a corner to resize it, or fill the frame. You can still adjust it in the phone editor.', placeVidNoteFill: 'Full screen: the video covers the whole picture. You can still adjust it in the phone editor.',
       imgPlace: 'Place & time', placeTitle: 'Place, size and time for "{name}"', placeFrameHint: 'Video', placeRatio: 'Preview shape', placeWhere: 'Place', placeFill: 'Full screen', placeDefault: 'Default (top left)', placeSize: 'Size', placeSec: 'Show for', placeSecUnit: 's', placeOk: 'Save', placeCancel: 'Cancel',
       placeNote: 'Drag the image to move it; drag a corner to resize. Place and size are kept as a share of the picture, so other video shapes put it in about the same spot. You can still adjust it in the phone editor. Needs the phone app 1.1.8 or later; older versions keep it at the top left and show some numbers before its name.', placeNoteDef: 'This is the default place (top left of the picture). Drag the image to set your own.', placeNoteFill: 'Full screen: the image covers the whole picture, trimmed evenly to fit its shape.', imgPosTag: 'placed', imgPosFillTag: 'full screen',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
@@ -107,11 +107,11 @@
       modeScripts: 'Scripts', modeIcons: 'Images',
       iconAdd: '+ Add images', iconPickHint: 'Tick several to scan them in one go',
       dropTitle: 'Drop images here, or click to choose', dropText: 'You can also paste (Ctrl+V). PNG, JPG, WebP, SVG and GIF all work. Each image is shrunk and compressed to under 20 KB (longest side up to 1080 px), keeping transparency. You see the result before it is added.',
-      iconHint: 'Once an image is on the phone, tap Image → + Add image while editing a video to put it on the picture.',
+      iconHint: 'Once an image is on the phone, tap Media → + Add while editing a video to put it on the picture.',
       iconNamePh: 'Image name (a same-name image on the phone is kept; this one gets a number)', iconDelete: 'Delete image', iconDeleteAsk: 'Delete this image? This can’t be undone.',
       iconInfo: '{w}×{h} px · {kb} KB · {fmt}',
       step1Icons: 'Add images on the left. To import several at once, tick them in the list.',
-      step2Icons: 'On your phone, open DuoCam Narrator. While editing a video, tap <b>Image</b> → <b>+ Add image</b> → <b>Scan images in</b>.',
+      step2Icons: 'On your phone, open DuoCam Narrator. While editing a video, tap <b>Media</b> → <b>+ Add</b> → <b>Scan images in</b>.',
       whatIcon: 'Imports image: <b>{t}</b>', whatIcons: 'Imports the <b>{n} ticked images</b>',
       iconEmpty: 'A QR code appears here once you add an image.', cycle: 'One round takes about {s} s.',
       iconTooMany: 'The ticked images add up to {kb} KB, more than the {max} KB one scan can take. Untick a few.',
@@ -647,12 +647,17 @@
     $('placeSecRow').hidden = pl.video;
     $('placeDefault').hidden = pl.video;
     $('placeFill').textContent = t('placeFill');
-    $('placeImgEl').src = c.data;
+    // 没有缩略图(旧视频标记)时不放空 src, 否则显示破图标; 用一块紫色代替
+    if (c.data) $('placeImgEl').src = c.data; else $('placeImgEl').removeAttribute('src');
+    $('placeImgEl').hidden = !c.data;
+    $('placeImg').classList.toggle('noimg', !c.data);
     $('placeSecN').value = String(pl.sec);
     var dlg = $('placeDlg');
     if (!dlg.open) dlg.showModal();
     plRender();
-    $('placeOk').focus();
+    // 窄屏时弹窗要上下滚: 焦点放保存但不滚过去, 先看到预览和图片
+    $('placeOk').focus({ preventScroll: true });
+    dlg.scrollTop = 0;
   }
   function plRender() {
     if (!pl.c) return;
@@ -679,7 +684,9 @@
     $('placeSizeV').textContent = Math.round(b[2] * 100) + '%';
     [].forEach.call($('placeRatios').children, function (x, i) { x.classList.toggle('cur', i === pl.ratio); });
     [].forEach.call($('placeSecs').children, function (x) { x.classList.toggle('cur', Number(x.getAttribute('data-s')) === pl.sec); });
-    $('placeNote').textContent = pl.video ? t('placeVidNote') : (pl.pos ? (pl.pos.f ? t('placeNoteFill') + ' ' : '') : t('placeNoteDef') + ' ') + t('placeNote');
+    var note = t('placeNote');
+    if (pl.pos && pl.pos.f) note = note.replace(/^[^。.]*[。.]\s*/, '');   // 铺满时不能拖, 去掉"拖动…改大小"那句
+    $('placeNote').textContent = pl.video ? t(pl.pos && pl.pos.f ? 'placeVidNoteFill' : 'placeVidNote') : (pl.pos ? (pl.pos.f ? t('placeNoteFill') + ' ' : '') : t('placeNoteDef') + ' ') + note;
   }
   function plSave() {
     var g = pl.g;
