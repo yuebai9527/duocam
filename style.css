@@ -312,6 +312,8 @@ html:has(.zoom[open]) { overflow: hidden; }   /* 看大图时页面不滚, 也�
 @media (max-width: 720px) {
   .place-body { flex-direction: column; }
   .place-stage { height: 52vh; flex: none; }
+  /* 窄屏弹窗要上下滚: 保存/取消贴在弹窗底部, 不用滚到底才看见 */
+  .place-btns { position: sticky; bottom: -18px; margin: 0 -20px -18px; padding: 10px 20px 14px; background: var(--panel); border-top: 1px solid var(--line); }
 }
 .cmp figcaption { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 13.5px; color: var(--muted); }
 .cmp figcaption b { color: var(--text); }

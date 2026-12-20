@@ -28,7 +28,7 @@
       imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', foldOpen: '展开右栏（扫码导入 / 排练预览）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgRenamedNum: '这个名字已有别的图片在用，改成了“{name}”。', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
       vidTag: '视频', vidUnnamed: '视频', vidPlace: '位置', vidRename: '改名', vidMenuNote: '念到这里时这段视频从头播到尾，叠在画面上，原声压低保留。手机上第一次用到这篇稿子时，要从相册里选这段视频。', placeVidTitle: '视频“{name}”的位置和大小', placeVidNote: '默认放在画面正中，宽度占一半。拖动改位置，拖四个角改大小，也可以铺满画面。录完在手机剪辑页里还能再调。', placeVidNoteFill: '铺满：视频盖住整个画面。录完在手机剪辑页里还能再调。',
       imgPlace: '位置和时长', placeTitle: '“{name}”的位置、大小和显示时长', placeFrameHint: '视频画面', placeRatio: '预览画幅', placeWhere: '位置', placeFill: '铺满画面', placeDefault: '默认（左上角）', placeSize: '大小', placeSec: '显示', placeSecUnit: '秒', placeOk: '保存', placeCancel: '取消',
-      placeNote: '拖动图片改位置，拖四个角改大小。位置和大小按画面比例记，录成别的画幅也会放在差不多的地方；录完在手机剪辑页里还能再调。手机 App 需要 1.1.8 或更新版本才会按这里摆放；旧版本仍放在左上角，标记名字前会多出一串数字。', placeNoteDef: '现在是默认位置（画面左上角）。拖一下图片就改成你定的位置。', placeNoteFill: '铺满：图片盖住整个画面，按画面比例居中裁掉多出的部分。', imgPosTag: '已定位', imgPosFillTag: '铺满',
+      placeNote: '拖动图片改位置，拖四个角改大小。位置和大小按画面比例记，录成别的画幅也会放在差不多的地方；录完在手机剪辑页里还能再调。手机 App 需要 1.1.8 或更新版本才会按这里摆放；旧版本仍放在左上角，标记名字前会多出一串数字。', placeNoteDef: '现在是默认位置（画面左上角）。', placeNoteFill: '铺满：图片盖住整个画面，按画面比例居中裁掉多出的部分。', imgPosTag: '已定位', imgPosFillTag: '铺满',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
@@ -83,7 +83,7 @@
       imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', foldOpen: 'Show the panel (scan into app / rehearse)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgRenamedNum: 'That name is taken by another image, so it is now "{name}".', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
       vidTag: 'video', vidUnnamed: 'Video', vidPlace: 'Place', vidRename: 'Rename', vidMenuNote: 'When you read this spot, this video plays to its end over the picture, with its own sound turned down. Pick it from the album on the phone the first time you use this script.', placeVidTitle: 'Place and size for video "{name}"', placeVidNote: 'By default it sits in the middle at half the width. Drag it to move it, drag a corner to resize it, or fill the frame. You can still adjust it in the phone editor.', placeVidNoteFill: 'Full screen: the video covers the whole picture. You can still adjust it in the phone editor.',
       imgPlace: 'Place & time', placeTitle: 'Place, size and time for "{name}"', placeFrameHint: 'Video', placeRatio: 'Preview shape', placeWhere: 'Place', placeFill: 'Full screen', placeDefault: 'Default (top left)', placeSize: 'Size', placeSec: 'Show for', placeSecUnit: 's', placeOk: 'Save', placeCancel: 'Cancel',
-      placeNote: 'Drag the image to move it; drag a corner to resize. Place and size are kept as a share of the picture, so other video shapes put it in about the same spot. You can still adjust it in the phone editor. Needs the phone app 1.1.8 or later; older versions keep it at the top left and show some numbers before its name.', placeNoteDef: 'This is the default place (top left of the picture). Drag the image to set your own.', placeNoteFill: 'Full screen: the image covers the whole picture, trimmed evenly to fit its shape.', imgPosTag: 'placed', imgPosFillTag: 'full screen',
+      placeNote: 'Drag the image to move it; drag a corner to resize. Place and size are kept as a share of the picture, so other video shapes put it in about the same spot. You can still adjust it in the phone editor. Needs the phone app 1.1.8 or later; older versions keep it at the top left and show some numbers before its name.', placeNoteDef: 'This is the default place (top left of the picture).', placeNoteFill: 'Full screen: the image covers the whole picture, trimmed evenly to fit its shape.', imgPosTag: 'placed', imgPosFillTag: 'full screen',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
@@ -424,6 +424,7 @@
     sel.addRange(r);
     savedRange = null;
     onEdit();
+    return g;
   }
   // 点"图片": 弹出图片库选一张
   var savedRange = null;
@@ -684,9 +685,9 @@
     $('placeSizeV').textContent = Math.round(b[2] * 100) + '%';
     [].forEach.call($('placeRatios').children, function (x, i) { x.classList.toggle('cur', i === pl.ratio); });
     [].forEach.call($('placeSecs').children, function (x) { x.classList.toggle('cur', Number(x.getAttribute('data-s')) === pl.sec); });
-    var note = t('placeNote');
+    var note = t('placeNote'), sp = lang === 'zh' ? '' : ' ';   // 中文句号后不加空格
     if (pl.pos && pl.pos.f) note = note.replace(/^[^。.]*[。.]\s*/, '');   // 铺满时不能拖, 去掉"拖动…改大小"那句
-    $('placeNote').textContent = pl.video ? t(pl.pos && pl.pos.f ? 'placeVidNoteFill' : 'placeVidNote') : (pl.pos ? (pl.pos.f ? t('placeNoteFill') + ' ' : '') : t('placeNoteDef') + ' ') + note;
+    $('placeNote').textContent = pl.video ? t(pl.pos && pl.pos.f ? 'placeVidNoteFill' : 'placeVidNote') : (pl.pos ? (pl.pos.f ? t('placeNoteFill') + sp : '') : t('placeNoteDef') + sp) + note;
   }
   function plSave() {
     var g = pl.g;
@@ -733,7 +734,17 @@
     });
     $('placeOk').addEventListener('click', plSave);
     $('placeCancel').addEventListener('click', function () { $('placeDlg').close(); });
-    $('placeDlg').addEventListener('close', function () { pl.g = null; pl.drag = null; });
+    // 关掉后光标放回这个标记后面: 用鼠标点保存/取消时选区会停在按钮文字上, 接着打的字就丢了
+    $('placeDlg').addEventListener('close', function () {
+      var g = pl.g, ed = $('text');
+      pl.g = null; pl.drag = null;
+      if (!g || !g.isConnected || !ed.contains(g)) return;
+      var r = document.createRange(), nx = g.nextSibling;
+      if (nx && nx.nodeType === 3 && nx.data.charAt(0) === '\u200b') r.setStart(nx, 1); else r.setStartAfter(g);
+      r.collapse(true);
+      ed.focus({ preventScroll: true });
+      var sel = document.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    });
     window.addEventListener('resize', function () { if ($('placeDlg').open) plRender(); });
     var el = $('placeImg');
     el.addEventListener('pointerdown', function (e) {
@@ -1659,8 +1670,10 @@
       pasting = false;
       if (!added.length) return;
       savedRange = range;
-      added.forEach(function (c) { insertImage(c); });
+      var gs = added.map(function (c) { return insertImage(c); });
       renderIconList();
+      // 粘贴/拖进一张图片并点了"使用": 接着直接设置位置、大小和时长(取消就是默认左上角、8 秒)
+      if (files.length === 1 && added.length === 1) openPlace(gs[0], added[0]);
     }, function () { ed.classList.remove('busy'); pasting = false; });
   }
   $('text').addEventListener('dragover', function (e) {
