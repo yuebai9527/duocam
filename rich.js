@@ -29,6 +29,7 @@
   var COLOR_KEYS = ['y', 'r', 'g', 'u'];
   var PAUSE_MIN = 0.5;
   var PAUSE_MAX = 10;
+  var MEDIA_MAX = 30;   // 一条视频最多带 30 个图片和视频(陛下 12-20 定), 稿子里多插的不会加进视频
   var IMG_SEC_MIN = 0.5, IMG_SEC_MAX = 86400, IMG_SEC_DEF = 8;   // 陛下 12-17 定: 不设上限(86400 只防乱填的天文数字), 比录像长就显示到结尾; 默认 8 秒(陛下 12-14 定)
   var BOLD_WEIGHT = 700;
   var LIST_RE = /^([bn])(2)?$/;      // 列表: b 项目 / n 数字, 后面跟 2 是第二级
@@ -829,6 +830,7 @@
     newVid: newVid,
     posStr: posStr,
     IMG_SEC_DEF: IMG_SEC_DEF,
+    MEDIA_MAX: MEDIA_MAX,
     ofScript: ofScript,
     render: render,
     fromDom: fromDom,

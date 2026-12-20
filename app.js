@@ -5,7 +5,7 @@
 
   var R = window.DcnRich;
   // 网页版本: 配套的 App 版本 + 这次发布号(取自 index.html 里 app.js 的 ?v=, 每次发布都会改), 显示在顶栏, 一看就知道新版生效没有
-  var WEB_APP_VER = '1.1.8';
+  var WEB_APP_VER = '1.1.9';
   var WEB_BUILD = ((document.currentScript && document.currentScript.src || '').match(/[?&]v=([^&#]+)/) || [])[1] || 'dev';
   // 发布号是发布那一刻(北京时间)精确到秒: 20261217203015 → 2026-12-17 20:30:15
   var WEB_BUILD_TXT = /^\d{14}$/.test(WEB_BUILD) ? WEB_BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1-$2-$3 $4:$5:$6') : WEB_BUILD;
@@ -35,7 +35,7 @@
       step1: '在左边写好或粘贴提词稿；想一次导入几篇，就在列表里勾选。',
       step2: '手机打开 DuoCam Narrator，在提词器窗口或提词稿页点<b>扫码</b>。',
       step3: '手机对准下面的二维码，收全后自动导入。',
-      whatOne: '将导入：<b>{t}</b>', whatMany: '将导入勾选的 <b>{n} 篇</b>', whatImgs: '，带 <b>{n} 张图片</b>', whatImg: '，带 <b>1 张图片</b>',
+      whatOne: '将导入：<b>{t}</b>', whatMany: '将导入勾选的 <b>{n} 篇</b>', whatImgs: '，带 <b>{n} 张图片</b>', mediaOver: '这篇稿子已插入 {n} 处图片和视频。一条视频最多带 {max} 处，后面多出来的不会加进视频。', whatImg: '，带 <b>1 张图片</b>',
       fullscreen: '全屏显示二维码', close: '关闭', slow: '扫不上？放慢', fast: '恢复速度',
       empty: '写下内容后，这里会出现二维码。',
       one: '一张码，扫一下就好', many: '共 {n} 张码自动轮播，正在显示第 {i} 张，乱序扫也没关系',
@@ -90,7 +90,7 @@
       step1: 'Write or paste your script on the left. To import several at once, tick them in the list.',
       step2: 'On your phone, open DuoCam Narrator and tap <b>Scan</b> in the teleprompter or on the Scripts page.',
       step3: 'Point the phone at the code below. It imports as soon as every part is in.',
-      whatOne: 'Imports: <b>{t}</b>', whatMany: 'Imports the <b>{n} ticked scripts</b>', whatImgs: ' with <b>{n} images</b>', whatImg: ' with <b>1 image</b>',
+      whatOne: 'Imports: <b>{t}</b>', whatMany: 'Imports the <b>{n} ticked scripts</b>', whatImgs: ' with <b>{n} images</b>', mediaOver: 'This script now has {n} image and video markers. A video can include up to {max}; the markers after that won’t be added to the video.', whatImg: ' with <b>1 image</b>',
       fullscreen: 'Show code full screen', close: 'Close', slow: 'Can’t scan? Slow down', fast: 'Normal speed',
       empty: 'A QR code appears here once you write something.',
       one: 'One code: just scan it', many: '{n} codes take turns (showing {i}). Any order works.',
@@ -424,8 +424,15 @@
     sel.addRange(r);
     savedRange = null;
     onEdit();
+    // 超过一条视频能带的上限要提醒(陛下 12-20); 一次粘贴几张只提醒一次
+    clearTimeout(mediaWarnT);
+    mediaWarnT = setTimeout(function () {
+      var n = $('text').querySelectorAll('.ri, .rv').length;
+      if (n > R.MEDIA_MAX) alert(t('mediaOver', { n: n, max: R.MEDIA_MAX }));
+    }, 0);
     return g;
   }
+  var mediaWarnT = 0;
   // 点"图片": 弹出图片库选一张
   var savedRange = null;
   /** 选图菜单: 插入新图片; opts.replace 是图片标记时改成"换图"(秒数不变, 当前那张标出来) */
