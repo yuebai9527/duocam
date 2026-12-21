@@ -270,6 +270,11 @@
       return k === key ? '<i ' + k + sec + pos + (nm ? ' ' + nm : '') + '>' : all;
     });
   }
+  /** 电脑上粘贴截图自动起的名字("截图 14:04"、"Screenshot 14:04 (2)")显示时去掉时间和重名编号, 只显示"截图"(陛下 12-21 定: 时间容易误会, 有编号就分得清) */
+  function shownName(n) {
+    var m = /^(截图|Screenshot) \d{1,2}:\d{2}(?: \(\d+\))?$/.exec(String(n || ''));
+    return m ? m[1] : (n || '');
+  }
   /** 稿子里用到几张不同的图片 */
   function imageCount(markup) {
     var seen = {};
@@ -818,6 +823,7 @@
     build: build,
     lines: lines,
     toPlain: toPlain,
+    shownName: shownName,
     pauseSeconds: pauseSeconds,
     hasFormat: hasFormat,
     images: images,

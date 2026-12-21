@@ -214,7 +214,7 @@
 
   function imageLabel(p) {
     var c = iconByKey(p.img);
-    return (c ? c.name || t('untitled') : (p.n || t('imgGone')) + t('imgMissing')) + ' · ' + pauseLabel(p.d) + (p.pos ? ' · ' + t(p.pos.f ? 'imgPosFillTag' : 'imgPosTag') : '');
+    return (c ? R.shownName(c.name) || t('untitled') : (R.shownName(p.n) || t('imgGone')) + t('imgMissing')) + ' · ' + pauseLabel(p.d) + (p.pos ? ' · ' + t(p.pos.f ? 'imgPosFillTag' : 'imgPosTag') : '');
   }
   function relabelImages(root) {
     [].forEach.call((root || document).querySelectorAll('.ri'), function (g) {
@@ -458,10 +458,10 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'img-pick';
-        b.title = c.name || t('untitled');
+        b.title = R.shownName(c.name) || t('untitled');
         var th = document.createElement('span'); th.className = 'thumb';
         var im = document.createElement('img'); im.src = c.data; im.alt = ''; th.appendChild(im);
-        var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = c.name || t('untitled');
+        var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = R.shownName(c.name) || t('untitled');
         b.appendChild(th); b.appendChild(nm);
         b.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
         b.addEventListener('click', function () { use(c); });
@@ -492,7 +492,7 @@
   /** 图片改名: 图片库里的名字, 当前编辑器和所有稿子里这张图的标记都跟着改 */
   function renameIcon(c, v) {
     v = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    if (!v || v === c.name) return;
+    if (!v || v === c.name || v === R.shownName(c.name)) return;
     var base = v, k = 2;
     while (icons.some(function (o) { return o !== c && o.name === v; })) v = base + ' (' + (k++) + ')';
     if (v !== base) toast(t('imgRenamedNum', { name: v }));
@@ -535,7 +535,7 @@
       head.appendChild(th);
     }
     var hn = document.createElement('b');
-    hn.textContent = c ? c.name || t('untitled') : (g.getAttribute('data-n') || '') + t('imgMissing');
+    hn.textContent = c ? R.shownName(c.name) || t('untitled') : R.shownName(g.getAttribute('data-n') || '') + t('imgMissing');
     if (!c) hn.className = 'gone';
     head.appendChild(hn);
     var outer = pzMenu;
@@ -570,7 +570,7 @@
         inp.type = 'text';
         inp.className = 'imk-name';
         inp.maxLength = 40;
-        inp.value = c.name || '';
+        inp.value = R.shownName(c.name);
         inp.setAttribute('aria-label', t('imgRename'));
         var ok = document.createElement('button');
         ok.type = 'button';
@@ -651,7 +651,7 @@
     pl.g = g; pl.c = c; pl.video = !!video;
     pl.pos = R.parsePos(g.getAttribute('data-pos'));
     pl.sec = R.clampImgSec(g.getAttribute('data-d'));
-    $('placeTitle').textContent = t(video ? 'placeVidTitle' : 'placeTitle', { name: c.name || t('untitled') });
+    $('placeTitle').textContent = t(video ? 'placeVidTitle' : 'placeTitle', { name: R.shownName(c.name) || t('untitled') });
     $('placeSecRow').hidden = pl.video;
     $('placeDefault').hidden = pl.video;
     $('placeFill').textContent = t('placeFill');
@@ -1059,7 +1059,7 @@
     var frac = keepPos && rh.max ? rh.offset / rh.max : 0;
     setRunning(false);
     placePrompter();
-    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel, imageLabel: function (p) { var c = iconByKey(p.img); return c ? c.name : (p.n || t('imgGone')) + t('imgMissing'); }, videoLabel: function (p) { return p.n || t('vidUnnamed'); } });
+    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel, imageLabel: function (p) { var c = iconByKey(p.img); return c ? R.shownName(c.name) : (R.shownName(p.n) || t('imgGone')) + t('imgMissing'); }, videoLabel: function (p) { return p.n || t('vidUnnamed'); } });
     else $('pText').textContent = t('noScript');
     [].forEach.call($('pText').querySelectorAll('.ri'), function (g) { g.classList.toggle('gone', !iconByKey(g.getAttribute('data-k'))); });
     var lh = lineH(), fade = lh * FADE_LINES;
@@ -1537,7 +1537,7 @@
       th.addEventListener('click', function (e) { e.stopPropagation(); if (c.id !== iconCur) openIcon(c.id); zoomView(c.data, c.name || t('untitled')); });
       var it = document.createElement('div');
       it.className = 'it';
-      var h = document.createElement('b'); h.textContent = c.name || t('untitled');
+      var h = document.createElement('b'); h.textContent = R.shownName(c.name) || t('untitled');
       var m = document.createElement('small'); m.textContent = c.w + '×' + c.h + ' · ' + kb(c.size) + ' KB';
       it.appendChild(h); it.appendChild(m);
       row.appendChild(cb); row.appendChild(th); row.appendChild(it);
@@ -1552,7 +1552,7 @@
     $('iconDetail').classList.toggle('hidden', !c);
     if (c) {
       $('iconBig').src = c.data;
-      $('iconName').value = c.name;
+      $('iconName').value = R.shownName(c.name);
       $('iconInfo').textContent = t('iconInfo', { w: c.w, h: c.h, kb: kb(c.size), fmt: fmtOf(c) });
     }
     renderIconList();
