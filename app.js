@@ -152,9 +152,10 @@
     try { localStorage.setItem(VIDS, JSON.stringify(o)); } catch (e) { delete v.thumb; try { localStorage.setItem(VIDS, JSON.stringify(o)); } catch (e2) { /* 存不下就不要缩略图 */ } }
   }
   function videoLabel(p) {
-    // 视频默认是画面正中的小窗(陛下 12-17 定); 设了位置标“已定位”, 铺满标“铺满”
-    var tag = p.pos ? (p.pos.f ? t('imgPosFillTag') : t('imgPosTag')) : '';
-    return (p.n || t('vidUnnamed')) + ' · ' + t('vidTag') + (tag ? ' · ' + tag : '');
+    // 只显示自己起的名字和"铺满"; "已定位""视频"这类字不显示(陛下 12-21: 多余)。没名字又没缩略图时才写"视频"
+    var v = loadVids()[p.vid];
+    var s = [R.chipName(p.n), p.pos && p.pos.f ? t('imgPosFillTag') : ''].filter(Boolean).join(' · ');
+    return s || (v && v.thumb ? '' : t('vidTag'));
   }
   function relabelVideos(root) {
     var vs = loadVids();
@@ -214,7 +215,8 @@
 
   function imageLabel(p) {
     var c = iconByKey(p.img);
-    return (c ? R.shownName(c.name) || t('untitled') : (R.shownName(p.n) || t('imgGone')) + t('imgMissing')) + ' · ' + pauseLabel(p.d) + (p.pos ? ' · ' + t(p.pos.f ? 'imgPosFillTag' : 'imgPosTag') : '');
+    // 缩略图和编号已经说明是哪张: "截图"这类自动名字和"已定位"不显示(陛下 12-21), 只留自己起的名字、秒数和"铺满"
+    return [c ? R.chipName(c.name) : (R.shownName(p.n) || t('imgGone')) + t('imgMissing'), pauseLabel(p.d), p.pos && p.pos.f ? t('imgPosFillTag') : ''].filter(Boolean).join(' · ');
   }
   function relabelImages(root) {
     [].forEach.call((root || document).querySelectorAll('.ri'), function (g) {
@@ -1059,7 +1061,7 @@
     var frac = keepPos && rh.max ? rh.offset / rh.max : 0;
     setRunning(false);
     placePrompter();
-    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel, imageLabel: function (p) { var c = iconByKey(p.img); return c ? R.shownName(c.name) : (R.shownName(p.n) || t('imgGone')) + t('imgMissing'); }, videoLabel: function (p) { return p.n || t('vidUnnamed'); } });
+    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel, imageLabel: function (p) { var c = iconByKey(p.img); return [c ? R.chipName(c.name) : (R.shownName(p.n) || t('imgGone')) + t('imgMissing'), pauseLabel(p.d)].filter(Boolean).join(' · '); }, videoLabel: function (p) { return R.chipName(p.n) || t('vidUnnamed'); } });
     else $('pText').textContent = t('noScript');
     [].forEach.call($('pText').querySelectorAll('.ri'), function (g) { g.classList.toggle('gone', !iconByKey(g.getAttribute('data-k'))); });
     var lh = lineH(), fade = lh * FADE_LINES;
