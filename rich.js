@@ -278,6 +278,8 @@
   /** 标记上显示的名字: 自动起的"截图""粘贴的图片""视频"这类名字不显示(陛下 12-21: 有编号和缩略图就分得清, 这些字多余), 自己起的名字照常显示 */
   var AUTO_NAMES = { '截图': 1, 'Screenshot': 1, '粘贴的图片': 1, 'Pasted image': 1, '视频': 1, 'Video': 1 };
   function chipName(n) { var s = shownName(n); return AUTO_NAMES[s] ? '' : s; }
+  /** 图片标记上的名字: 只显示自己改过的名字(图片带 named 标记), 自动起的、原文件名都不显示(陛下 12-21 定) */
+  function iconName(c) { return c && c.named ? shownName(c.name) : ''; }
   /** 稿子里用到几张不同的图片 */
   function imageCount(markup) {
     var seen = {};
@@ -828,6 +830,7 @@
     toPlain: toPlain,
     shownName: shownName,
     chipName: chipName,
+    iconName: iconName,
     pauseSeconds: pauseSeconds,
     hasFormat: hasFormat,
     images: images,

@@ -216,7 +216,7 @@
   function imageLabel(p) {
     var c = iconByKey(p.img);
     // 缩略图和编号已经说明是哪张: "截图"这类自动名字和"已定位"不显示(陛下 12-21), 只留自己起的名字、秒数和"铺满"
-    return [c ? R.chipName(c.name) : (R.shownName(p.n) || t('imgGone')) + t('imgMissing'), pauseLabel(p.d), p.pos && p.pos.f ? t('imgPosFillTag') : ''].filter(Boolean).join(' · ');
+    return [c ? R.iconName(c) : (R.shownName(p.n) || t('imgGone')) + t('imgMissing'), pauseLabel(p.d), p.pos && p.pos.f ? t('imgPosFillTag') : ''].filter(Boolean).join(' · ');
   }
   function relabelImages(root) {
     [].forEach.call((root || document).querySelectorAll('.ri'), function (g) {
@@ -499,6 +499,7 @@
     while (icons.some(function (o) { return o !== c && o.name === v; })) v = base + ' (' + (k++) + ')';
     if (v !== base) toast(t('imgRenamedNum', { name: v }));
     c.name = v;
+    c.named = 1;   // 自己改过的名字才显示在标记上
     c.updated = Date.now();
     if (!storeIcons()) return;
     var key = keyOf(c);
@@ -862,10 +863,12 @@
     var body = { l: list.map(function (s) { return s.rich ? { t: s.title, r: s.rich } : { t: s.title, x: s.text }; }) };
     if (tune) body.s = tune;
     var g = scriptImages(list);
-    if (g.length) body.g = g.map(function (c) { return { n: c.name, d: c.data, w: c.w, h: c.h }; });
+    if (g.length) body.g = g.map(iconOut);
     heavy = g.length > 0;
     return encodeBody(body, heavy ? CHUNK_ICON : CHUNK);
   }
+  /** 二维码里的一张图片; u: 名字是自己改过的(手机上标记才显示名字) */
+  function iconOut(c) { var o = { n: c.name, d: c.data, w: c.w, h: c.h }; if (c.named) o.u = 1; return o; }
   function scriptImages(list) {
     var out = [];
     list.forEach(function (s) {
@@ -875,7 +878,7 @@
   }
   /** 一组图标 → 每张码的文字(图标数据大, 每张码放得多一些、轮播快一些) */
   function encodeIcons(list) {
-    return encodeBody({ g: list.map(function (c) { return { n: c.name, d: c.data, w: c.w, h: c.h }; }) }, CHUNK_ICON);
+    return encodeBody({ g: list.map(iconOut) }, CHUNK_ICON);
   }
   function encodeBody(body, chunk) {
     return deflate(new TextEncoder().encode(JSON.stringify(body))).then(function (z) {
@@ -1061,7 +1064,7 @@
     var frac = keepPos && rh.max ? rh.offset / rh.max : 0;
     setRunning(false);
     placePrompter();
-    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel, imageLabel: function (p) { var c = iconByKey(p.img); return [c ? R.chipName(c.name) : (R.shownName(p.n) || t('imgGone')) + t('imgMissing'), pauseLabel(p.d)].filter(Boolean).join(' · '); }, videoLabel: function (p) { return R.chipName(p.n) || t('vidUnnamed'); } });
+    if (s && s.text.trim()) R.render(markupOf(s).replace(/^\s+|\s+$/g, ''), $('pText'), { paragraphs: true, pauseLabel: pauseLabel, imageLabel: function (p) { var c = iconByKey(p.img); return [c ? R.iconName(c) : (R.shownName(p.n) || t('imgGone')) + t('imgMissing'), pauseLabel(p.d)].filter(Boolean).join(' · '); }, videoLabel: function (p) { return R.chipName(p.n) || t('vidUnnamed'); } });
     else $('pText').textContent = t('noScript');
     [].forEach.call($('pText').querySelectorAll('.ri'), function (g) { g.classList.toggle('gone', !iconByKey(g.getAttribute('data-k'))); });
     var lh = lineH(), fade = lh * FADE_LINES;
@@ -1843,6 +1846,7 @@
     var c = findIcon(iconCur);
     if (!c) return;
     c.name = $('iconName').value.replace(/\s+/g, ' ').trim().slice(0, 40);
+    c.named = 1;
     c.updated = Date.now();
     storeIcons();
     renderIconList();
