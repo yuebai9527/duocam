@@ -396,3 +396,8 @@ html:has(.zoom[open]) { overflow: hidden; }   /* 看大图时页面不滚, 也�
 /* 截图粘贴 / 图片拖进编辑区 */
 .text.busy { cursor: progress; }
 .text.drop-over { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(25, 195, 125, .25); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+/* 图片、视频标记编号(陛下 12-21 定): 按在稿子里的先后共用一套号, 左上角一个黄色小圆标; 增删挪动标记后自动重排 */
+.text, .prompter-text { counter-reset: dcnm; }
+.text .ri, .text .rv, .prompter-text .ri, .prompter-text .rv { position: relative; counter-increment: dcnm; }
+.text .ri::after, .text .rv::after, .prompter-text .ri::after, .prompter-text .rv::after { content: counter(dcnm); position: absolute; top: -.5em; left: -.5em; min-width: 1.45em; height: 1.45em; padding: 0 .3em; box-sizing: border-box; border-radius: 999px; background: #ffd93b; color: #15171c; font-size: .85em; font-weight: 800; line-height: 1.45em; text-align: center; box-shadow: 0 0 0 1.5px rgba(10, 12, 16, .75); text-shadow: none; pointer-events: none; font-variant-numeric: tabular-nums; }
+:root[data-theme="light"] .text .ri, :root[data-theme="light"] .text .rv { filter: none !important; }   /* 亮色主题给彩色字压暗的规则会连带把标记和黄色编号压成土黄 */

@@ -5,7 +5,7 @@
 
   var R = window.DcnRich;
   // 网页版本: 配套的 App 版本 + 这次发布号(取自 index.html 里 app.js 的 ?v=, 每次发布都会改), 显示在顶栏, 一看就知道新版生效没有
-  var WEB_APP_VER = '1.1.9';
+  var WEB_APP_VER = '1.2.0';
   var WEB_BUILD = ((document.currentScript && document.currentScript.src || '').match(/[?&]v=([^&#]+)/) || [])[1] || 'dev';
   // 发布号是发布那一刻(北京时间)精确到秒: 20261217203015 → 2026-12-17 20:30:15
   var WEB_BUILD_TXT = /^\d{14}$/.test(WEB_BUILD) ? WEB_BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1-$2-$3 $4:$5:$6') : WEB_BUILD;
