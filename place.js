@@ -18,7 +18,7 @@
   var WIN_SNAP = 0.015;           // 离默认大小这么近就吸回默认
   var SNAP = 0.02;                // 离正中这么近就吸到正中
   var NEAR = 1e-3;
-  var TIP_KEY = 'dcn.ringTip', TIP_TIMES = 3, TIP_MS = 3000;   // 圆圈是什么的气泡: 只在前 3 次出现, 3 秒后自己消失(陛下 12-23 定)
+  var TIP_KEY = 'dcn.ringTip', TIP_TIMES = 3;   // 圆圈是什么的气泡: 只在前 3 次出现, 不自动消失, 碰到画面才收起(陛下 12-23 定)
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -141,7 +141,7 @@
     var box = add('div', 'pl-img', '<img alt="" draggable="false"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i>');
     var img = box.firstChild;
     var gx = add('span', 'pl-gx'), gy = add('span', 'pl-gy');
-    var ring = add('div', 'pl-win', PERSON), knob = add('b', 'pl-size'), tip = add('div', 'pl-tip'), tipTimer = 0;
+    var ring = add('div', 'pl-win', PERSON), knob = add('b', 'pl-size'), tip = add('div', 'pl-tip');
     tip.setAttribute('role', 'status');
     tip.hidden = true;
     img.addEventListener('load', function () { paintBg(); });
@@ -205,15 +205,13 @@
     }
     function changed() { render(); if (onChange) onChange(); }
 
-    function hideTip() { clearTimeout(tipTimer); tip.hidden = true; }
+    function hideTip() { tip.hidden = true; }
     function showTip() {
       var text = tipText && tipText(s.video);
       if (!text || !takeTip()) return;
-      clearTimeout(tipTimer);
       tip.textContent = text;
       tip.hidden = false;
       placeTip();
-      tipTimer = setTimeout(hideTip, TIP_MS);
     }
     /** 气泡贴在圆圈下面(圆圈在下半边就贴上面), 尖角对着圆心, 不出画面 */
     function placeTip() {
