@@ -301,6 +301,9 @@ html:has(.zoom[open]) { overflow: hidden; }   /* 看大图时页面不滚, 也�
 /* 人像圆圈: 虚线圈 = 可以拖 */
 .pl-win { position: absolute; box-sizing: border-box; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 2px solid #fff; outline: 2px dashed #fff; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(0, 0, 0, .28); cursor: move; }
 .pl-win.is-drag { outline-color: var(--accent); }
+.pl-size { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; cursor: nesw-resize; }
+.pl-size.is-r { cursor: nwse-resize; }
+.pl-size::before { content: ''; position: absolute; inset: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #fff, 0 1px 5px rgba(0, 0, 0, .5); }
 .pl-gx, .pl-gy { position: absolute; background: var(--accent-2); pointer-events: none; }
 .pl-gx { left: 50%; top: 0; bottom: 0; width: 1px; }
 .pl-gy { top: 50%; left: 0; right: 0; height: 1px; }

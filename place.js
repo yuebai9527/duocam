@@ -3,7 +3,7 @@
    - 位置 pos(存在稿子标记里, 见 dcn-rich.js): null 默认; { x, y, w } 自由摆放(中心和宽, 画面比例); { f: true } 铺满;
      { f: true, z, x, y } 铺满后又缩放、挪过。z 是相对"刚好铺满"的倍数, 小于 1 时露出整张图、空出的地方垫这张图的模糊画面;
      x y 是多出(或空出)的部分按几比几分在两边, 0 靠左/上, 1 靠右/下。z = 0 表示整张图都看得见 = "居中最大"。
-     铺满和居中最大时还可以有 p: [横, 纵] = 人像圆圈的中心(画面比例), 没有就是右上角。
+     铺满和居中最大时还可以有 p: [横, 纵] = 人像圆圈的中心(画面比例), 没有就是右上角; s = 圆圈直径 / 画面短边, 没有就跟随设置。
    - view() 的公式导出时也要用: DualCamMotionPlan.java 和 ViewController.swift 里各有一份, 改了要一起改。 */
 (function (global) {
   'use strict';
@@ -13,6 +13,8 @@
   var DIM = 0.6;                  // 模糊底压暗
   var NEW_MAX = 0.5, ICON_MAX = 0.25, ICON_PX = 300, MARGIN = 0.04, MIN_SHORT = 0.1;
   var WIN_MARGIN = 0.045;         // 人像圆圈离画面边(同 dcn-motion.js)
+  var WIN_MIN = 0.2, WIN_MAX = 0.6;   // 圆圈直径 / 画面短边(陛下 12-23 定)
+  var WIN_SNAP = 0.015;           // 离默认大小这么近就吸回默认
   var SNAP = 0.02;                // 离正中这么近就吸到正中
   var NEAR = 1e-3;
 
@@ -105,7 +107,7 @@
    */
   function create(host, onChange) {
     var doc = global.document;
-    var s = { d: [9, 16], video: false, pos: null, p: null, back: [], ratio: [9, 16], win: 0.3 };   // p: 圆圈挪到的位置, 和图片位置分开记(换位置按钮时圆圈不动)
+    var s = { d: [9, 16], video: false, pos: null, p: null, s: null, back: [], ratio: [9, 16], win: 0.3 };   // p s: 圆圈挪到的位置和调过的大小, 和图片位置分开记(换位置按钮时圆圈不动)
     var add = function (tag, cls, html) { var e = doc.createElement(tag); e.className = cls; if (html) e.innerHTML = html; host.appendChild(e); return e; };
     host.classList.add('pl-host');
     var person = add('div', 'pl-person', PERSON_FULL);
@@ -113,7 +115,7 @@
     var box = add('div', 'pl-img', '<img alt="" draggable="false"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i>');
     var img = box.firstChild;
     var gx = add('span', 'pl-gx'), gy = add('span', 'pl-gy');
-    var ring = add('div', 'pl-win', PERSON);
+    var ring = add('div', 'pl-win', PERSON), knob = add('b', 'pl-size');
     img.addEventListener('load', function () { paintBg(); });
 
     function W() { return s.ratio[0]; }
@@ -136,9 +138,16 @@
     }
     /** 人像圆圈的中心和半宽半高(画面比例); p 空 = 右上角 */
     function ringAt(p) {
-      var S = Math.min(W(), H()), hw = s.win / 2 * S / W(), hh = s.win / 2 * S / H();
+      var S = Math.min(W(), H()), z = s.s || s.win, hw = z / 2 * S / W(), hh = z / 2 * S / H();
       var d = [1 - WIN_MARGIN * S / W() - hw, WIN_MARGIN * S / H() + hh], c = p || d;
       return { x: clamp(c[0], hw, 1 - hw), y: clamp(c[1], hh, 1 - hh), hw: hw, hh: hh, d: d };
+    }
+    function ringSize(v) { v = clamp(v, WIN_MIN, WIN_MAX); s.s = Math.abs(v - s.win) < WIN_SNAP ? null : v; }
+    /** 两根手指是不是按在圆圈上(中点在圈里, 手指离圈不远): 是就缩放圆圈, 不动图片 */
+    function onRing(a, b) {
+      if (ring.hidden) return false;
+      var r = ring.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, k = r.width / 2;
+      return Math.hypot((a.x + b.x) / 2 - x, (a.y + b.y) / 2 - y) <= k && Math.max(Math.hypot(a.x - x, a.y - y), Math.hypot(b.x - x, b.y - y)) <= k * 1.6;
     }
     function mode() { return !s.pos ? 'def' : !s.pos.f ? 'free' : isMax(s.d, W(), H(), vwOf(s.pos)) ? 'max' : 'fill'; }
 
@@ -152,11 +161,15 @@
       box.style.width = b[2] * 100 + '%'; box.style.height = b[3] * 100 + '%';
       box.classList.toggle('is-fill', full);
       bg.hidden = !(full && (b[2] < 0.999 || b[3] < 0.999));
-      ring.hidden = !full;
+      ring.hidden = knob.hidden = !full;
       var o = ringAt(s.p);
       ring.style.width = o.hw * 200 + '%';
       ring.style.left = (o.x - o.hw) * 100 + '%';
       ring.style.top = (o.y - o.hh) * 100 + '%';
+      // 改大小的圆点在圈上, 朝画面中间的那一边, 不会出画面
+      knob.style.left = (o.x + o.hw * 0.707 * (o.x > 0.5 ? -1 : 1)) * 100 + '%';
+      knob.style.top = (o.y + o.hh * 0.707) * 100 + '%';
+      knob.classList.toggle('is-r', !(o.x > 0.5));
       var moving = !!g.on && g.moved;
       gx.hidden = !(moving && Math.abs(b[0] + b[2] / 2 - 0.5) < NEAR && b[2] < 0.999);
       gy.hidden = !(moving && Math.abs(b[1] + b[3] / 2 - 0.5) < NEAR && b[3] < 0.999);
@@ -196,12 +209,27 @@
       else g.on = null;
     }
     host.addEventListener('pointerdown', function (e) {
-      if (e.button > 0 || g.ring || Object.keys(g.pts).length >= 2) return;
-      if (!Object.keys(g.pts).length && ring.contains(e.target)) {
-        // 拖人像圆圈(陛下 12-23)
+      if (e.button > 0 || Object.keys(g.pts).length >= 2) return;
+      var one = g.ring ? (g.ring.two || g.ring.rs ? null : { id: g.ring.id, x: g.ring.px, y: g.ring.py }) : pts()[0], me = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (one && s.pos && s.pos.f && onRing(one, me)) {
+        e.preventDefault();
+        if (!g.ring) { one.id = +Object.keys(g.pts)[0]; g.pts = {}; g.on = null; g.moved = false; host.classList.remove('is-drag'); }
+        g.ring = { two: [one, me], d: Math.max(1, Math.hypot(one.x - me.x, one.y - me.y)), s: s.s || s.win };
+        try { host.setPointerCapture(e.pointerId); } catch (x) { /* 指针已经没了 */ }
+        ring.classList.add('is-drag');
+        return;
+      }
+      if (g.ring) return;
+      if (!one && (ring.contains(e.target) || e.target === knob)) {
+        // 拖人像圆圈; 按在圆点上就是改大小(陛下 12-23)
         e.preventDefault();
         var o = ringAt(s.p), rr = host.getBoundingClientRect();
-        g.ring = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: o.x, cy: o.y, w: rr.width || 1, h: rr.height || 1, moved: false };
+        g.ring = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, cx: o.x, cy: o.y, w: rr.width || 1, h: rr.height || 1, moved: false };
+        if (e.target === knob) {
+          // 没挪过的贴着右上角变大变小, 挪过的绕着圆心
+          var ax = rr.left + (s.p ? o.x : o.x + o.hw) * rr.width, ay = rr.top + (s.p ? o.y : o.y - o.hh) * rr.height;
+          g.ring.rs = { x: ax, y: ay, d: Math.max(1, Math.hypot(e.clientX - ax, e.clientY - ay)), s: s.s || s.win };
+        }
         try { host.setPointerCapture(e.pointerId); } catch (x) { /* 指针已经没了 */ }
         ring.classList.add('is-drag');
         return;
@@ -219,7 +247,15 @@
     host.addEventListener('pointermove', function (e) {
       var q = g.ring;
       if (q) {
+        if (q.two) {
+          q.two.forEach(function (a) { if (a.id === e.pointerId) { a.x = e.clientX; a.y = e.clientY; } });
+          ringSize(q.s * Math.hypot(q.two[0].x - q.two[1].x, q.two[0].y - q.two[1].y) / q.d);
+          changed();
+          return;
+        }
         if (e.pointerId !== q.id) return;
+        q.px = e.clientX; q.py = e.clientY;
+        if (q.rs) { ringSize(q.rs.s * Math.hypot(e.clientX - q.rs.x, e.clientY - q.rs.y) / q.rs.d); changed(); return; }
         if (!q.moved && Math.abs(e.clientX - q.x) + Math.abs(e.clientY - q.y) < 3) return;
         q.moved = true;
         var o1 = ringAt([q.cx + (e.clientX - q.x) / q.w, q.cy + (e.clientY - q.y) / q.h]);
@@ -261,7 +297,7 @@
       changed();
     });
     function up(e) {
-      if (g.ring && g.ring.id === e.pointerId) { g.ring = null; ring.classList.remove('is-drag'); return; }
+      if (g.ring && (g.ring.id === e.pointerId || (g.ring.two && g.ring.two.some(function (a) { return a.id === e.pointerId; })))) { g.ring = null; ring.classList.remove('is-drag'); return; }
       if (!g.pts[e.pointerId]) return;
       delete g.pts[e.pointerId];
       begin('');
@@ -272,7 +308,8 @@
     host.addEventListener('wheel', function (e) {
       e.preventDefault();
       var k = Math.exp(-clamp(e.deltaY, -120, 120) / 600), b = rect(), r = host.getBoundingClientRect();
-      if (s.pos && s.pos.f) {
+      if (ring.contains(e.target) || e.target === knob) ringSize((s.s || s.win) * k);   // 滚轮停在圆圈上: 缩放圆圈
+      else if (s.pos && s.pos.f) {
         var vw = vwOf(s.pos) || [1, 0.5, 0.5], z = Math.max(vw[0], zMin(s.d, W(), H()));
         s.pos = posOf(zoomAt(s.d, W(), H(), vw, z * k, (e.clientX - r.left) / r.width * W(), (e.clientY - r.top) / r.height * H()));
       } else free(b[0] + b[2] / 2, b[1] + b[3] / 2, b[2] * k);
@@ -286,6 +323,7 @@
         s.video = !!o.video; s.back = [];
         s.pos = o.pos && o.pos.f ? posOf(vwOf(o.pos)) : o.pos || null;
         s.p = o.pos && o.pos.p || null;
+        s.s = o.pos && o.pos.s ? clamp(o.pos.s, WIN_MIN, WIN_MAX) : null;
         if (o.ratio) s.ratio = o.ratio;
         if (o.win > 0) s.win = o.win;
         g.pts = {}; g.on = null; g.moved = false; g.ring = null;
@@ -299,9 +337,10 @@
       press: press,
       mode: mode,
       pos: function () {
-        if (!s.pos || !s.pos.f || !s.p) return s.pos;
+        if (!s.pos || !s.pos.f || !(s.p || s.s)) return s.pos;
         var o = posOf(vwOf(s.pos));
-        o.p = s.p.slice();
+        if (s.p) o.p = s.p.slice();
+        if (s.s) o.s = s.s;
         return o;
       },
       /** 大小滑杆: 自由摆放是图片宽占画面的百分比, 铺满是相对"刚好铺满"的百分比 */
@@ -320,5 +359,5 @@
     };
   }
 
-  global.DcnPlace = { create: create, view: view, isMax: isMax, zMin: zMin, zoomAt: zoomAt, moveBy: moveBy, vwOf: vwOf, backdrop: backdrop, shrink: shrink, small: small, DIM: DIM };
+  global.DcnPlace = { create: create, view: view, isMax: isMax, zMin: zMin, zoomAt: zoomAt, moveBy: moveBy, vwOf: vwOf, backdrop: backdrop, shrink: shrink, small: small, DIM: DIM, WIN_MIN: WIN_MIN, WIN_MAX: WIN_MAX, WIN_SNAP: WIN_SNAP };
 }(window));
