@@ -18,7 +18,7 @@
   var WIN_SNAP = 0.015;           // 离默认大小这么近就吸回默认
   var SNAP = 0.02;                // 离正中这么近就吸到正中
   var NEAR = 1e-3;
-  var TIP_KEY = 'dcn.ringTip', TIP_TIMES = 3;   // 圆圈是什么的气泡: 只在前 3 次出现, 不自动消失, 碰到画面才收起(陛下 12-23 定)
+  var TIP_KEY = 'dcn.ringTip2', TIP_TIMES = 3;   // 圆圈是什么的气泡: 只在前 3 次出现, 不自动消失, 碰到画面才收起(陛下 12-23 定)
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
