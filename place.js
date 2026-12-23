@@ -18,6 +18,7 @@
   var WIN_SNAP = 0.015;           // 离默认大小这么近就吸回默认
   var SNAP = 0.02;                // 离正中这么近就吸到正中
   var NEAR = 1e-3;
+  var TIP_KEY = 'dcn.ringTip', TIP_TIMES = 3, TIP_MS = 3000;   // 圆圈是什么的气泡: 只在前 3 次出现, 3 秒后自己消失(陛下 12-23 定)
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -77,6 +78,16 @@
     el.classList.add('is-sized');
   }
 
+  /** 气泡还剩不剩次数; 剩就记一次 */
+  var tipSeen = 0;
+  function takeTip() {
+    try { tipSeen = Math.max(tipSeen, Number(global.localStorage.getItem(TIP_KEY)) || 0); } catch (e) { /* 存不了就只记这一次打开的 */ }
+    if (tipSeen >= TIP_TIMES) return false;
+    tipSeen++;
+    try { global.localStorage.setItem(TIP_KEY, String(tipSeen)); } catch (e) { /* 同上 */ }
+    return true;
+  }
+
   // ------------------------------------------------------------------ 模糊底
 
   var tiny = [];
@@ -117,10 +128,10 @@
   var PERSON = '<svg viewBox="0 0 90 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="90" height="90"/><circle cx="45" cy="36" r="17"/><path d="M8 100c0-28 14-42 37-42s37 14 37 42z"/></svg>';
 
   /**
-   * host: 画面比例的空元素; onChange: 位置变了(拖动、缩放、按按钮)时调用; sizeName(i): 小中大三档的名字。
+   * host: 画面比例的空元素; onChange: 位置变了(拖动、缩放、按按钮)时调用; sizeName(i): 小中大三档的名字; tipText(video): 圆圈第一次出现时气泡里的话。
    * 返回 { open(o), setRatio, press(kind), mode, pos, size, setSize, render }
    */
-  function create(host, onChange, sizeName) {
+  function create(host, onChange, sizeName, tipText) {
     var doc = global.document;
     var s = { d: [9, 16], video: false, pos: null, p: null, s: null, back: [], ratio: [9, 16], win: WIN_SIZES[0], known: false };   // p s: 圆圈挪到的位置和调过的大小, 和图片位置分开记(换位置按钮时圆圈不动)
     var add = function (tag, cls, html) { var e = doc.createElement(tag); e.className = cls; if (html) e.innerHTML = html; host.appendChild(e); return e; };
@@ -130,7 +141,9 @@
     var box = add('div', 'pl-img', '<img alt="" draggable="false"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i>');
     var img = box.firstChild;
     var gx = add('span', 'pl-gx'), gy = add('span', 'pl-gy');
-    var ring = add('div', 'pl-win', PERSON), knob = add('b', 'pl-size');
+    var ring = add('div', 'pl-win', PERSON), knob = add('b', 'pl-size'), tip = add('div', 'pl-tip'), tipTimer = 0;
+    tip.setAttribute('role', 'status');
+    tip.hidden = true;
     img.addEventListener('load', function () { paintBg(); });
 
     function W() { return s.ratio[0]; }
@@ -188,11 +201,38 @@
       var moving = !!g.on && g.moved;
       gx.hidden = !(moving && Math.abs(b[0] + b[2] / 2 - 0.5) < NEAR && b[2] < 0.999);
       gy.hidden = !(moving && Math.abs(b[1] + b[3] / 2 - 0.5) < NEAR && b[3] < 0.999);
+      placeTip();
     }
     function changed() { render(); if (onChange) onChange(); }
 
+    function hideTip() { clearTimeout(tipTimer); tip.hidden = true; }
+    function showTip() {
+      var text = tipText && tipText(s.video);
+      if (!text || !takeTip()) return;
+      clearTimeout(tipTimer);
+      tip.textContent = text;
+      tip.hidden = false;
+      placeTip();
+      tipTimer = setTimeout(hideTip, TIP_MS);
+    }
+    /** 气泡贴在圆圈下面(圆圈在下半边就贴上面), 尖角对着圆心, 不出画面 */
+    function placeTip() {
+      if (tip.hidden) return;
+      if (ring.hidden) { hideTip(); return; }
+      var o = ringAt(s.p), right = o.x > 0.5, low = o.y > 0.5, pc = function (v) { return v * 100 + '%'; };
+      tip.style.left = right ? 'auto' : pc(o.x - o.hw);
+      tip.style.right = right ? pc(1 - o.x - o.hw) : 'auto';
+      tip.style.top = low ? 'auto' : 'calc(' + pc(o.y + o.hh) + ' + 16px)';
+      tip.style.bottom = low ? 'calc(' + pc(1 - o.y + o.hh) + ' + 16px)' : 'auto';
+      tip.style.maxWidth = 'calc(' + pc(right ? o.x + o.hw : 1 - o.x + o.hw) + ' - 8px)';
+      tip.style.setProperty('--a', Math.round(o.hw * host.clientWidth) + 'px');
+      tip.classList.toggle('is-right', right);
+      tip.classList.toggle('is-up', low);
+    }
+
     /** 点位置按钮: 已经是这个位置时再点一次, 回到点它之前的样子(陛下 12-23 定) */
     function press(m) {
+      var had = !ring.hidden;
       if (mode() === m) {
         if (m === 'def' && !s.back.length) return;
         var p = null;
@@ -202,6 +242,7 @@
         s.pos = m === 'max' ? posOf([0, 0.5, 0.5]) : m === 'fill' ? { f: true } : null;
       }
       changed();
+      if (!had && !ring.hidden) showTip();
     }
 
     /** 自由摆放: 中心(cx, cy)和宽, 不出画面 */
@@ -223,6 +264,8 @@
       else if (a.length === 1) g.on = { x: a[0].x, y: a[0].y, c: corner || '' };
       else g.on = null;
     }
+    host.addEventListener('pointerdown', hideTip, true);   // 手一碰画面就收起, 不挡操作
+    host.addEventListener('wheel', hideTip, { capture: true, passive: true });
     host.addEventListener('pointerdown', function (e) {
       if (e.button > 0 || Object.keys(g.pts).length >= 2) return;
       var one = g.ring ? (g.ring.two || g.ring.rs ? null : { id: g.ring.id, x: g.ring.px, y: g.ring.py }) : pts()[0], me = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -355,6 +398,7 @@
         s.known = o.win > 0;
         if (s.known) s.win = o.win;
         g.pts = {}; g.on = null; g.moved = false; g.ring = null;
+        hideTip();
         if (o.src) img.src = o.src; else img.removeAttribute('src');
         img.hidden = !o.src;
         box.classList.toggle('noimg', !o.src);
