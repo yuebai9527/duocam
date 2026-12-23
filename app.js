@@ -26,9 +26,9 @@
       imgAutoNote1: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到图片的时刻会被记下，图片会在那一刻出现在画面上（没设位置就在左上角）：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
       imgAutoNote: '稿子里有 {n} 张图片：在手机上用这篇稿子录制时，念到每张图片的时刻会被记下，图片会在那一刻出现在画面上（没设位置就在左上角）：预览时就能看到，保存和分享的视频会带上（Pro），打开剪辑还可以拖动调整。',
       imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', foldOpen: '展开右栏（扫码导入 / 排练预览）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgRenamedNum: '这个名字已有别的图片在用，改成了“{name}”。', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
-      vidTag: '视频', vidUnnamed: '视频', vidPlace: '位置', vidRename: '改名', vidMenuNote: '念到这里时这段视频从头播到尾，叠在画面上，原声压低保留。手机上第一次用到这篇稿子时，要从相册里选这段视频。', placeVidTitle: '视频“{name}”的位置和大小', placeVidNote: '默认放在画面正中，宽度占一半。拖动改位置，拖四个角改大小，也可以铺满画面。录完在手机剪辑页里还能再调。', placeVidNoteFill: '铺满：视频盖住整个画面。录完在手机剪辑页里还能再调。',
-      imgPlace: '位置和时长', placeTitle: '“{name}”的位置、大小和显示时长', placeFrameHint: '视频画面', placeRatio: '预览画幅', placeWhere: '位置', placeFill: '铺满画面', placeDefault: '默认（左上角）', placeSize: '大小', placeSec: '显示', placeSecUnit: '秒', placeOk: '保存', placeCancel: '取消',
-      placeNote: '拖动图片改位置，拖四个角改大小。位置和大小按画面比例记，录成别的画幅也会放在差不多的地方；录完在手机剪辑页里还能再调。手机 App 需要 1.1.8 或更新版本才会按这里摆放；旧版本仍放在左上角，标记名字前会多出一串数字。', placeNoteDef: '现在是默认位置（画面左上角）。', placeNoteFill: '铺满：图片盖住整个画面，按画面比例居中裁掉多出的部分。', imgPosTag: '已定位', imgPosFillTag: '铺满',
+      vidTag: '视频', vidUnnamed: '视频', vidPlace: '位置', vidRename: '改名', vidMenuNote: '念到这里时这段视频从头播到尾，叠在画面上，原声压低保留。手机上第一次用到这篇稿子时，要从相册里选这段视频。', placeVidTitle: '视频“{name}”的位置和大小',
+      imgPlace: '位置和时长', placeTitle: '“{name}”的位置、大小和显示时长', placeRatio: '预览画幅', placeWhere: '位置', placeFill: '铺满画面', placeDefault: '默认（左上角）', placeSize: '大小', placeSec: '显示', placeSecUnit: '秒', placeOk: '保存', placeCancel: '取消',
+      placeTipFree: '拖动挪位置，拖四角或滚轮改大小', placeTipFill: '拖动选露出哪部分，滚轮放大缩小', placeNoteFree: '录成别的画幅，也会放在差不多的地方。再点一次亮着的按钮，回到点它之前的样子。录完在手机剪辑页里还能再调。', placeMax: '居中最大', placeDefaultVid: '默认（居中小窗）', placeNoteFill: '没盖满的地方用模糊画面垫底，人像缩成圆圈。再点一次亮着的按钮，回到点它之前的样子。需要手机 App 1.4.0，旧版本没有模糊底和圆圈。', imgPosFillTag: '铺满',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
@@ -81,9 +81,9 @@
       imgAutoNote1: 'This script has {n} image. When you record with it in the phone app, the moment you read it is noted and the image appears at that moment (top left unless you set a place): you see it in the preview, saved and shared videos include it (Pro), and Edit lets you drag it.',
       imgAutoNote: 'This script has {n} images. When you record with it in the phone app, the moment you read each one is noted and the images appear at those moments (top left unless you set a place): you see them in the preview, saved and shared videos include them (Pro), and Edit lets you drag them.',
       imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', foldOpen: 'Show the panel (scan into app / rehearse)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgRenamedNum: 'That name is taken by another image, so it is now "{name}".', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
-      vidTag: 'video', vidUnnamed: 'Video', vidPlace: 'Place', vidRename: 'Rename', vidMenuNote: 'When you read this spot, this video plays to its end over the picture, with its own sound turned down. Pick it from the album on the phone the first time you use this script.', placeVidTitle: 'Place and size for video "{name}"', placeVidNote: 'By default it sits in the middle at half the width. Drag it to move it, drag a corner to resize it, or fill the frame. You can still adjust it in the phone editor.', placeVidNoteFill: 'Full screen: the video covers the whole picture. You can still adjust it in the phone editor.',
-      imgPlace: 'Place & time', placeTitle: 'Place, size and time for "{name}"', placeFrameHint: 'Video', placeRatio: 'Preview shape', placeWhere: 'Place', placeFill: 'Full screen', placeDefault: 'Default (top left)', placeSize: 'Size', placeSec: 'Show for', placeSecUnit: 's', placeOk: 'Save', placeCancel: 'Cancel',
-      placeNote: 'Drag the image to move it; drag a corner to resize. Place and size are kept as a share of the picture, so other video shapes put it in about the same spot. You can still adjust it in the phone editor. Needs the phone app 1.1.8 or later; older versions keep it at the top left and show some numbers before its name.', placeNoteDef: 'This is the default place (top left of the picture).', placeNoteFill: 'Full screen: the image covers the whole picture, trimmed evenly to fit its shape.', imgPosTag: 'placed', imgPosFillTag: 'full screen',
+      vidTag: 'video', vidUnnamed: 'Video', vidPlace: 'Place', vidRename: 'Rename', vidMenuNote: 'When you read this spot, this video plays to its end over the picture, with its own sound turned down. Pick it from the album on the phone the first time you use this script.', placeVidTitle: 'Place and size for video "{name}"',
+      imgPlace: 'Place & time', placeTitle: 'Place, size and time for "{name}"', placeRatio: 'Preview shape', placeWhere: 'Place', placeFill: 'Full screen', placeDefault: 'Default (top left)', placeSize: 'Size', placeSec: 'Show for', placeSecUnit: 's', placeOk: 'Save', placeCancel: 'Cancel',
+      placeTipFree: 'Drag to move. Drag a corner or scroll to resize.', placeTipFill: 'Drag to choose what shows. Scroll to resize.', placeNoteFree: 'Other video shapes put it in about the same spot. Click the lit button again to go back to how it was. You can still adjust it in the phone editor.', placeMax: 'Fit frame', placeDefaultVid: 'Default (small, centered)', placeNoteFill: 'Any empty area gets a blurred copy, and you shrink into a circle. Click the lit button again to go back to how it was. Needs phone app 1.4.0; older versions have no blur or circle.', imgPosFillTag: 'full screen',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
@@ -154,7 +154,7 @@
   function videoLabel(p) {
     // 只显示自己起的名字和"铺满"; "已定位""视频"这类字不显示(陛下 12-21: 多余)。没名字又没缩略图时才写"视频"
     var v = loadVids()[p.vid];
-    var s = [R.chipName(p.n), p.pos && p.pos.f ? t('imgPosFillTag') : ''].filter(Boolean).join(' · ');
+    var s = [R.chipName(p.n), p.pos && p.pos.f ? t(p.pos.z === 0 ? 'placeMax' : 'imgPosFillTag') : ''].filter(Boolean).join(' · ');
     return s || (v && v.thumb ? '' : t('vidTag'));
   }
   function relabelVideos(root) {
@@ -216,7 +216,7 @@
   function imageLabel(p) {
     var c = iconByKey(p.img);
     // 缩略图和编号已经说明是哪张: "截图"这类自动名字和"已定位"不显示(陛下 12-21), 只留自己起的名字、秒数和"铺满"
-    return [c ? R.iconName(c) : (R.shownName(p.n) || t('imgGone')) + t('imgMissing'), pauseLabel(p.d), p.pos && p.pos.f ? t('imgPosFillTag') : ''].filter(Boolean).join(' · ');
+    return [c ? R.iconName(c) : (R.shownName(p.n) || t('imgGone')) + t('imgMissing'), pauseLabel(p.d), p.pos && p.pos.f ? t(p.pos.z === 0 ? 'placeMax' : 'imgPosFillTag') : ''].filter(Boolean).join(' · ');
   }
   function relabelImages(root) {
     [].forEach.call((root || document).querySelectorAll('.ri'), function (g) {
@@ -623,81 +623,47 @@
     pzMenu.style.left = Math.round(Math.max(8, Math.min(r.left, document.documentElement.clientWidth - pzMenu.offsetWidth - 8)) + window.scrollX) + 'px';
   }
   // ===================================================================== 图片位置(1.1.8)
-  // 在手机外形的预览里摆图片: 拖动改位置, 拖四角改大小, 可以铺满; 显示秒数可以自己填(最少 0.5 秒, 不设上限)。
-  // 存进标记: <i KEY 秒 @中心x,中心y,宽 名字> / @f 铺满(都是画面比例), 手机按同样的算法摆放(dcn-overlay planCues)。
+  // 在手机外形的预览里摆图片: 三个位置按钮 + 拖动、拖四角、滚轮或滑杆改大小, 铺满后也能挪动缩放(陛下 12-23 定); 秒数可以自己填(最少 0.5 秒, 不设上限)。
+  // 怎么摆、怎么拖在 place.js(和手机 App 共用), 存进标记的写法见 rich.js。
   var PLACE_RATIOS = [[9, 16], [3, 4], [1, 1], [4, 3], [16, 9]];
-  var PLACE_NEW_MAX = 0.5, PLACE_ICON_MAX = 0.25, PLACE_ICON_PX = 300, PLACE_MARGIN = 0.04, PLACE_MIN_SHORT = 0.1;
-  var pl = { g: null, c: null, ratio: 0, pos: null, sec: 8, drag: null, video: false };
-  function plFrame() { var r = PLACE_RATIOS[pl.ratio]; return { w: r[0], h: r[1] }; }
-  /** 图片宽为 w(画面宽的比例)时的高(画面高的比例) */
-  function plH(w) { var f = plFrame(); return w * (f.w / f.h) / (pl.c.w / pl.c.h); }
-  function plMaxW() { return Math.min(1, 1 / Math.max(1e-6, plH(1))); }
-  function plMinW() { var f = plFrame(), k = plH(1) * f.h / f.w; return Math.min(plMaxW(), PLACE_MIN_SHORT / Math.min(1, k)); }
-  /** 现在实际摆在哪: [x, y, w, h](和手机上的算法一样) */
-  function plBox() {
-    if (pl.pos && pl.pos.f) return [0, 0, 1, 1];
-    var w, h;
-    if (pl.video && !pl.pos) {   // 视频默认: 画面正中、宽一半的小窗(和手机一样)
-      w = Math.min(0.5, plMaxW()); h = plH(w);
-      return [(1 - w) / 2, (1 - h) / 2, w, h];
-    }
-    if (pl.pos) {
-      w = Math.max(plMinW(), Math.min(pl.pos.w, plMaxW())); h = plH(w);
-      return [Math.max(0, Math.min(1 - w, pl.pos.x - w / 2)), Math.max(0, Math.min(1 - h, pl.pos.y - h / 2)), w, h];
-    }
-    var max = Math.max(pl.c.w, pl.c.h) <= PLACE_ICON_PX ? PLACE_ICON_MAX : PLACE_NEW_MAX, f = plFrame();
-    w = Math.min(max, max / Math.max(1e-6, plH(1))); h = plH(w);
-    return [Math.min(PLACE_MARGIN, 1 - w), Math.min(PLACE_MARGIN * f.w / f.h, 1 - h), w, h];
-  }
-  function plFromBox(b) { pl.pos = { x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, w: b[2] }; }
+  var pl = { g: null, ratio: 0, sec: 8, video: false, ui: null };
   function openPlace(g, c, video) {
-    pl.g = g; pl.c = c; pl.video = !!video;
-    pl.pos = R.parsePos(g.getAttribute('data-pos'));
+    pl.g = g; pl.video = !!video;
     pl.sec = R.clampImgSec(g.getAttribute('data-d'));
     $('placeTitle').textContent = t(video ? 'placeVidTitle' : 'placeTitle', { name: R.shownName(c.name) || t('untitled') });
     $('placeSecRow').hidden = pl.video;
-    $('placeDefault').hidden = pl.video;
-    $('placeFill').textContent = t('placeFill');
-    // 没有缩略图(旧视频标记)时不放空 src, 否则显示破图标; 用一块紫色代替
-    if (c.data) $('placeImgEl').src = c.data; else $('placeImgEl').removeAttribute('src');
-    $('placeImgEl').hidden = !c.data;
-    $('placeImg').classList.toggle('noimg', !c.data);
+    $('placeDefault').textContent = t(video ? 'placeDefaultVid' : 'placeDefault');
     $('placeSecN').value = String(pl.sec);
     var dlg = $('placeDlg');
     if (!dlg.open) dlg.showModal();
-    plRender();
+    pl.ui.open({ src: c.data, w: c.w, h: c.h, video: pl.video, pos: R.parsePos(g.getAttribute('data-pos')), ratio: PLACE_RATIOS[pl.ratio] });
+    plLayout();
     // 窄屏时弹窗要上下滚: 焦点放保存但不滚过去, 先看到预览和图片
     $('placeOk').focus({ preventScroll: true });
     dlg.scrollTop = 0;
   }
-  function plRender() {
-    if (!pl.c) return;
-    var f = plFrame(), st = $('placeStage').getBoundingClientRect();
-    // 手机外形按舞台大小摆: 高优先, 横画幅时宽优先
-    var maxW = Math.max(120, st.width - 24), maxH = Math.max(160, st.height - 24);
-    var k = Math.min(maxW / f.w, maxH / f.h);
+  /** 手机外形按舞台大小摆: 高优先, 横画幅时宽优先 */
+  function plLayout() {
+    var f = PLACE_RATIOS[pl.ratio], st = $('placeStage').getBoundingClientRect();
+    var k = Math.min(Math.max(120, st.width - 24) / f[0], Math.max(160, st.height - 24) / f[1]);
     var fr = $('placeFrame');
-    fr.style.width = Math.round(f.w * k) + 'px'; fr.style.height = Math.round(f.h * k) + 'px';
-    var b = plBox(), el = $('placeImg');
-    el.style.left = b[0] * 100 + '%'; el.style.top = b[1] * 100 + '%';
-    el.style.width = b[2] * 100 + '%'; el.style.height = b[3] * 100 + '%';
-    var full = !!(pl.pos && pl.pos.f);
-    el.classList.toggle('fill', full);
-    // 视频: 按钮是"小窗"(按下 = 不铺满); 图片: 按钮是"铺满画面"
-    var on = full;
-    $('placeFill').setAttribute('aria-pressed', String(on));
-    $('placeFill').classList.toggle('cur', on);
-    $('placeDefault').classList.toggle('cur', !pl.pos);
+    fr.style.width = Math.round(f[0] * k) + 'px'; fr.style.height = Math.round(f[1] * k) + 'px';
+    pl.ui.render();
+    plRender();
+  }
+  function plRender() {
+    var m = pl.ui.mode(), full = m === 'fill' || m === 'max', z = pl.ui.size();
+    [['placeDefault', 'def'], ['placeMax', 'max'], ['placeFill', 'fill']].forEach(function (x) {
+      $(x[0]).classList.toggle('cur', m === x[1]);
+      $(x[0]).setAttribute('aria-pressed', String(m === x[1]));
+    });
     var r = $('placeSizeR');
-    r.disabled = full;
-    r.min = String(Math.round(plMinW() * 100)); r.max = String(Math.round(plMaxW() * 100));
-    r.value = String(Math.round(b[2] * 100));
-    $('placeSizeV').textContent = Math.round(b[2] * 100) + '%';
+    r.min = String(z.min); r.max = String(z.max); r.value = String(z.value);
+    $('placeSizeV').textContent = z.value + '%';
     [].forEach.call($('placeRatios').children, function (x, i) { x.classList.toggle('cur', i === pl.ratio); });
     [].forEach.call($('placeSecs').children, function (x) { x.classList.toggle('cur', Number(x.getAttribute('data-s')) === pl.sec); });
-    var note = t('placeNote'), sp = lang === 'zh' ? '' : ' ';   // 中文句号后不加空格
-    if (pl.pos && pl.pos.f) note = note.replace(/^[^。.]*[。.]\s*/, '');   // 铺满时不能拖, 去掉"拖动…改大小"那句
-    $('placeNote').textContent = pl.video ? t(pl.pos && pl.pos.f ? 'placeVidNoteFill' : 'placeVidNote') : (pl.pos ? (pl.pos.f ? t('placeNoteFill') + sp : '') : t('placeNoteDef') + sp) + note;
+    $('placeTip').textContent = t(full ? 'placeTipFill' : 'placeTipFree');
+    $('placeNote').textContent = t(full ? 'placeNoteFill' : 'placeNoteFree');
   }
   function plSave() {
     var g = pl.g;
@@ -707,7 +673,7 @@
         if (n > 0) pl.sec = R.clampImgSec(n);
         g.setAttribute('data-d', String(pl.sec));
       }
-      var s = R.posStr(pl.pos);
+      var s = R.posStr(pl.ui.pos());
       if (s) g.setAttribute('data-pos', s); else g.removeAttribute('data-pos');
       relabelImages($('text'));
       relabelVideos($('text'));
@@ -716,9 +682,10 @@
     $('placeDlg').close();
   }
   function bindPlace() {
+    pl.ui = window.DcnPlace.create($('placeFrame'), plRender);
     PLACE_RATIOS.forEach(function (r, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tb'; b.textContent = r[0] + ':' + r[1];
-      b.addEventListener('click', function () { pl.ratio = i; plRender(); });
+      b.addEventListener('click', function () { pl.ratio = i; pl.ui.setRatio(r); plLayout(); });
       $('placeRatios').appendChild(b);
     });
     IMG_SECS.forEach(function (n) {
@@ -729,25 +696,14 @@
     $('placeSecN').addEventListener('input', function () { var n = Number(this.value); if (n > 0) { pl.sec = R.clampImgSec(n); plRender(); } });
     $('placeSecN').addEventListener('change', function () { this.value = String(pl.sec); });
     $('placeSecN').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); plSave(); } });
-    $('placeFill').addEventListener('click', function () {
-      pl.pos = pl.pos && pl.pos.f ? null : { f: true };
-      plRender();
-    });
-    $('placeDefault').addEventListener('click', function () { pl.pos = null; plRender(); });
-    $('placeSizeR').addEventListener('input', function () {
-      if (pl.pos && pl.pos.f) return;
-      var b = plBox(), w = Number(this.value) / 100;
-      var cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
-      pl.pos = { x: cx, y: cy, w: w };
-      plFromBox(plBox());
-      plRender();
-    });
+    [['placeDefault', 'def'], ['placeMax', 'max'], ['placeFill', 'fill']].forEach(function (x) { $(x[0]).addEventListener('click', function () { pl.ui.press(x[1]); }); });
+    $('placeSizeR').addEventListener('input', function () { pl.ui.setSize(Number(this.value)); });
     $('placeOk').addEventListener('click', plSave);
     $('placeCancel').addEventListener('click', function () { $('placeDlg').close(); });
     // 关掉后光标放回这个标记后面: 用鼠标点保存/取消时选区会停在按钮文字上, 接着打的字就丢了
     $('placeDlg').addEventListener('close', function () {
       var g = pl.g, ed = $('text');
-      pl.g = null; pl.drag = null;
+      pl.g = null;
       if (!g || !g.isConnected || !ed.contains(g)) return;
       var r = document.createRange(), nx = g.nextSibling;
       if (nx && nx.nodeType === 3 && nx.data.charAt(0) === '\u200b') r.setStart(nx, 1); else r.setStartAfter(g);
@@ -755,40 +711,7 @@
       ed.focus({ preventScroll: true });
       var sel = document.getSelection(); sel.removeAllRanges(); sel.addRange(r);
     });
-    window.addEventListener('resize', function () { if ($('placeDlg').open) plRender(); });
-    var el = $('placeImg');
-    el.addEventListener('pointerdown', function (e) {
-      if (!pl.c || (pl.pos && pl.pos.f)) return;
-      e.preventDefault();
-      var fr = $('placeFrame').getBoundingClientRect();
-      pl.drag = { c: e.target.getAttribute('data-c') || '', x0: e.clientX, y0: e.clientY, b: plBox(), fw: fr.width, fh: fr.height };
-      el.setPointerCapture(e.pointerId);
-      el.classList.add('dragging');
-    });
-    el.addEventListener('pointermove', function (e) {
-      var d = pl.drag;
-      if (!d) return;
-      var dx = (e.clientX - d.x0) / d.fw, dy = (e.clientY - d.y0) / d.fh, b = d.b.slice();
-      if (!d.c) {
-        b[0] = Math.max(0, Math.min(1 - b[2], b[0] + dx));
-        b[1] = Math.max(0, Math.min(1 - b[3], b[1] + dy));
-      } else {
-        // 拖角: 对角不动, 按横向拖动量改宽(保持图片比例)
-        var west = d.c.indexOf('w') >= 0, north = d.c.indexOf('n') >= 0;
-        var ax = west ? b[0] + b[2] : b[0], ay = north ? b[1] + b[3] : b[1];
-        var w = b[2] + (west ? -dx : dx);
-        var roomW = west ? ax : 1 - ax, roomH = north ? ay : 1 - ay;
-        w = Math.max(plMinW(), Math.min(w, plMaxW(), roomW));
-        if (plH(w) > roomH) w = Math.max(plMinW(), roomH / Math.max(1e-6, plH(1)));
-        var h = plH(w);
-        b = [west ? ax - w : ax, north ? ay - h : ay, w, h];
-      }
-      plFromBox(b);
-      plRender();
-    });
-    function end() { pl.drag = null; el.classList.remove('dragging'); }
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
+    window.addEventListener('resize', function () { if ($('placeDlg').open) plLayout(); });
   }
 
   // 点停顿: 小菜单改秒数或删除

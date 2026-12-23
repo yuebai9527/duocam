@@ -6,7 +6,7 @@
 <title>DuoCam Narrator · 提词稿</title>
 <meta name="description" content="在电脑上写提词稿、排练，用 DuoCam Narrator 扫码导入手机。稿子只存在你的浏览器里，不会上传。">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261221185506">
+<link rel="stylesheet" href="style.css?v=20261223095746">
 <script>
   // 先定昼夜, 免得页面先白后黑地闪一下
   (function () { var m = 'auto'; try { m = localStorage.getItem('dcnweb.theme') || 'auto'; } catch (e) {}
@@ -145,20 +145,18 @@
     <div class="place-body">
       <div class="place-stage" id="placeStage">
         <div class="place-phone" id="placePhone">
-          <div class="place-frame" id="placeFrame">
-            <span class="place-hint" data-t="placeFrameHint"></span>
-            <div class="place-img" id="placeImg"><img id="placeImgEl" alt="" draggable="false"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i></div>
-          </div>
+          <div class="place-frame" id="placeFrame"></div>
         </div>
       </div>
       <div class="place-side">
         <div class="place-row"><span class="place-lbl" data-t="placeRatio"></span><div class="place-seg" id="placeRatios"></div></div>
         <div class="place-row"><span class="place-lbl" data-t="placeWhere"></span>
-          <div class="place-seg"><button class="tb" type="button" id="placeFill" aria-pressed="false" data-t="placeFill"></button><button class="tb" type="button" id="placeDefault" data-t="placeDefault"></button></div></div>
+          <div class="place-seg"><button class="tb" type="button" id="placeDefault" data-t="placeDefault"></button><button class="tb" type="button" id="placeMax" data-t="placeMax"></button><button class="tb" type="button" id="placeFill" data-t="placeFill"></button></div></div>
         <div class="place-row"><span class="place-lbl" data-t="placeSize"></span><input type="range" id="placeSizeR" min="5" max="100" step="1"><b class="place-val" id="placeSizeV"></b></div>
         <div class="place-row" id="placeSecRow"><span class="place-lbl" data-t="placeSec"></span>
           <div class="place-seg" id="placeSecs"></div>
           <label class="place-num"><input type="number" id="placeSecN" min="0.5" step="0.5" inputmode="decimal"><span data-t="placeSecUnit"></span></label></div>
+        <p class="place-tip" id="placeTip"></p>
         <p class="place-note" id="placeNote"></p>
         <div class="place-btns"><button class="btn" id="placeCancel" type="button" data-t="placeCancel"></button><button class="btn primary" id="placeOk" type="button" data-t="placeOk"></button></div>
       </div>
@@ -233,8 +231,9 @@
   <div class="fstatus" id="fstatus"></div>
 </div>
 
-<script src="qrcode.js?v=20261221185506"></script>
-<script src="rich.js?v=20261221185506"></script>
-<script src="app.js?v=20261221185506"></script>
+<script src="qrcode.js?v=20261223095746"></script>
+<script src="rich.js?v=20261223095746"></script>
+<script src="place.js?v=20261223095746"></script>
+<script src="app.js?v=20261223095746"></script>
 </body>
 </html>

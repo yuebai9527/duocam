@@ -280,22 +280,28 @@ html:has(.zoom[open]) { overflow: hidden; }   /* 看大图时页面不滚, 也�
 .place-body { display: flex; gap: 20px; align-items: stretch; }
 .place-stage { flex: 1 1 52%; min-width: 0; height: min(560px, calc(100vh - 140px)); display: flex; align-items: center; justify-content: center; }
 .place-phone { padding: 10px; border-radius: 26px; background: #000; box-shadow: 0 0 0 2px #2a2e38, 0 10px 30px rgba(0, 0, 0, .4); }
-.place-frame { position: relative; overflow: hidden; border-radius: 16px; background: radial-gradient(ellipse at 50% 35%, #3a4152, #1a1d25 70%); touch-action: none; }
-.place-frame::before, .place-frame::after { content: ''; position: absolute; pointer-events: none; border: 0 dashed rgba(255, 255, 255, .12); }
-.place-frame::before { left: 33.33%; right: 33.33%; top: 0; bottom: 0; border-left-width: 1px; border-right-width: 1px; }
-.place-frame::after { top: 33.33%; bottom: 33.33%; left: 0; right: 0; border-top-width: 1px; border-bottom-width: 1px; }
-.place-hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); color: rgba(255, 255, 255, .35); font-size: 12px; pointer-events: none; }
-.place-img { position: absolute; z-index: 1; cursor: move; outline: 2px solid var(--accent); outline-offset: 0; }
-.place-img.fill { cursor: default; outline-color: transparent; }
-.place-img img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.place-img.fill img { object-fit: cover; }
-.place-img.noimg { background: rgba(150, 110, 255, .35); }
-.place-img i { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
-.place-img.fill i { display: none; }
-.place-img i[data-c="nw"] { left: -8px; top: -8px; cursor: nwse-resize; }
-.place-img i[data-c="se"] { right: -8px; bottom: -8px; cursor: nwse-resize; }
-.place-img i[data-c="ne"] { right: -8px; top: -8px; cursor: nesw-resize; }
-.place-img i[data-c="sw"] { left: -8px; bottom: -8px; cursor: nesw-resize; }
+.place-frame { border-radius: 16px; }
+/* 预览框(place.js), 和手机 App 的 app.css 里那份一样 */
+.pl-host { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #39404f; }
+.pl-host [hidden] { display: none; }
+.pl-person, .pl-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pl-person svg, .pl-win svg { display: block; width: 100%; height: 100%; fill: #77819a; stroke: none; }
+.pl-person rect, .pl-win rect { fill: #39404f; }
+.pl-img { position: absolute; outline: 2px solid var(--accent); cursor: move; }
+.pl-img.is-fill { outline: 0; }
+.pl-img img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+.pl-img.noimg { background: rgba(150, 110, 255, .35); }
+.pl-img i { position: absolute; width: 44px; height: 44px; }
+.pl-img i::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
+.pl-img i[data-c="nw"] { left: -22px; top: -22px; cursor: nwse-resize; }
+.pl-img i[data-c="se"] { right: -22px; bottom: -22px; cursor: nwse-resize; }
+.pl-img i[data-c="ne"] { right: -22px; top: -22px; cursor: nesw-resize; }
+.pl-img i[data-c="sw"] { left: -22px; bottom: -22px; cursor: nesw-resize; }
+.pl-img.is-fill i { display: none; }
+.pl-win { position: absolute; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 2px solid #fff; pointer-events: none; }
+.pl-gx, .pl-gy { position: absolute; background: var(--accent-2); pointer-events: none; }
+.pl-gx { left: 50%; top: 0; bottom: 0; width: 1px; }
+.pl-gy { top: 50%; left: 0; right: 0; height: 1px; }
 .place-side { flex: 1 1 48%; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .place-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
 .place-lbl { flex: none; width: 5.5em; color: var(--muted); font-size: 13px; }
@@ -307,6 +313,7 @@ html:has(.zoom[open]) { overflow: hidden; }   /* 看大图时页面不滚, 也�
 .place-val { min-width: 3em; font-variant-numeric: tabular-nums; }
 .place-num { display: inline-flex; align-items: center; gap: 4px; }
 .place-num input { width: 5em; padding: 5px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; }
+.place-tip { margin: 0; color: var(--text); font-size: 14px; }
 .place-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .place-btns { margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; }
 @media (max-width: 720px) {

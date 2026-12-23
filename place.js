@@ -1,0 +1,288 @@
+/* 图片/视频摆在画面哪里(1.4.0, 陛下 12-23 定): 三个位置按钮(默认、居中最大、铺满画面) + 自由拖动缩放。
+   App 和电脑端网页共用这一份(网页端是 web/place.js, 发布时从这里拷过去, 不要分别改)。
+   - 位置 pos(存在稿子标记里, 见 dcn-rich.js): null 默认; { x, y, w } 自由摆放(中心和宽, 画面比例); { f: true } 铺满;
+     { f: true, z, x, y } 铺满后又缩放、挪过。z 是相对"刚好铺满"的倍数, 小于 1 时露出整张图、空出的地方垫这张图的模糊画面;
+     x y 是多出(或空出)的部分按几比几分在两边, 0 靠左/上, 1 靠右/下。z = 0 表示整张图都看得见 = "居中最大"。
+   - view() 的公式导出时也要用: DualCamMotionPlan.java 和 ViewController.swift 里各有一份, 改了要一起改。 */
+(function (global) {
+  'use strict';
+
+  var Z_MAX = 4;
+  var BLUR = [180, 54, 18];       // 模糊: 一步步缩到短边 18 像素
+  var DIM = 0.6;                  // 模糊底压暗
+  var NEW_MAX = 0.5, ICON_MAX = 0.25, ICON_PX = 300, MARGIN = 0.04, MIN_SHORT = 0.1;
+  var WIN_MARGIN = 0.045;         // 人像圆圈离画面边(同 dcn-motion.js)
+  var SNAP = 0.02;                // 离正中这么近就吸到正中
+  var NEAR = 1e-3;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  // ------------------------------------------------------------------ 计算
+
+  /** 整张图刚好放进画面时, 相对"刚好铺满"的倍数 */
+  function zMin(d, W, H) { return Math.min(W / d[0], H / d[1]) / Math.max(W / d[0], H / d[1]); }
+  /** 铺满的图片(原始宽高 d)实际画在哪: vw [z, x, y], 空 = 刚好铺满居中; gap 要不要垫模糊底 */
+  function view(d, W, H, vw) {
+    var k = Math.max(W / d[0], H / d[1]) * (vw ? Math.max(vw[0], zMin(d, W, H)) : 1);
+    var w = d[0] * k, h = d[1] * k;
+    return { k: k, x: (W - w) * (vw ? vw[1] : 0.5), y: (H - h) * (vw ? vw[2] : 0.5), w: w, h: h, gap: w < W * 0.999 || h < H * 0.999 };
+  }
+  /** 是不是"居中最大": 整张图都看得见, 而且在正中 */
+  function isMax(d, W, H, vw) {
+    if (!vw || vw[0] > zMin(d, W, H) + NEAR) return false;
+    var v = view(d, W, H, vw);
+    return (v.w > W * 0.999 || Math.abs(vw[1] - 0.5) < 0.005) && (v.h > H * 0.999 || Math.abs(vw[2] - 0.5) < 0.005);
+  }
+  /** 从一个矩形(像素)反推 vw */
+  function fromRect(d, W, H, x, y, w) {
+    var z = w / (d[0] * Math.max(W / d[0], H / d[1])), lo = zMin(d, W, H);
+    z = clamp(z, lo, Z_MAX);
+    var h = w * d[1] / d[0];
+    var part = function (p, len, full) { return Math.abs(full - len) < full * NEAR ? 0.5 : clamp(p / (full - len), 0, 1); };
+    return [z <= lo + NEAR ? 0 : z, part(x, w, W), part(y, h, H)];
+  }
+  /** 以画面上一点(px, py)为中心缩放到 z 倍 */
+  function zoomAt(d, W, H, vw, z, px, py) {
+    var v = view(d, W, H, vw), k1 = Math.max(W / d[0], H / d[1]);
+    var w = d[0] * k1 * clamp(z, zMin(d, W, H), Z_MAX), r = w / v.w;
+    return fromRect(d, W, H, px - (px - v.x) * r, py - (py - v.y) * r, w);
+  }
+  /** 挪动(像素); 空出来的那个方向靠近正中时吸住 */
+  function moveBy(d, W, H, vw, dx, dy) {
+    var v = view(d, W, H, vw), n = fromRect(d, W, H, v.x + dx, v.y + dy, v.w);
+    if (vw && vw[0]) n[0] = vw[0];
+    if (!vw) n[0] = 1;
+    if (v.w < W * 0.999 && Math.abs(n[1] - 0.5) * (W - v.w) < SNAP * W) n[1] = 0.5;
+    if (v.h < H * 0.999 && Math.abs(n[2] - 0.5) * (H - v.h) < SNAP * H) n[2] = 0.5;
+    return n;
+  }
+  function posOf(vw) { return vw ? { f: true, z: vw[0], x: vw[1], y: vw[2] } : { f: true }; }
+  function vwOf(pos) { return pos && pos.f && pos.z !== undefined ? [pos.z, pos.x, pos.y] : null; }
+
+  // ------------------------------------------------------------------ 模糊底
+
+  var tiny = [];
+  function small(i, w, h) {
+    var c = tiny[i] || (tiny[i] = global.document.createElement('canvas'));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    var g = c.getContext('2d');
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    return { c: c, g: g };
+  }
+  /** 把 src 的 [sx, sy, sw, sh](像素)缩成短边 18 像素的小图(放大回来就是糊的)。大小和预览尺寸无关, 预览和成片一样糊 */
+  function shrink(src, sx, sy, sw, sh, W, H) {
+    var out = null, s = Math.min(W, H);
+    BLUR.forEach(function (n, i) {
+      var c = small(i, Math.max(2, Math.round(W / s * n)), Math.max(2, Math.round(H / s * n)));
+      c.g.fillStyle = '#000';
+      c.g.fillRect(0, 0, c.c.width, c.c.height);
+      if (out) c.g.drawImage(out, 0, 0, c.c.width, c.c.height); else c.g.drawImage(src, sx, sy, sw, sh, 0, 0, c.c.width, c.c.height);
+      out = c.c;
+    });
+    return out;
+  }
+  /** 用 src(原始宽高 iw ih)垫满 W×H: 居中裁成画面比例, 模糊, 再压暗 */
+  function backdrop(g, src, iw, ih, W, H) {
+    var k = Math.max(W / iw, H / ih), sw = W / k, sh = H / k;
+    var b = shrink(src, (iw - sw) / 2, (ih - sh) / 2, sw, sh, W, H);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(b, 0, 0, W, H);
+    g.fillStyle = 'rgba(0,0,0,' + (1 - DIM) + ')';
+    g.fillRect(0, 0, W, H);
+  }
+
+  // ------------------------------------------------------------------ 预览框(手机和网页的位置窗口都用它)
+
+  var PERSON_FULL = '<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="90" height="160"/><circle cx="45" cy="62" r="16"/><path d="M10 160c0-46 14-72 35-72s35 26 35 72z"/></svg>';
+  var PERSON = '<svg viewBox="0 0 90 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="90" height="90"/><circle cx="45" cy="36" r="17"/><path d="M8 100c0-28 14-42 37-42s37 14 37 42z"/></svg>';
+
+  /**
+   * host: 画面比例的空元素; onChange: 位置变了(拖动、缩放、按按钮)时调用。
+   * 返回 { open(o), setRatio, press(kind), mode, pos, size, setSize, render }
+   */
+  function create(host, onChange) {
+    var doc = global.document;
+    var s = { d: [9, 16], video: false, pos: null, back: [], ratio: [9, 16], win: 0.3 };
+    var add = function (tag, cls, html) { var e = doc.createElement(tag); e.className = cls; if (html) e.innerHTML = html; host.appendChild(e); return e; };
+    host.classList.add('pl-host');
+    var person = add('div', 'pl-person', PERSON_FULL);
+    var bg = add('canvas', 'pl-bg');
+    var box = add('div', 'pl-img', '<img alt="" draggable="false"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i>');
+    var img = box.firstChild;
+    var gx = add('span', 'pl-gx'), gy = add('span', 'pl-gy');
+    var ring = add('div', 'pl-win', PERSON);
+    img.addEventListener('load', function () { paintBg(); });
+
+    function W() { return s.ratio[0]; }
+    function H() { return s.ratio[1]; }
+    function hOf(w) { return w * (W() / H()) / (s.d[0] / s.d[1]); }
+    function maxW() { return Math.min(1, 1 / Math.max(1e-6, hOf(1))); }
+    function minW() { return Math.min(maxW(), MIN_SHORT / Math.min(1, hOf(1) * H() / W())); }
+    /** 实际摆在哪 [x, y, w, h](画面比例, 和手机上 dcn-overlay planCues / clipItem 的算法一样) */
+    function rect() {
+      var p = s.pos, w, h;
+      if (p && p.f) { var v = view(s.d, W(), H(), vwOf(p)); return [v.x / W(), v.y / H(), v.w / W(), v.h / H()]; }
+      if (p) {
+        w = clamp(p.w, minW(), maxW()); h = hOf(w);
+        return [clamp(p.x - w / 2, 0, 1 - w), clamp(p.y - h / 2, 0, 1 - h), w, h];
+      }
+      if (s.video) { w = Math.min(0.5, maxW()); h = hOf(w); return [(1 - w) / 2, (1 - h) / 2, w, h]; }
+      var max = Math.max(s.d[0], s.d[1]) <= ICON_PX ? ICON_MAX : NEW_MAX;
+      w = Math.min(max, max / Math.max(1e-6, hOf(1))); h = hOf(w);
+      return [Math.min(MARGIN, 1 - w), Math.min(MARGIN * W() / H(), 1 - h), w, h];
+    }
+    function mode() { return !s.pos ? 'def' : !s.pos.f ? 'free' : isMax(s.d, W(), H(), vwOf(s.pos)) ? 'max' : 'fill'; }
+
+    function paintBg() {
+      bg.width = Math.max(2, Math.round(host.clientWidth / 2)); bg.height = Math.max(2, Math.round(host.clientHeight / 2));
+      if (img.naturalWidth > 0) backdrop(bg.getContext('2d'), img, img.naturalWidth, img.naturalHeight, bg.width, bg.height);
+    }
+    function render() {
+      var b = rect(), full = !!(s.pos && s.pos.f), S = Math.min(W(), H());
+      box.style.left = b[0] * 100 + '%'; box.style.top = b[1] * 100 + '%';
+      box.style.width = b[2] * 100 + '%'; box.style.height = b[3] * 100 + '%';
+      box.classList.toggle('is-fill', full);
+      bg.hidden = !(full && (b[2] < 0.999 || b[3] < 0.999));
+      ring.hidden = !full;
+      ring.style.width = s.win * S / W() * 100 + '%';
+      ring.style.right = WIN_MARGIN * S / W() * 100 + '%';
+      ring.style.top = WIN_MARGIN * S / H() * 100 + '%';
+      var moving = !!g.on && g.moved;
+      gx.hidden = !(moving && Math.abs(b[0] + b[2] / 2 - 0.5) < NEAR && b[2] < 0.999);
+      gy.hidden = !(moving && Math.abs(b[1] + b[3] / 2 - 0.5) < NEAR && b[3] < 0.999);
+    }
+    function changed() { render(); if (onChange) onChange(); }
+
+    /** 点位置按钮: 已经是这个位置时再点一次, 回到点它之前的样子(陛下 12-23 定) */
+    function press(m) {
+      if (mode() === m) {
+        if (m === 'def' && !s.back.length) return;
+        var p = null;
+        do { p = s.back.length ? s.back.pop() : null; s.pos = p; } while (s.back.length && mode() === m);
+      } else {
+        s.back.push(s.pos);
+        s.pos = m === 'max' ? posOf([0, 0.5, 0.5]) : m === 'fill' ? { f: true } : null;
+      }
+      changed();
+    }
+
+    /** 自由摆放: 中心(cx, cy)和宽, 不出画面 */
+    function free(cx, cy, w, snap) {
+      w = clamp(w, minW(), maxW());
+      var h = hOf(w);
+      if (snap && Math.abs(cx - 0.5) < SNAP) cx = 0.5;
+      if (snap && Math.abs(cy - 0.5) < SNAP) cy = 0.5;
+      s.pos = { x: clamp(cx, w / 2, 1 - w / 2), y: clamp(cy, h / 2, 1 - h / 2), w: w };
+    }
+
+    // 手势: 一根手指(或鼠标)挪动、拖四角改大小; 两根手指缩放; 滚轮缩放
+    var g = { on: null, pts: {}, moved: false };
+    function pts() { return Object.keys(g.pts).map(function (k) { return g.pts[k]; }); }
+    function begin(corner) {
+      var a = pts(), r = host.getBoundingClientRect(), b = rect();
+      g.r = r; g.b = b; g.vw = vwOf(s.pos); g.full = !!(s.pos && s.pos.f);
+      if (a.length >= 2) g.on = { pinch: Math.max(1, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y)), x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, z: b[2] };
+      else if (a.length === 1) g.on = { x: a[0].x, y: a[0].y, c: corner || '' };
+      else g.on = null;
+    }
+    host.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || Object.keys(g.pts).length >= 2) return;
+      var onImg = box.contains(e.target);
+      if (!Object.keys(g.pts).length && !onImg && !(s.pos && s.pos.f) && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      g.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      g.moved = false;
+      g.off = !onImg && !(s.pos && s.pos.f);   // 手指按在图片外面: 单指不挪, 等第二根手指来缩放
+      try { host.setPointerCapture(e.pointerId); } catch (x) { /* 指针已经没了 */ }
+      begin(e.target.getAttribute && e.target.getAttribute('data-c'));
+      host.classList.add('is-drag');
+    });
+    host.addEventListener('pointermove', function (e) {
+      if (!g.pts[e.pointerId] || !g.on) return;
+      g.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var a = pts(), o = g.on, b = g.b, rw = g.r.width || 1, rh = g.r.height || 1;
+      if (o.pinch) {
+        if (a.length < 2) return;
+        g.moved = true;
+        var k = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) / o.pinch;
+        var mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+        if (g.full) {
+          var v0 = g.vw || [1, 0.5, 0.5], z0 = Math.max(v0[0], zMin(s.d, W(), H()));
+          var vw = zoomAt(s.d, W(), H(), v0, z0 * k, (o.x - g.r.left) / rw * W(), (o.y - g.r.top) / rh * H());
+          s.pos = posOf(moveBy(s.d, W(), H(), vw, (mx - o.x) / rw * W(), (my - o.y) / rh * H()));
+        } else free(b[0] + b[2] / 2 + (mx - o.x) / rw, b[1] + b[3] / 2 + (my - o.y) / rh, b[2] * k, true);
+        changed();
+        return;
+      }
+      var dx = (e.clientX - o.x) / rw, dy = (e.clientY - o.y) / rh;
+      if (!g.moved && Math.abs(e.clientX - o.x) + Math.abs(e.clientY - o.y) < 3) return;
+      if (g.off) return;
+      g.moved = true;
+      if (g.full) s.pos = posOf(moveBy(s.d, W(), H(), g.vw, dx * W(), dy * H()));
+      else if (!o.c) free(b[0] + b[2] / 2 + dx, b[1] + b[3] / 2 + dy, b[2], true);
+      else {
+        // 拖角: 对角不动, 按横竖拖动量的平均改大小(保持图片比例)
+        var west = o.c.indexOf('w') >= 0, north = o.c.indexOf('n') >= 0, q = b[3] / b[2];
+        var ax = west ? b[0] + b[2] : b[0], ay = north ? b[1] + b[3] : b[1];
+        var room = Math.min(west ? ax : 1 - ax, (north ? ay : 1 - ay) / q);
+        var w = clamp(b[2] + ((west ? -dx : dx) + (north ? -dy : dy) / q) / 2, Math.min(minW(), room), Math.min(maxW(), room));
+        free(west ? ax - w / 2 : ax + w / 2, north ? ay - w * q / 2 : ay + w * q / 2, w);
+      }
+      changed();
+    });
+    function up(e) {
+      if (!g.pts[e.pointerId]) return;
+      delete g.pts[e.pointerId];
+      begin('');
+      if (!g.on) { host.classList.remove('is-drag'); g.moved = false; render(); }
+    }
+    host.addEventListener('pointerup', up);
+    host.addEventListener('pointercancel', up);
+    host.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var k = Math.exp(-clamp(e.deltaY, -120, 120) / 600), b = rect(), r = host.getBoundingClientRect();
+      if (s.pos && s.pos.f) {
+        var vw = vwOf(s.pos) || [1, 0.5, 0.5], z = Math.max(vw[0], zMin(s.d, W(), H()));
+        s.pos = posOf(zoomAt(s.d, W(), H(), vw, z * k, (e.clientX - r.left) / r.width * W(), (e.clientY - r.top) / r.height * H()));
+      } else free(b[0] + b[2] / 2, b[1] + b[3] / 2, b[2] * k);
+      changed();
+    }, { passive: false });
+
+    return {
+      /** o: { src, w, h, video, pos, ratio: [宽, 高], win: 人像圆圈直径 / 画面短边 } */
+      open: function (o) {
+        s.d = [o.w > 0 ? o.w : 9, o.h > 0 ? o.h : 16];
+        s.video = !!o.video; s.pos = o.pos || null; s.back = [];
+        if (o.ratio) s.ratio = o.ratio;
+        if (o.win > 0) s.win = o.win;
+        g.pts = {}; g.on = null; g.moved = false;
+        if (o.src) img.src = o.src; else img.removeAttribute('src');
+        img.hidden = !o.src;
+        box.classList.toggle('noimg', !o.src);
+        render();
+      },
+      setSrc: function (src) { img.src = src; img.hidden = false; box.classList.remove('noimg'); },
+      setRatio: function (r) { s.ratio = r; render(); },
+      press: press,
+      mode: mode,
+      pos: function () { return s.pos; },
+      /** 大小滑杆: 自由摆放是图片宽占画面的百分比, 铺满是相对"刚好铺满"的百分比 */
+      size: function () {
+        var c = function (v) { return Math.round(v * 100); };
+        if (s.pos && s.pos.f) { var lo = zMin(s.d, W(), H()), vw = vwOf(s.pos); return { min: c(lo), max: Z_MAX * 100, value: c(vw ? Math.max(vw[0], lo) : 1) }; }
+        return { min: c(minW()), max: c(maxW()), value: c(rect()[2]) };
+      },
+      setSize: function (v) {
+        var b = rect();
+        if (s.pos && s.pos.f) s.pos = posOf(zoomAt(s.d, W(), H(), vwOf(s.pos) || [1, 0.5, 0.5], v / 100, W() / 2, H() / 2));
+        else free(b[0] + b[2] / 2, b[1] + b[3] / 2, v / 100);
+        changed();
+      },
+      render: function () { paintBg(); render(); }
+    };
+  }
+
+  global.DcnPlace = { create: create, view: view, isMax: isMax, zMin: zMin, zoomAt: zoomAt, moveBy: moveBy, vwOf: vwOf, backdrop: backdrop, shrink: shrink, small: small, DIM: DIM };
+}(window));
