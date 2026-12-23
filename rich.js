@@ -15,6 +15,7 @@
  *   <i KEY 3 @0.3,0.2,0.4 名字>  图片标记带位置(1.1.8, 电脑端设): 图片中心在画面的 (30%, 20%), 宽占画面宽的 40%(高按图片比例);
  *   <i KEY 3 @f 名字>        铺满画面。没有 @ 这一项就是默认位置(画面左上角)
  *   <i KEY 3 @f @z1.5,0.4,0.6 名字>  铺满后又放大到 1.5 倍、挪过(1.4.0, 含义见 dcn-place.js); 旧版 App 按普通铺满显示
+ *   铺满和居中最大后面还可以跟 @p0.24,0.58       人像圆圈的中心放在画面这里(1.4.0); 没有就在右上角
  *   <i KEY 3 @0.5,0.5,1 名字>  居中最大: 整张图都看得见(1.4.0 起按铺满处理, 空出的地方垫模糊底; 旧版是居中放到最大)
  *   <v ID @0.5,0.5,0.6 名字> 视频片段标记(1.1.8): 念到这里时把这段视频叠进画面(原声压低保留), 位置写法同图片(可省略 = 铺满)。
  *                            视频本身不进稿子(扫码传不了这么大), ID 是网页或手机随机起的编号, 手机上第一次用到时从相册选一次, 按 ID 记住
@@ -68,16 +69,18 @@
     return a.toString(36) + b.toString(36);
   }
 
-  var POS_RE = /^@(f|[0-9.]+,[0-9.]+,[0-9.]+)(?:\s+@z([0-9.]+),([0-9.]+),([0-9.]+))?$/;
-  /** 图片位置: '@f' → { f: true }; '@f @z倍数,横,纵' → { f: true, z, x, y }; '@cx,cy,w' → { x, y, w }(都是画面比例); 写错了返回 null(默认位置) */
+  var POS_RE = /^@(f|[0-9.]+,[0-9.]+,[0-9.]+)(?:\s+@z([0-9.]+),([0-9.]+),([0-9.]+))?(?:\s+@p([0-9.]+),([0-9.]+))?$/;
+  /** 图片位置(铺满的可以带 p: [横, 纵] 人像圆圈的中心): '@f' → { f: true }; '@f @z倍数,横,纵' → { f: true, z, x, y }; '@cx,cy,w' → { x, y, w }(都是画面比例); 写错了返回 null(默认位置) */
   function parsePos(s) {
     var m = POS_RE.exec(String(s || '').trim());
     if (!m) return null;
+    var p = m[5] === undefined ? null : [Number(m[5]), Number(m[6])];
+    var full = function (o) { if (p && p[0] <= 1 && p[1] <= 1) o.p = p; return o; };
     if (m[1] === 'f') {
       var z = m[2] === undefined ? [] : [m[2], m[3], m[4]].map(Number);
-      return z.length && z.every(isFinite) && z[0] <= 10 && z[1] <= 1 && z[2] <= 1 ? { f: true, z: z[0], x: z[1], y: z[2] } : { f: true };
+      return z.length && z.every(isFinite) && z[0] <= 10 && z[1] <= 1 && z[2] <= 1 ? full({ f: true, z: z[0], x: z[1], y: z[2] }) : full({ f: true });
     }
-    if (m[1] === '0.5,0.5,1') return { f: true, z: 0, x: 0.5, y: 0.5 };   // 居中最大
+    if (m[1] === '0.5,0.5,1') return full({ f: true, z: 0, x: 0.5, y: 0.5 });   // 居中最大
     var v = m[1].split(',').map(Number);
     if (!v.every(function (n) { return n >= 0 && n <= 1; }) || !(v[2] > 0)) return null;
     return { x: v[0], y: v[1], w: v[2] };
@@ -85,16 +88,18 @@
   function posStr(pos) {
     if (!pos) return '';
     if (pos.f) {
-      if (pos.z === undefined) return '@f';
-      if (pos.z === 0 && pos.x === 0.5 && pos.y === 0.5) return '@0.5,0.5,1';
-      return '@f @z' + [pos.z, pos.x, pos.y].map(function (n) { return Math.round(n * 1000) / 1000; }).join(',');
+      var nums = function (a) { return a.map(function (n) { return Math.round(n * 1000) / 1000; }).join(','); };
+      var tail = pos.p ? ' @p' + nums(pos.p) : '';
+      if (pos.z === undefined) return '@f' + tail;
+      if (pos.z === 0 && pos.x === 0.5 && pos.y === 0.5) return '@0.5,0.5,1' + tail;
+      return '@f @z' + nums([pos.z, pos.x, pos.y]) + tail;
     }
     var r = function (n) { return String(Math.round(Math.max(0, Math.min(1, Number(n) || 0)) * 1000) / 1000); };
     return pos.w > 0 ? '@' + r(pos.x) + ',' + r(pos.y) + ',' + r(pos.w) : '';
   }
 
   function parseImg(arg) {
-    var m = /^([0-9a-z]+)(?:\s+([0-9.]+))?(?:\s+(@\S+(?:\s+@z[0-9.,]+)?))?(?:\s+([\s\S]*))?$/.exec(arg);
+    var m = /^([0-9a-z]+)(?:\s+([0-9.]+))?(?:\s+(@\S+(?:\s+@z[0-9.,]+)?(?:\s+@p[0-9.,]+)?))?(?:\s+([\s\S]*))?$/.exec(arg);
     if (!m) return null;
     var pos = parsePos(m[3]);
     var n = (m[3] && !pos ? m[3] + ' ' : '') + (m[4] || '');
@@ -105,7 +110,7 @@
 
   /** 视频标记: 'ID [@位置] [名字]' → { vid, n, pos } */
   function parseVid(arg) {
-    var m = /^([0-9a-z]{4,24})(?:\s+(@\S+(?:\s+@z[0-9.,]+)?))?(?:\s+([\s\S]*))?$/.exec(arg);
+    var m = /^([0-9a-z]{4,24})(?:\s+(@\S+(?:\s+@z[0-9.,]+)?(?:\s+@p[0-9.,]+)?))?(?:\s+([\s\S]*))?$/.exec(arg);
     if (!m) return null;
     var pos = parsePos(m[2]);
     var p = { vid: m[1], n: unesc(((m[2] && !pos ? m[2] + ' ' : '') + (m[3] || '')).trim()) };

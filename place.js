@@ -3,6 +3,7 @@
    - 位置 pos(存在稿子标记里, 见 dcn-rich.js): null 默认; { x, y, w } 自由摆放(中心和宽, 画面比例); { f: true } 铺满;
      { f: true, z, x, y } 铺满后又缩放、挪过。z 是相对"刚好铺满"的倍数, 小于 1 时露出整张图、空出的地方垫这张图的模糊画面;
      x y 是多出(或空出)的部分按几比几分在两边, 0 靠左/上, 1 靠右/下。z = 0 表示整张图都看得见 = "居中最大"。
+     铺满和居中最大时还可以有 p: [横, 纵] = 人像圆圈的中心(画面比例), 没有就是右上角。
    - view() 的公式导出时也要用: DualCamMotionPlan.java 和 ViewController.swift 里各有一份, 改了要一起改。 */
 (function (global) {
   'use strict';
@@ -104,7 +105,7 @@
    */
   function create(host, onChange) {
     var doc = global.document;
-    var s = { d: [9, 16], video: false, pos: null, back: [], ratio: [9, 16], win: 0.3 };
+    var s = { d: [9, 16], video: false, pos: null, p: null, back: [], ratio: [9, 16], win: 0.3 };   // p: 圆圈挪到的位置, 和图片位置分开记(换位置按钮时圆圈不动)
     var add = function (tag, cls, html) { var e = doc.createElement(tag); e.className = cls; if (html) e.innerHTML = html; host.appendChild(e); return e; };
     host.classList.add('pl-host');
     var person = add('div', 'pl-person', PERSON_FULL);
@@ -133,6 +134,12 @@
       w = Math.min(max, max / Math.max(1e-6, hOf(1))); h = hOf(w);
       return [Math.min(MARGIN, 1 - w), Math.min(MARGIN * W() / H(), 1 - h), w, h];
     }
+    /** 人像圆圈的中心和半宽半高(画面比例); p 空 = 右上角 */
+    function ringAt(p) {
+      var S = Math.min(W(), H()), hw = s.win / 2 * S / W(), hh = s.win / 2 * S / H();
+      var d = [1 - WIN_MARGIN * S / W() - hw, WIN_MARGIN * S / H() + hh], c = p || d;
+      return { x: clamp(c[0], hw, 1 - hw), y: clamp(c[1], hh, 1 - hh), hw: hw, hh: hh, d: d };
+    }
     function mode() { return !s.pos ? 'def' : !s.pos.f ? 'free' : isMax(s.d, W(), H(), vwOf(s.pos)) ? 'max' : 'fill'; }
 
     function paintBg() {
@@ -140,15 +147,16 @@
       if (img.naturalWidth > 0) backdrop(bg.getContext('2d'), img, img.naturalWidth, img.naturalHeight, bg.width, bg.height);
     }
     function render() {
-      var b = rect(), full = !!(s.pos && s.pos.f), S = Math.min(W(), H());
+      var b = rect(), full = !!(s.pos && s.pos.f);
       box.style.left = b[0] * 100 + '%'; box.style.top = b[1] * 100 + '%';
       box.style.width = b[2] * 100 + '%'; box.style.height = b[3] * 100 + '%';
       box.classList.toggle('is-fill', full);
       bg.hidden = !(full && (b[2] < 0.999 || b[3] < 0.999));
       ring.hidden = !full;
-      ring.style.width = s.win * S / W() * 100 + '%';
-      ring.style.right = WIN_MARGIN * S / W() * 100 + '%';
-      ring.style.top = WIN_MARGIN * S / H() * 100 + '%';
+      var o = ringAt(s.p);
+      ring.style.width = o.hw * 200 + '%';
+      ring.style.left = (o.x - o.hw) * 100 + '%';
+      ring.style.top = (o.y - o.hh) * 100 + '%';
       var moving = !!g.on && g.moved;
       gx.hidden = !(moving && Math.abs(b[0] + b[2] / 2 - 0.5) < NEAR && b[2] < 0.999);
       gy.hidden = !(moving && Math.abs(b[1] + b[3] / 2 - 0.5) < NEAR && b[3] < 0.999);
@@ -188,7 +196,16 @@
       else g.on = null;
     }
     host.addEventListener('pointerdown', function (e) {
-      if (e.button > 0 || Object.keys(g.pts).length >= 2) return;
+      if (e.button > 0 || g.ring || Object.keys(g.pts).length >= 2) return;
+      if (!Object.keys(g.pts).length && ring.contains(e.target)) {
+        // 拖人像圆圈(陛下 12-23)
+        e.preventDefault();
+        var o = ringAt(s.p), rr = host.getBoundingClientRect();
+        g.ring = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: o.x, cy: o.y, w: rr.width || 1, h: rr.height || 1, moved: false };
+        try { host.setPointerCapture(e.pointerId); } catch (x) { /* 指针已经没了 */ }
+        ring.classList.add('is-drag');
+        return;
+      }
       var onImg = box.contains(e.target);
       if (!Object.keys(g.pts).length && !onImg && !(s.pos && s.pos.f) && e.pointerType === 'mouse') return;
       e.preventDefault();
@@ -200,6 +217,17 @@
       host.classList.add('is-drag');
     });
     host.addEventListener('pointermove', function (e) {
+      var q = g.ring;
+      if (q) {
+        if (e.pointerId !== q.id) return;
+        if (!q.moved && Math.abs(e.clientX - q.x) + Math.abs(e.clientY - q.y) < 3) return;
+        q.moved = true;
+        var o1 = ringAt([q.cx + (e.clientX - q.x) / q.w, q.cy + (e.clientY - q.y) / q.h]);
+        // 拖回右上角附近就吸住, 等于没挪过
+        s.p = Math.abs(o1.x - o1.d[0]) < SNAP && Math.abs(o1.y - o1.d[1]) < SNAP ? null : [o1.x, o1.y];
+        changed();
+        return;
+      }
       if (!g.pts[e.pointerId] || !g.on) return;
       g.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
       var a = pts(), o = g.on, b = g.b, rw = g.r.width || 1, rh = g.r.height || 1;
@@ -233,6 +261,7 @@
       changed();
     });
     function up(e) {
+      if (g.ring && g.ring.id === e.pointerId) { g.ring = null; ring.classList.remove('is-drag'); return; }
       if (!g.pts[e.pointerId]) return;
       delete g.pts[e.pointerId];
       begin('');
@@ -254,10 +283,12 @@
       /** o: { src, w, h, video, pos, ratio: [宽, 高], win: 人像圆圈直径 / 画面短边 } */
       open: function (o) {
         s.d = [o.w > 0 ? o.w : 9, o.h > 0 ? o.h : 16];
-        s.video = !!o.video; s.pos = o.pos || null; s.back = [];
+        s.video = !!o.video; s.back = [];
+        s.pos = o.pos && o.pos.f ? posOf(vwOf(o.pos)) : o.pos || null;
+        s.p = o.pos && o.pos.p || null;
         if (o.ratio) s.ratio = o.ratio;
         if (o.win > 0) s.win = o.win;
-        g.pts = {}; g.on = null; g.moved = false;
+        g.pts = {}; g.on = null; g.moved = false; g.ring = null;
         if (o.src) img.src = o.src; else img.removeAttribute('src');
         img.hidden = !o.src;
         box.classList.toggle('noimg', !o.src);
@@ -267,7 +298,12 @@
       setRatio: function (r) { s.ratio = r; render(); },
       press: press,
       mode: mode,
-      pos: function () { return s.pos; },
+      pos: function () {
+        if (!s.pos || !s.pos.f || !s.p) return s.pos;
+        var o = posOf(vwOf(s.pos));
+        o.p = s.p.slice();
+        return o;
+      },
       /** 大小滑杆: 自由摆放是图片宽占画面的百分比, 铺满是相对"刚好铺满"的百分比 */
       size: function () {
         var c = function (v) { return Math.round(v * 100); };
