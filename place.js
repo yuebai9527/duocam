@@ -14,6 +14,7 @@
   var NEW_MAX = 0.5, ICON_MAX = 0.25, ICON_PX = 300, MARGIN = 0.04, MIN_SHORT = 0.1;
   var WIN_MARGIN = 0.045;         // 人像圆圈离画面边(同 dcn-motion.js)
   var WIN_MIN = 0.2, WIN_MAX = 0.6;   // 圆圈直径 / 画面短边(陛下 12-23 定)
+  var WIN_SIZES = [0.30, 0.40, 0.52];   // 小、中、大: 拍摄时轻点小窗换的也是这三档
   var WIN_SNAP = 0.015;           // 离默认大小这么近就吸回默认
   var SNAP = 0.02;                // 离正中这么近就吸到正中
   var NEAR = 1e-3;
@@ -62,6 +63,20 @@
   function posOf(vw) { return vw ? { f: true, z: vw[0], x: vw[1], y: vw[2] } : { f: true }; }
   function vwOf(pos) { return pos && pos.f && pos.z !== undefined ? [pos.z, pos.x, pos.y] : null; }
 
+  /** 点一下圆圈: 换到比现在大的下一档, 最大了回到小(同拍摄时)。lim [最小, 最大]; 返回 { v 大小, i 第几档 } */
+  function nextSize(cur, lim) {
+    var v = WIN_SIZES.map(function (x) { return clamp(x, lim[0], lim[1]); });
+    for (var i = 0; i < v.length; i++) if (v[i] > cur + 0.005) return { v: v[i], i: i };
+    return { v: v[0], i: 0 };
+  }
+  /** 圆圈上闪一下"小/中/大" */
+  function flash(el, text) {
+    el.setAttribute('data-size', text || '');
+    el.classList.remove('is-sized');
+    void el.offsetWidth;
+    el.classList.add('is-sized');
+  }
+
   // ------------------------------------------------------------------ 模糊底
 
   var tiny = [];
@@ -102,12 +117,12 @@
   var PERSON = '<svg viewBox="0 0 90 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="90" height="90"/><circle cx="45" cy="36" r="17"/><path d="M8 100c0-28 14-42 37-42s37 14 37 42z"/></svg>';
 
   /**
-   * host: 画面比例的空元素; onChange: 位置变了(拖动、缩放、按按钮)时调用。
+   * host: 画面比例的空元素; onChange: 位置变了(拖动、缩放、按按钮)时调用; sizeName(i): 小中大三档的名字。
    * 返回 { open(o), setRatio, press(kind), mode, pos, size, setSize, render }
    */
-  function create(host, onChange) {
+  function create(host, onChange, sizeName) {
     var doc = global.document;
-    var s = { d: [9, 16], video: false, pos: null, p: null, s: null, back: [], ratio: [9, 16], win: 0.3 };   // p s: 圆圈挪到的位置和调过的大小, 和图片位置分开记(换位置按钮时圆圈不动)
+    var s = { d: [9, 16], video: false, pos: null, p: null, s: null, back: [], ratio: [9, 16], win: WIN_SIZES[0], known: false };   // p s: 圆圈挪到的位置和调过的大小, 和图片位置分开记(换位置按钮时圆圈不动)
     var add = function (tag, cls, html) { var e = doc.createElement(tag); e.className = cls; if (html) e.innerHTML = html; host.appendChild(e); return e; };
     host.classList.add('pl-host');
     var person = add('div', 'pl-person', PERSON_FULL);
@@ -223,9 +238,9 @@
       if (!one && (ring.contains(e.target) || e.target === knob)) {
         // 拖人像圆圈; 按在圆点上就是改大小(陛下 12-23)
         e.preventDefault();
-        var o = ringAt(s.p), rr = host.getBoundingClientRect();
+        var o = ringAt(s.p), rr = host.getBoundingClientRect(), kr = knob.getBoundingClientRect();
         g.ring = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, cx: o.x, cy: o.y, w: rr.width || 1, h: rr.height || 1, moved: false };
-        if (e.target === knob) {
+        if (Math.hypot(e.clientX - kr.left - kr.width / 2, e.clientY - kr.top - kr.height / 2) <= 21) {   // 按实际落点算, e.target 可能被浏览器挪到旁边
           // 没挪过的贴着右上角变大变小, 挪过的绕着圆心
           var ax = rr.left + (s.p ? o.x : o.x + o.hw) * rr.width, ay = rr.top + (s.p ? o.y : o.y - o.hh) * rr.height;
           g.ring.rs = { x: ax, y: ay, d: Math.max(1, Math.hypot(e.clientX - ax, e.clientY - ay)), s: s.s || s.win };
@@ -256,7 +271,7 @@
         if (e.pointerId !== q.id) return;
         q.px = e.clientX; q.py = e.clientY;
         if (q.rs) { ringSize(q.rs.s * Math.hypot(e.clientX - q.rs.x, e.clientY - q.rs.y) / q.rs.d); changed(); return; }
-        if (!q.moved && Math.abs(e.clientX - q.x) + Math.abs(e.clientY - q.y) < 3) return;
+        if (!q.moved && Math.abs(e.clientX - q.x) + Math.abs(e.clientY - q.y) < (e.pointerType === 'mouse' ? 3 : 8)) return;
         q.moved = true;
         var o1 = ringAt([q.cx + (e.clientX - q.x) / q.w, q.cy + (e.clientY - q.y) / q.h]);
         // 拖回右上角附近就吸住, 等于没挪过
@@ -297,7 +312,19 @@
       changed();
     });
     function up(e) {
-      if (g.ring && (g.ring.id === e.pointerId || (g.ring.two && g.ring.two.some(function (a) { return a.id === e.pointerId; })))) { g.ring = null; ring.classList.remove('is-drag'); return; }
+      if (g.ring && (g.ring.id === e.pointerId || (g.ring.two && g.ring.two.some(function (a) { return a.id === e.pointerId; })))) {
+        var q = g.ring;
+        g.ring = null;
+        ring.classList.remove('is-drag');
+        if (e.type === 'pointerup' && !q.two && !q.rs && !q.moved) {
+          // 点一下: 换小中大。知道手机上的默认大小时, 换到那一档就是恢复默认; 网页不知道, 照点的记下来
+          var n = nextSize(s.s || s.win, [WIN_MIN, WIN_MAX]);
+          s.s = s.known && Math.abs(n.v - s.win) < WIN_SNAP ? null : n.v;
+          changed();
+          flash(ring, sizeName && sizeName(n.i));
+        }
+        return;
+      }
       if (!g.pts[e.pointerId]) return;
       delete g.pts[e.pointerId];
       begin('');
@@ -325,7 +352,8 @@
         s.p = o.pos && o.pos.p || null;
         s.s = o.pos && o.pos.s ? clamp(o.pos.s, WIN_MIN, WIN_MAX) : null;
         if (o.ratio) s.ratio = o.ratio;
-        if (o.win > 0) s.win = o.win;
+        s.known = o.win > 0;
+        if (s.known) s.win = o.win;
         g.pts = {}; g.on = null; g.moved = false; g.ring = null;
         if (o.src) img.src = o.src; else img.removeAttribute('src');
         img.hidden = !o.src;
@@ -359,5 +387,5 @@
     };
   }
 
-  global.DcnPlace = { create: create, view: view, isMax: isMax, zMin: zMin, zoomAt: zoomAt, moveBy: moveBy, vwOf: vwOf, backdrop: backdrop, shrink: shrink, small: small, DIM: DIM, WIN_MIN: WIN_MIN, WIN_MAX: WIN_MAX, WIN_SNAP: WIN_SNAP };
+  global.DcnPlace = { create: create, view: view, isMax: isMax, zMin: zMin, zoomAt: zoomAt, moveBy: moveBy, vwOf: vwOf, backdrop: backdrop, shrink: shrink, small: small, DIM: DIM, WIN_MIN: WIN_MIN, WIN_MAX: WIN_MAX, WIN_SNAP: WIN_SNAP, WIN_SIZES: WIN_SIZES, nextSize: nextSize, flash: flash };
 }(window));

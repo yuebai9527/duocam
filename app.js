@@ -28,7 +28,7 @@
       imgMissing: '（图片已删除，不会导入）', imgGone: '图片已删除', imgView: '看大图', imgSwap: '换图', fold: '收起右栏（二维码暂停轮播，编辑区变宽）', foldOpen: '展开右栏（扫码导入 / 排练预览）', unfold: '展开扫码导入 / 排练预览', imgRename: '改名', imgRenameSave: '保存', imgRenamedNum: '这个名字已有别的图片在用，改成了“{name}”。', imgSwapTitle: '换一张图片（显示秒数不变）', imgSwapNote: '点一张换掉当前图片，显示秒数不变。', imgUseInsert: '插入这张', imgUseSwap: '换成这张',
       vidTag: '视频', vidUnnamed: '视频', vidPlace: '位置', vidRename: '改名', vidMenuNote: '念到这里时这段视频从头播到尾，叠在画面上，原声压低保留。手机上第一次用到这篇稿子时，要从相册里选这段视频。', placeVidTitle: '视频“{name}”的位置和大小',
       imgPlace: '位置和时长', placeTitle: '“{name}”的位置、大小和显示时长', placeRatio: '预览画幅', placeWhere: '位置', placeFill: '铺满画面', placeDefault: '默认（左上角）', placeSize: '大小', placeSec: '显示', placeSecUnit: '秒', placeOk: '保存', placeCancel: '取消',
-      placeTipFree: '拖动挪位置，拖四角或滚轮改大小', placeTipFill: '拖图片选露出哪部分，滚轮放大缩小；圆圈也能拖，拖圆点改大小', placeNoteFree: '录成别的画幅，也会放在差不多的地方。再点一次亮着的按钮，回到点它之前的样子。录完在手机剪辑页里还能再调。', placeMax: '居中最大', placeDefaultVid: '默认（居中小窗）', placeNoteFill: '没盖满的地方用模糊画面垫底，人像缩成圆圈，位置和大小录出来就是这样；没调过大小的，跟随手机设置里的小窗大小。再点一次亮着的按钮，回到点它之前的样子。需要手机 App 1.4.0，旧版本没有模糊底和圆圈。', imgPosFillTag: '铺满',
+      placeTipFree: '拖动挪位置，拖四角或滚轮改大小', placeTipFill: '拖图片选露出哪部分，滚轮放大缩小；圆圈也能拖，点它换小中大，拖圆点细调', sizeS: '小', sizeM: '中', sizeL: '大', placeNoteFree: '录成别的画幅，也会放在差不多的地方。再点一次亮着的按钮，回到点它之前的样子。录完在手机剪辑页里还能再调。', placeMax: '居中最大', placeDefaultVid: '默认（居中小窗）', placeNoteFill: '没盖满的地方用模糊画面垫底，人像缩成圆圈，位置和大小录出来就是这样；没调过大小的，跟随手机设置里的小窗大小。再点一次亮着的按钮，回到点它之前的样子。需要手机 App 1.4.0，旧版本没有模糊底和圆圈。', imgPosFillTag: '铺满',
       estimate: '，预计扫完约 {t}', estimateLong: '。码比较多，手机对准屏幕别动，预计扫完约 {t}',
       delete: '删除这篇', deleteAsk: '删除这篇提词稿？删除后无法恢复。', deletePause: '删除',
       tabScan: '扫码导入', tabRehearse: '排练预览',
@@ -83,7 +83,7 @@
       imgMissing: ' (image deleted, won’t be imported)', imgGone: 'Image deleted', imgView: 'View large', imgSwap: 'Change image', fold: 'Collapse this panel (the QR code pauses and the editor gets wider)', foldOpen: 'Show the panel (scan into app / rehearse)', unfold: 'Show scan into app / rehearse', imgRename: 'Rename', imgRenameSave: 'Save', imgRenamedNum: 'That name is taken by another image, so it is now "{name}".', imgSwapTitle: 'Change image (keeps the time)', imgSwapNote: 'Click one to replace the current image. The time stays the same.', imgUseInsert: 'Insert this image', imgUseSwap: 'Use this image',
       vidTag: 'video', vidUnnamed: 'Video', vidPlace: 'Place', vidRename: 'Rename', vidMenuNote: 'When you read this spot, this video plays to its end over the picture, with its own sound turned down. Pick it from the album on the phone the first time you use this script.', placeVidTitle: 'Place and size for video "{name}"',
       imgPlace: 'Place & time', placeTitle: 'Place, size and time for "{name}"', placeRatio: 'Preview shape', placeWhere: 'Place', placeFill: 'Full screen', placeDefault: 'Default (top left)', placeSize: 'Size', placeSec: 'Show for', placeSecUnit: 's', placeOk: 'Save', placeCancel: 'Cancel',
-      placeTipFree: 'Drag to move. Drag a corner or scroll to resize.', placeTipFill: 'Drag the image to choose what shows, scroll to resize. Drag your circle to move it, or its dot to resize.', placeNoteFree: 'Other video shapes put it in about the same spot. Click the lit button again to go back to how it was. You can still adjust it in the phone editor.', placeMax: 'Fit frame', placeDefaultVid: 'Default (small, centered)', placeNoteFill: 'Any empty area gets a blurred copy, and you shrink into a circle, placed and sized as shown; if you don’t resize it, it follows the size set on the phone. Click the lit button again to go back to how it was. Needs phone app 1.4.0; older versions have no blur or circle.', imgPosFillTag: 'full screen',
+      placeTipFree: 'Drag to move. Drag a corner or scroll to resize.', placeTipFill: 'Drag the image to choose what shows, scroll to resize. Drag your circle to move it, click it for S / M / L, drag its dot to fine-tune.', sizeS: 'S', sizeM: 'M', sizeL: 'L', placeNoteFree: 'Other video shapes put it in about the same spot. Click the lit button again to go back to how it was. You can still adjust it in the phone editor.', placeMax: 'Fit frame', placeDefaultVid: 'Default (small, centered)', placeNoteFill: 'Any empty area gets a blurred copy, and you shrink into a circle, placed and sized as shown; if you don’t resize it, it follows the size set on the phone. Click the lit button again to go back to how it was. Needs phone app 1.4.0; older versions have no blur or circle.', imgPosFillTag: 'full screen',
       estimate: ' About {t} to scan.', estimateLong: ' Lots of codes: hold the phone steady on the screen. About {t} to scan.',
       delete: 'Delete script', deleteAsk: 'Delete this script? This can’t be undone.', deletePause: 'Delete',
       tabScan: 'Scan into app', tabRehearse: 'Rehearse',
@@ -682,7 +682,7 @@
     $('placeDlg').close();
   }
   function bindPlace() {
-    pl.ui = window.DcnPlace.create($('placeFrame'), plRender);
+    pl.ui = window.DcnPlace.create($('placeFrame'), plRender, function (i) { return t(['sizeS', 'sizeM', 'sizeL'][i]); });
     PLACE_RATIOS.forEach(function (r, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tb'; b.textContent = r[0] + ':' + r[1];
       b.addEventListener('click', function () { pl.ratio = i; pl.ui.setRatio(r); plLayout(); });
