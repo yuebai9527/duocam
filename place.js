@@ -18,7 +18,7 @@
   var WIN_SNAP = 0.015;           // 离默认大小这么近就吸回默认
   var SNAP = 0.02;                // 离正中这么近就吸到正中
   var NEAR = 1e-3;
-  var TIP_KEY = 'dcn.ringTip3', TIP_TIMES = 3;   // 圆圈是什么的气泡: 只在前 3 次出现, 不自动消失, 碰到画面才收起(陛下 12-23 定)
+  var TIP_KEY = 'dcn.ringTip4', TIP_TIMES = 3;   // 圆圈是什么的气泡: 只在前 3 次出现, 不自动消失, 碰到画面才收起(陛下 12-23 定)
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -128,7 +128,7 @@
   var PERSON = '<svg viewBox="0 0 90 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="90" height="90"/><circle cx="45" cy="36" r="17"/><path d="M8 100c0-28 14-42 37-42s37 14 37 42z"/></svg>';
 
   /**
-   * host: 画面比例的空元素; onChange: 位置变了(拖动、缩放、按按钮)时调用; sizeName(i): 小中大三档的名字; tipText(video): 圆圈前几次出现时气泡里的话 [主句, 补充]; tagText(): 圆圈上一直挂着的小标签(前摄)。
+   * host: 画面比例的空元素; onChange: 位置变了(拖动、缩放、按按钮)时调用; sizeName(i): 小中大三档的名字; tipText(): 圆圈前几次出现时气泡里的话; tagText(): 圆圈上一直挂着的小标签(前摄)。
    * 返回 { open(o), setRatio, press(kind), mode, pos, size, setSize, render }
    */
   function create(host, onChange, sizeName, tipText, tagText) {
@@ -142,7 +142,7 @@
     var img = box.firstChild;
     var gx = add('span', 'pl-gx'), gy = add('span', 'pl-gy');
     var ring = add('div', 'pl-win', PERSON), tag = add('span', 'pl-tag'), knob = add('b', 'pl-size');
-    var del = add('b', 'pl-del', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'), tip = add('div', 'pl-tip', '<b></b><span></span>');
+    var del = add('b', 'pl-del', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'), tip = add('div', 'pl-tip');
     tip.setAttribute('role', 'status');
     tip.hidden = true;
     img.addEventListener('load', function () { paintBg(); });
@@ -215,10 +215,9 @@
 
     function hideTip() { tip.hidden = true; }
     function showTip() {
-      var text = tipText && tipText(s.video);
+      var text = tipText && tipText();
       if (!text || !takeTip()) return;
-      tip.firstChild.textContent = text[0];
-      tip.lastChild.textContent = text[1];
+      tip.textContent = text;
       tip.hidden = false;
       placeTip();
     }

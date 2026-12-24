@@ -314,9 +314,6 @@ html:has(.zoom[open]) { overflow: hidden; }   /* 看大图时页面不滚, 也�
 /* 圆圈上常驻的"前摄"标签 */
 .pl-tag { position: absolute; padding: 0 8px; border-radius: 10px; background: #fff; color: #12151c; font: 700 12px/20px system-ui, sans-serif; white-space: nowrap; transform: translate(-50%, -50%); box-shadow: 0 1px 5px rgba(0, 0, 0, .45); pointer-events: none; }
 /* 圆圈是什么的气泡: 不挡点击 */
-.pl-tip b, .pl-tip span { display: block; }
-.pl-tip b { font-weight: 700; }
-.pl-tip span { margin-top: 2px; color: #b9c0cf; font-size: 12px; font-weight: 400; }
 .pl-tip { position: absolute; z-index: 3; box-sizing: border-box; width: max-content; padding: 8px 12px; border-radius: 10px; background: #12151c; color: #fff; font: 600 14px/1.4 system-ui, sans-serif; text-wrap: balance; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85), 0 4px 14px rgba(0, 0, 0, .4); pointer-events: none; animation: pl-tip .2s ease both; }
 .pl-tip::before { content: ''; position: absolute; left: calc(var(--a, 30px) - 6px); top: -7px; width: 12px; height: 12px; background: inherit; border: solid rgba(255, 255, 255, .85); border-width: 1.5px 0 0 1.5px; box-sizing: border-box; transform: rotate(45deg); }
 .pl-tip.is-right::before { left: auto; right: calc(var(--a, 30px) - 6px); }
