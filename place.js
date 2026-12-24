@@ -18,7 +18,7 @@
   var WIN_SNAP = 0.015;           // 离默认大小这么近就吸回默认
   var SNAP = 0.02;                // 离正中这么近就吸到正中
   var NEAR = 1e-3;
-  var TIP_KEY = 'dcn.ringTip2', TIP_TIMES = 3;   // 圆圈是什么的气泡: 只在前 3 次出现, 不自动消失, 碰到画面才收起(陛下 12-23 定)
+  var TIP_KEY = 'dcn.ringTip3', TIP_TIMES = 3;   // 圆圈是什么的气泡: 只在前 3 次出现, 不自动消失, 碰到画面才收起(陛下 12-23 定)
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -128,10 +128,10 @@
   var PERSON = '<svg viewBox="0 0 90 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="90" height="90"/><circle cx="45" cy="36" r="17"/><path d="M8 100c0-28 14-42 37-42s37 14 37 42z"/></svg>';
 
   /**
-   * host: 画面比例的空元素; onChange: 位置变了(拖动、缩放、按按钮)时调用; sizeName(i): 小中大三档的名字; tipText(video): 圆圈第一次出现时气泡里的话。
+   * host: 画面比例的空元素; onChange: 位置变了(拖动、缩放、按按钮)时调用; sizeName(i): 小中大三档的名字; tipText(video): 圆圈前几次出现时气泡里的话 [主句, 补充]; tagText(): 圆圈上一直挂着的小标签(前摄)。
    * 返回 { open(o), setRatio, press(kind), mode, pos, size, setSize, render }
    */
-  function create(host, onChange, sizeName, tipText) {
+  function create(host, onChange, sizeName, tipText, tagText) {
     var doc = global.document;
     var s = { d: [9, 16], video: false, pos: null, p: null, s: null, back: [], ratio: [9, 16], win: WIN_SIZES[0], known: false };   // p s: 圆圈挪到的位置和调过的大小, 和图片位置分开记(换位置按钮时圆圈不动)
     var add = function (tag, cls, html) { var e = doc.createElement(tag); e.className = cls; if (html) e.innerHTML = html; host.appendChild(e); return e; };
@@ -141,7 +141,7 @@
     var box = add('div', 'pl-img', '<img alt="" draggable="false"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i>');
     var img = box.firstChild;
     var gx = add('span', 'pl-gx'), gy = add('span', 'pl-gy');
-    var ring = add('div', 'pl-win', PERSON), knob = add('b', 'pl-size'), tip = add('div', 'pl-tip');
+    var ring = add('div', 'pl-win', PERSON), tag = add('span', 'pl-tag'), knob = add('b', 'pl-size'), tip = add('div', 'pl-tip', '<b></b><span></span>');
     tip.setAttribute('role', 'status');
     tip.hidden = true;
     img.addEventListener('load', function () { paintBg(); });
@@ -189,11 +189,14 @@
       box.style.width = b[2] * 100 + '%'; box.style.height = b[3] * 100 + '%';
       box.classList.toggle('is-fill', full);
       bg.hidden = !(full && (b[2] < 0.999 || b[3] < 0.999));
-      ring.hidden = knob.hidden = !full;
+      ring.hidden = knob.hidden = tag.hidden = !full;
       var o = ringAt(s.p);
       ring.style.width = o.hw * 200 + '%';
       ring.style.left = (o.x - o.hw) * 100 + '%';
       ring.style.top = (o.y - o.hh) * 100 + '%';
+      // 标签骑在圆圈上沿, 圆圈贴着画面顶时往里让
+      tag.style.left = o.x * 100 + '%';
+      tag.style.top = 'max(' + (o.y - o.hh) * 100 + '%, 11px)';
       // 改大小的圆点在圈上, 朝画面中间的那一边, 不会出画面
       knob.style.left = (o.x + o.hw * 0.707 * (o.x > 0.5 ? -1 : 1)) * 100 + '%';
       knob.style.top = (o.y + o.hh * 0.707) * 100 + '%';
@@ -209,7 +212,8 @@
     function showTip() {
       var text = tipText && tipText(s.video);
       if (!text || !takeTip()) return;
-      tip.textContent = text;
+      tip.firstChild.textContent = text[0];
+      tip.lastChild.textContent = text[1];
       tip.hidden = false;
       placeTip();
     }
@@ -221,11 +225,14 @@
       tip.style.left = right ? 'auto' : pc(o.x - o.hw);
       tip.style.right = right ? pc(1 - o.x - o.hw) : 'auto';
       tip.style.top = low ? 'auto' : 'calc(' + pc(o.y + o.hh) + ' + 16px)';
-      tip.style.bottom = low ? 'calc(' + pc(1 - o.y + o.hh) + ' + 16px)' : 'auto';
+      tip.style.bottom = low ? 'calc(' + pc(1 - o.y + o.hh) + ' + 24px)' : 'auto';
       tip.style.maxWidth = 'calc(' + pc(right ? o.x + o.hw : 1 - o.x + o.hw) + ' - 8px)';
       tip.style.setProperty('--a', Math.round(o.hw * host.clientWidth) + 'px');
       tip.classList.toggle('is-right', right);
       tip.classList.toggle('is-up', low);
+      // 预览框太矮放不下时, 宁可压住一点圆圈也不出画面
+      if (tip.offsetTop < 4) { tip.style.top = '4px'; tip.style.bottom = 'auto'; }
+      else if (tip.offsetTop + tip.offsetHeight > host.clientHeight - 4) { tip.style.top = 'auto'; tip.style.bottom = '4px'; }
     }
 
     /** 点位置按钮: 已经是这个位置时再点一次, 回到点它之前的样子(陛下 12-23 定) */
@@ -397,6 +404,7 @@
         if (s.known) s.win = o.win;
         g.pts = {}; g.on = null; g.moved = false; g.ring = null;
         hideTip();
+        tag.textContent = tagText ? tagText() : '';
         if (o.src) img.src = o.src; else img.removeAttribute('src');
         img.hidden = !o.src;
         box.classList.toggle('noimg', !o.src);
