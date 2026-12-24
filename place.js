@@ -133,7 +133,7 @@
    */
   function create(host, onChange, sizeName, tipText, tagText) {
     var doc = global.document;
-    var s = { d: [9, 16], video: false, pos: null, p: null, s: null, back: [], ratio: [9, 16], win: WIN_SIZES[0], known: false };   // p s: 圆圈挪到的位置和调过的大小, 和图片位置分开记(换位置按钮时圆圈不动)
+    var s = { d: [9, 16], video: false, pos: null, p: null, s: null, back: [], ratio: [9, 16], win: WIN_SIZES[0], known: false, off: false };   // p s off: 圆圈挪到的位置、调过的大小、点 × 去掉了, 和图片位置分开记(换位置按钮时圆圈不动)
     var add = function (tag, cls, html) { var e = doc.createElement(tag); e.className = cls; if (html) e.innerHTML = html; host.appendChild(e); return e; };
     host.classList.add('pl-host');
     var person = add('div', 'pl-person', PERSON_FULL);
@@ -141,7 +141,8 @@
     var box = add('div', 'pl-img', '<img alt="" draggable="false"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i>');
     var img = box.firstChild;
     var gx = add('span', 'pl-gx'), gy = add('span', 'pl-gy');
-    var ring = add('div', 'pl-win', PERSON), tag = add('span', 'pl-tag'), knob = add('b', 'pl-size'), tip = add('div', 'pl-tip', '<b></b><span></span>');
+    var ring = add('div', 'pl-win', PERSON), tag = add('span', 'pl-tag'), knob = add('b', 'pl-size');
+    var del = add('b', 'pl-del', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'), tip = add('div', 'pl-tip', '<b></b><span></span>');
     tip.setAttribute('role', 'status');
     tip.hidden = true;
     img.addEventListener('load', function () { paintBg(); });
@@ -173,7 +174,7 @@
     function ringSize(v) { v = clamp(v, WIN_MIN, WIN_MAX); s.s = Math.abs(v - s.win) < WIN_SNAP ? null : v; }
     /** 两根手指是不是按在圆圈上(中点在圈里, 手指离圈不远): 是就缩放圆圈, 不动图片 */
     function onRing(a, b) {
-      if (ring.hidden) return false;
+      if (ring.hidden || s.off) return false;
       var r = ring.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, k = r.width / 2;
       return Math.hypot((a.x + b.x) / 2 - x, (a.y + b.y) / 2 - y) <= k && Math.max(Math.hypot(a.x - x, a.y - y), Math.hypot(b.x - x, b.y - y)) <= k * 1.6;
     }
@@ -189,17 +190,21 @@
       box.style.width = b[2] * 100 + '%'; box.style.height = b[3] * 100 + '%';
       box.classList.toggle('is-fill', full);
       bg.hidden = !(full && (b[2] < 0.999 || b[3] < 0.999));
-      ring.hidden = knob.hidden = tag.hidden = !full;
+      ring.hidden = !full;
+      knob.hidden = tag.hidden = del.hidden = !full || s.off;
+      ring.classList.toggle('is-off', s.off);   // 去掉人像后原地留个虚线圈, 点一下回来(只在这里看得到, 不进成片)
       var o = ringAt(s.p);
       ring.style.width = o.hw * 200 + '%';
       ring.style.left = (o.x - o.hw) * 100 + '%';
       ring.style.top = (o.y - o.hh) * 100 + '%';
-      // 标签骑在圆圈上沿, 圆圈贴着画面顶时往里让
-      tag.style.left = o.x * 100 + '%';
-      tag.style.top = 'max(' + (o.y - o.hh) * 100 + '%, 11px)';
-      // 改大小的圆点在圈上, 朝画面中间的那一边, 不会出画面
-      knob.style.left = (o.x + o.hw * 0.707 * (o.x > 0.5 ? -1 : 1)) * 100 + '%';
-      knob.style.top = (o.y + o.hh * 0.707) * 100 + '%';
+      // × 和改大小的圆点在圈上, 朝画面中间的那一边(× 在上, 圆点在下), 不会出画面; 圆圈很小时往外推, 标签往另一边让
+      var px = o.hw * 2 * host.clientWidth, out = clamp((90 - px) / 3, 0, 10), side = o.x > 0.5 ? -1 : 1;
+      knob.style.left = del.style.left = 'calc(' + (o.x + o.hw * 0.707 * side) * 100 + '% + ' + out * side + 'px)';
+      knob.style.top = 'calc(' + (o.y + o.hh * 0.707) * 100 + '% + ' + out + 'px)';
+      del.style.top = 'max(' + 'calc(' + (o.y - o.hh * 0.707) * 100 + '% - ' + out + 'px), 14px)';
+      // 标签骑在圆圈下沿, 圆圈贴着画面底时往里让
+      tag.style.left = 'calc(' + o.x * 100 + '% - ' + out * side + 'px)';
+      tag.style.top = 'min(' + (o.y + o.hh) * 100 + '%, calc(100% - 11px))';
       knob.classList.toggle('is-r', !(o.x > 0.5));
       var moving = !!g.on && g.moved;
       gx.hidden = !(moving && Math.abs(b[0] + b[2] / 2 - 0.5) < NEAR && b[2] < 0.999);
@@ -224,8 +229,8 @@
       var o = ringAt(s.p), right = o.x > 0.5, low = o.y > 0.5, pc = function (v) { return v * 100 + '%'; };
       tip.style.left = right ? 'auto' : pc(o.x - o.hw);
       tip.style.right = right ? pc(1 - o.x - o.hw) : 'auto';
-      tip.style.top = low ? 'auto' : 'calc(' + pc(o.y + o.hh) + ' + 16px)';
-      tip.style.bottom = low ? 'calc(' + pc(1 - o.y + o.hh) + ' + 24px)' : 'auto';
+      tip.style.top = low ? 'auto' : 'calc(' + pc(o.y + o.hh) + ' + 24px)';
+      tip.style.bottom = low ? 'calc(' + pc(1 - o.y + o.hh) + ' + 16px)' : 'auto';
       tip.style.maxWidth = 'calc(' + pc(right ? o.x + o.hw : 1 - o.x + o.hw) + ' - 8px)';
       tip.style.setProperty('--a', Math.round(o.hw * host.clientWidth) + 'px');
       tip.classList.toggle('is-right', right);
@@ -247,7 +252,7 @@
         s.pos = m === 'max' ? posOf([0, 0.5, 0.5]) : m === 'fill' ? { f: true } : null;
       }
       changed();
-      if (!had && !ring.hidden) showTip();
+      if (!had && !ring.hidden && !s.off) showTip();
     }
 
     /** 自由摆放: 中心(cx, cy)和宽, 不出画面 */
@@ -283,18 +288,19 @@
         return;
       }
       if (g.ring) return;
-      if (!one && (ring.contains(e.target) || e.target === knob)) {
-        // 拖人像圆圈; 按在圆点上就是改大小(陛下 12-23)
+      if (!one && (ring.contains(e.target) || e.target === knob || del.contains(e.target))) {
+        // 拖人像圆圈; 按在圆点上就是改大小(陛下 12-23); 点一下 × 去掉, 去掉后点虚线圈回来(陛下 12-24)
         e.preventDefault();
-        var o = ringAt(s.p), rr = host.getBoundingClientRect(), kr = knob.getBoundingClientRect();
-        g.ring = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, cx: o.x, cy: o.y, w: rr.width || 1, h: rr.height || 1, moved: false };
-        if (Math.hypot(e.clientX - kr.left - kr.width / 2, e.clientY - kr.top - kr.height / 2) <= 21) {   // 按实际落点算, e.target 可能被浏览器挪到旁边
+        var o = ringAt(s.p), rr = host.getBoundingClientRect(), kr = knob.getBoundingClientRect(), xr = del.getBoundingClientRect();
+        var far = function (q) { return q.width ? Math.hypot(e.clientX - q.left - q.width / 2, e.clientY - q.top - q.height / 2) : 1e9; }, dk = far(kr), dx = far(xr);   // 按实际落点算, e.target 可能被浏览器挪到旁边
+        g.ring = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, cx: o.x, cy: o.y, w: rr.width || 1, h: rr.height || 1, moved: false, del: dx <= 21 && dx < dk };
+        if (dk <= 21 && !g.ring.del) {
           // 没挪过的贴着右上角变大变小, 挪过的绕着圆心
           var ax = rr.left + (s.p ? o.x : o.x + o.hw) * rr.width, ay = rr.top + (s.p ? o.y : o.y - o.hh) * rr.height;
           g.ring.rs = { x: ax, y: ay, d: Math.max(1, Math.hypot(e.clientX - ax, e.clientY - ay)), s: s.s || s.win };
         }
         try { host.setPointerCapture(e.pointerId); } catch (x) { /* 指针已经没了 */ }
-        ring.classList.add('is-drag');
+        if (!s.off) ring.classList.add('is-drag');
         return;
       }
       var onImg = box.contains(e.target);
@@ -321,6 +327,7 @@
         if (q.rs) { ringSize(q.rs.s * Math.hypot(e.clientX - q.rs.x, e.clientY - q.rs.y) / q.rs.d); changed(); return; }
         if (!q.moved && Math.abs(e.clientX - q.x) + Math.abs(e.clientY - q.y) < (e.pointerType === 'mouse' ? 3 : 8)) return;
         q.moved = true;
+        if (s.off) return;
         var o1 = ringAt([q.cx + (e.clientX - q.x) / q.w, q.cy + (e.clientY - q.y) / q.h]);
         // 拖回右上角附近就吸住, 等于没挪过
         s.p = Math.abs(o1.x - o1.d[0]) < SNAP && Math.abs(o1.y - o1.d[1]) < SNAP ? null : [o1.x, o1.y];
@@ -364,6 +371,7 @@
         var q = g.ring;
         g.ring = null;
         ring.classList.remove('is-drag');
+        if (e.type === 'pointerup' && !q.two && !q.moved && (s.off || q.del)) { s.off = !s.off; ring.classList.remove('is-sized'); changed(); return; }
         if (e.type === 'pointerup' && !q.two && !q.rs && !q.moved) {
           // 点一下: 换小中大。知道手机上的默认大小时, 换到那一档就是恢复默认; 网页不知道, 照点的记下来
           var n = nextSize(s.s || s.win, [WIN_MIN, WIN_MAX]);
@@ -383,7 +391,7 @@
     host.addEventListener('wheel', function (e) {
       e.preventDefault();
       var k = Math.exp(-clamp(e.deltaY, -120, 120) / 600), b = rect(), r = host.getBoundingClientRect();
-      if (ring.contains(e.target) || e.target === knob) ringSize((s.s || s.win) * k);   // 滚轮停在圆圈上: 缩放圆圈
+      if (!s.off && (ring.contains(e.target) || e.target === knob || del.contains(e.target))) ringSize((s.s || s.win) * k);   // 滚轮停在圆圈上: 缩放圆圈
       else if (s.pos && s.pos.f) {
         var vw = vwOf(s.pos) || [1, 0.5, 0.5], z = Math.max(vw[0], zMin(s.d, W(), H()));
         s.pos = posOf(zoomAt(s.d, W(), H(), vw, z * k, (e.clientX - r.left) / r.width * W(), (e.clientY - r.top) / r.height * H()));
@@ -399,6 +407,7 @@
         s.pos = o.pos && o.pos.f ? posOf(vwOf(o.pos)) : o.pos || null;
         s.p = o.pos && o.pos.p || null;
         s.s = o.pos && o.pos.s ? clamp(o.pos.s, WIN_MIN, WIN_MAX) : null;
+        s.off = !!(o.pos && o.pos.off);
         if (o.ratio) s.ratio = o.ratio;
         s.known = o.win > 0;
         if (s.known) s.win = o.win;
@@ -414,11 +423,14 @@
       setRatio: function (r) { s.ratio = r; render(); },
       press: press,
       mode: mode,
+      /** 铺满时人像圆圈是不是去掉了 */
+      off: function () { return !!(s.pos && s.pos.f && s.off); },
       pos: function () {
-        if (!s.pos || !s.pos.f || !(s.p || s.s)) return s.pos;
+        if (!s.pos || !s.pos.f || !(s.p || s.s || s.off)) return s.pos;
         var o = posOf(vwOf(s.pos));
         if (s.p) o.p = s.p.slice();
         if (s.s) o.s = s.s;
+        if (s.off) o.off = true;
         return o;
       },
       /** 大小滑杆: 自由摆放是图片宽占画面的百分比, 铺满是相对"刚好铺满"的百分比 */
