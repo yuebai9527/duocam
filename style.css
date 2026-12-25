@@ -166,6 +166,7 @@ header.top .ver { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--li
 /* 全屏二维码 */
 .full { position: fixed; inset: 0; background: #fff; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; z-index: 10; }
 .full.on { display: flex; }
+body:has(.full.on) .edge-fold { display: none; }   /* 全屏二维码上不留收起右栏的箭头 */
 .full canvas { height: min(86vh, 96vw); width: min(86vh, 96vw); image-rendering: pixelated; }
 .full .fstatus { color: #333; font-size: 16px; }
 .full .fclose { position: absolute; top: 14px; right: 18px; color: #333; font-size: 15px; padding: 8px 12px; border-radius: 8px; background: #eee; }

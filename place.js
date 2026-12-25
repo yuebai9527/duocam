@@ -90,6 +90,8 @@
 
   // ------------------------------------------------------------------ 模糊底
 
+  var SMOOTH = 3, SMOOTH_AT = 4;   // 放大几次; 用第几号画布开始(0~2 缩小用, 3 是 dcn-motion.js 垫底用)
+  var SPREAD = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]];
   var tiny = [];
   function small(i, w, h) {
     var c = tiny[i] || (tiny[i] = global.document.createElement('canvas'));
@@ -99,7 +101,10 @@
     g.imageSmoothingQuality = 'high';
     return { c: c, g: g };
   }
-  /** 把 src 的 [sx, sy, sw, sh](像素)缩成短边 18 像素的小图(放大回来就是糊的)。大小和预览尺寸无关, 预览和成片一样糊 */
+  /**
+   * 把 src 的 [sx, sy, sw, sh](像素)缩成短边 18 像素的小图(放大回来就是糊的)。大小和预览尺寸无关, 预览和成片一样糊。
+   * 返回前先一倍一倍放大 3 次, 每次把错开一个像素的几份平均: iPhone 上直接放大会看出一格一格的方块
+   */
   function shrink(src, sx, sy, sw, sh, W, H) {
     var out = null, s = Math.min(W, H);
     BLUR.forEach(function (n, i) {
@@ -109,6 +114,15 @@
       if (out) c.g.drawImage(out, 0, 0, c.c.width, c.c.height); else c.g.drawImage(src, sx, sy, sw, sh, 0, 0, c.c.width, c.c.height);
       out = c.c;
     });
+    for (var i = 0; i < SMOOTH; i++) {
+      var b = small(SMOOTH_AT + i, out.width * 2, out.height * 2);
+      SPREAD.forEach(function (d, n) {
+        b.g.globalAlpha = 1 / (n + 1);
+        b.g.drawImage(out, d[0], d[1], b.c.width, b.c.height);
+      });
+      b.g.globalAlpha = 1;
+      out = b.c;
+    }
     return out;
   }
   /** 用 src(原始宽高 iw ih)垫满 W×H: 居中裁成画面比例, 模糊, 再压暗 */
